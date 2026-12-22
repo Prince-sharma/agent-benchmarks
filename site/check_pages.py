@@ -20,7 +20,7 @@ async def visit(b, gate, w, u):
         pg = await b.new_page(viewport={"width": w, "height": 860}, reduced_motion="reduce")
         pg.on("pageerror", lambda e: bad.append((w, u, str(e)[:200])))
         pg.on("response", lambda r: bad.append((w, u, f"{r.status} {r.url}")) if r.status >= 400 else None)
-        await pg.goto(u, wait_until="load"); await pg.wait_for_timeout(700)
+        await pg.goto(u, wait_until="networkidle" if "explorer" in u else "load"); await pg.wait_for_timeout(700)
         t = await pg.inner_text("body")
         for x in ("undefined", "NaN", "[object Object]", "{{"):
             if x in t and "explorer" not in u: bad.append((w, u, f"text contains {x}"))
