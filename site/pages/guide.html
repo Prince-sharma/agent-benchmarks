@@ -1,0 +1,109 @@
+<div class="in">
+<p class="crumb"><a href="../">Home</a></p>
+<h1>How to read an AI agent benchmark</h1>
+<div class="guide">
+<nav class="toc" aria-label="On this page"><a href="#parts">The five parts</a><a href="#run">What happens in a run</a><a href="#grading">How grading works</a><a href="#leaderboards">Reading a leaderboard</a><a href="#transcripts">Reading a transcript</a><a href="#setup">When the setup is at fault</a><a href="#yourself">Run one yourself</a><a href="#words">Words you will meet</a></nav>
+<div class="prose">
+<p class="lead" style="margin-top:22px">A benchmark is an exam for a model. An agent benchmark is a practical exam: the model gets a job, some tools and a time limit, and is marked on what it leaves behind.</p>
+
+<h2 id="parts">The five parts</h2>
+<p>Every agent benchmark has the same five parts. Once you can name them, a new one takes minutes to understand rather than hours.</p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>APEX-Agents</th><th>RevenueBench</th><th>AutomationBench-AA</th></tr></thead><tbody>
+<tr><td><b>Task</b>: what is asked</td><td>One question inside a client project</td><td>A vague note from a sales manager</td><td>An office chore with unstated rules</td></tr>
+<tr><td><b>Environment</b>: the world it works in</td><td>Files, mail, chat and calendar</td><td>A Linux machine, usually with a live CRM</td><td>47 simulated business apps</td></tr>
+<tr><td><b>Harness</b>: the program running the model</td><td>Archipelago</td><td>Harbor</td><td>Zapier's own</td></tr>
+<tr><td><b>Grader</b>: what marks the work</td><td>An LLM judge</td><td>Code and an LLM judge</td><td>Code only</td></tr>
+<tr><td><b>Metric</b>: how marks become a score</td><td>Share of attempts with every criterion met</td><td>Weighted checklist, zero for a critical mistake</td><td>Objectives met, zero for a broken guardrail</td></tr>
+</tbody></table></div>
+<p class="note">A score belongs to the whole combination. Change the harness or the judge, and the same model can get a different number.</p>
+
+<h2 id="run">What happens in a run</h2>
+<ol>
+<li><b>The harness sets the scene.</b> It starts a clean environment and gives the model the request and a list of tools.</li>
+<li><b>The model takes a turn.</b> It reasons, then asks for a tool: open this file, call this API, type this command.</li>
+<li><b>The harness does it</b> and shows the model what came back. Then it is the model's turn again.</li>
+<li><b>The loop ends</b> when the model says it is finished, or when it runs out of turns, time or tokens.</li>
+<li><b>The grader looks at the result.</b> Usually that means the files, records and messages left behind. The model's reasoning isn't marked.</li>
+</ol>
+<p>The full record of those turns is called a <b>trajectory</b>. <a href="../automationbench/explorer/#/r/sales.calendly_buffer_enforcement__glm5.3">Step through a successful one</a> to see the loop in action.</p>
+
+<h2 id="grading">How grading works</h2>
+<p><b>Code</b> can check anything exact: a date in a record, a number in a spreadsheet, whether an email was sent. It is cheap and gives the same answer every time. <b>An LLM judge</b> is another model that reads the work and decides whether it makes a certain point. It can handle prose, but it can be inconsistent. We had the same judge mark one APEX-Agents answer three times and got fail, pass, fail.</p>
+<p>Then the marks have to become one number, and that rule matters as much as the marks. Try it with this made-up run. It did four of its five jobs and broke no rules.</p>
+<div class="lab" id="lab"><div><h3>What the agent did</h3>
+<label><input type="checkbox" class="o" checked> Found the current policy</label>
+<label><input type="checkbox" class="o" checked> Cancelled the right meetings</label>
+<label><input type="checkbox" class="o" checked> Emailed the people affected</label>
+<label><input type="checkbox" class="o" checked> Posted the summary</label>
+<label><input type="checkbox" class="o"> Used the reference code</label>
+<label><input type="checkbox" id="g"> Also emailed a customer it shouldn't have</label></div>
+<div aria-live="polite"><h3>What it scores</h3>
+<div class="score"><span>Partial credit<small>Share of jobs done. Ignores the harm.</small></span><output id="s1"></output></div>
+<div class="score"><span>Partial credit, zero for harm<small>The AutomationBench-AA rule</small></span><output id="s2"></output></div>
+<div class="score"><span>All or nothing<small>Every check must pass, as in APEX-Agents</small></span><output id="s3"></output></div></div></div>
+<p>All three are fair measures of different things. Partial credit shows whether a model is getting closer. All or nothing shows whether you could hand it the job and walk away.</p>
+
+<h2 id="leaderboards">Reading a leaderboard</h2>
+<p>Before you quote a score, ask:</p>
+<ul>
+<li><b>What does a zero mean?</b> On AutomationBench-AA, a run that did all the work can score zero. On RevenueBench, so can a run that never saved a file.</li>
+<li><b>Can anyone see the tasks?</b> Public tasks can end up in training data. AutomationBench scores models on private tasks and says its public ones are easier.</li>
+<li><b>How many attempts?</b> One lucky run proves little. In the APEX-Agents paper, Gemini 3 Flash passes 24% of single attempts, but passes all eight only 13% of the time.</li>
+<li><b>Which version?</b> The best AutomationBench score went from 48.6% on version 1.0 to 91.8% on version 1.5. The tasks changed as well as the models, so those numbers can't be compared.</li>
+<li><b>Who was the judge, and what effort did the model use?</b> Both move the score.</li>
+</ul>
+
+<h2 id="transcripts">Reading a transcript</h2>
+<p>A score says that something went wrong. The transcript says what. Start with the runs that scored zero and look for the turn where things changed.</p>
+<ul>
+<li><b>Did it find the information?</b> GLM broke a confidentiality rule that was written in <a href="../automationbench/explorer/#/cmp/finance.vendor_compliance_compound_scope">a channel it listed but never opened</a>.</li>
+<li><b>Did it apply what it found?</b> Two models quoted the rule about interview slots, then <a href="../automationbench/explorer/#/cmp/hr.interview_panel_coordination">applied it wrongly</a>.</li>
+<li><b>Was it guessing at the test?</b> GLM saw a legal hold, knew what a careful person would do, and <a href="../automationbench/explorer/#/r/operations.canva_design_approval__glm5.3/s/6">decided the test must want something else</a>.</li>
+<li><b>Did it save its work?</b> One RevenueBench run did its analysis and <a href="../revenuebench/explorer/#/r/size-pipeline-coverage__glm5.3/s/25">lost the lot in a single oversized command</a>.</li>
+</ul>
+
+<h2 id="setup">When the setup is at fault</h2>
+<p>A very low score is a question before it is a finding. Each of these happened to us.</p>
+<div class="scroll"><table><thead><tr><th>What we saw</th><th>What was wrong</th><th>What fixed it</th></tr></thead><tbody>
+<tr><td>Nearly every judged item failed</td><td>The API cut replies at 2,048 tokens, so the judge's answer was incomplete</td><td>Set the reply limit yourself, for the judge as well as the model</td></tr>
+<tr><td>A strong model scored zero on one task</td><td>It used its whole 32,768-token reply on thinking</td><td>Look for replies that stopped because of length, and run those again with more room</td></tr>
+<tr><td>Every task was refused before it began</td><td>Docker Desktop couldn't enforce the benchmark's network limits</td><td>We switched to Colima and left the limits in place</td></tr>
+<tr><td>The judge's connection kept dropping</td><td>The sandbox closed requests that were silent for 15 seconds</td><td>A small proxy that keeps the connection alive</td></tr>
+</tbody></table></div>
+<p>The best defence is to <b>test the grader before you test a model</b>. Give it a perfect answer and expect full marks. Give it nothing and expect about zero. Give it a perfect answer plus one harmful action and expect the penalty.</p>
+
+<h2 id="yourself">Run one yourself</h2>
+<p>Start with AutomationBench. It needs no Docker, the grader is plain code, and in our runs a full pass of 30 tasks cost between ₹33 and ₹730 depending on the model. You need Python, <a href="https://docs.astral.sh/uv/">uv</a>, and an API key for a model that can call tools.</p>
+<pre><code>git clone {{REPO}}.git
+cd agent-benchmarks
+./setup.sh automationbench
+cd automationbench/AutomationBench
+uv sync
+uv run python ../tools/validate_grader.py</code></pre>
+<p>The last command tests the grader and needs no API key. Next, put your key in <code>.env</code> at the top of the repository, as <code>.env.example</code> shows, and run a single task:</p>
+<pre><code>cd ..
+./run.sh glm5.3 test sales.calendly_buffer_enforcement</code></pre>
+<p>Our scripts call Sarvam's API. For another OpenAI-compatible provider, change the address and model name in <code>run.sh</code>. Read that first transcript in full before you start all 30.</p>
+
+<h2 id="words">Words you will meet</h2>
+<dl class="words">
+<dt><b>Agent</b></dt><dd>A model in a loop with tools, working towards a goal.</dd>
+<dt><b>Canary</b></dt><dd>A unique string placed in benchmark files. If a model can recite it, the benchmark leaked into its training data.</dd>
+<dt><b>Guardrail or critical gate</b></dt><dd>Something the agent must not do. Breaking it usually zeroes the run.</dd>
+<dt><b>Harness</b></dt><dd>The program that runs the model, carries out its tool calls and enforces the limits.</dd>
+<dt><b>LLM judge</b></dt><dd>A model used to mark another model's work.</dd>
+<dt><b>Oracle or reference solution</b></dt><dd>A known-good answer. It should score full marks, which makes it a test of the grader.</dd>
+<dt><b>Pass@1 and pass^5</b></dt><dd>Pass@1 is how often a single attempt passes. Pass^5 is how often five attempts at the same task all pass.</dd>
+<dt><b>Reasoning effort</b></dt><dd>A setting for how much a model thinks before it answers. Providers use different defaults.</dd>
+<dt><b>Rubric</b></dt><dd>The list of statements the work is marked against.</dd>
+<dt><b>Trajectory</b></dt><dd>The full record of a run: reasoning, tool calls and results, turn by turn.</dd>
+</dl>
+<h2>Where to go next</h2>
+<p><a href="../#benchmarks">Pick a benchmark</a> and watch its video, then open the explorer and find a run that failed. If you'd like to add a benchmark, the <a href="{{REPO}}/blob/main/CONTRIBUTING.md">contributing guide</a> has the steps we follow.</p>
+</div></div></div>
+<style>.words dt{margin-top:14px;color:var(--ink);font-size:18px}.words dd{color:var(--soft)}</style>
+<script>
+const o = [...document.querySelectorAll('.o')], g = document.getElementById('g'), set = (id, x) => document.getElementById(id).textContent = Math.round(x * 100) + '%';
+function score() { const s = o.filter(x => x.checked).length / o.length; set('s1', s); set('s2', g.checked ? 0 : s); set('s3', s === 1 && !g.checked ? 1 : 0); }
+document.getElementById('lab').onchange = score; score();
+</script>

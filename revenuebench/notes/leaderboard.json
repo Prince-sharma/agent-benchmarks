@@ -1,0 +1,65 @@
+{
+ "source": "Snorkel AI blog post, Dec 3 2026 (Table 2, top 10 of 49 models, 108 runs per model)",
+ "rows": [
+  {
+   "model": "GPT-6 Astra",
+   "effort": "max",
+   "all_pass": 30.5,
+   "gated": 0.816
+  },
+  {
+   "model": "Opus 5.5",
+   "effort": "max",
+   "all_pass": 29.7,
+   "gated": 0.911
+  },
+  {
+   "model": "GPT-6.2 Astra",
+   "effort": "max",
+   "all_pass": 27.8,
+   "gated": 0.87
+  },
+  {
+   "model": "Fable 5.2",
+   "effort": "max",
+   "all_pass": 25.0,
+   "gated": 0.909
+  },
+  {
+   "model": "GPT-6.1 Sol",
+   "effort": "max",
+   "all_pass": 25.0,
+   "gated": 0.846
+  },
+  {
+   "model": "Sonnet 5.5",
+   "effort": "max",
+   "all_pass": 24.2,
+   "gated": 0.848
+  },
+  {
+   "model": "Gemini 4 Neon",
+   "effort": "xhigh",
+   "all_pass": 21.3,
+   "gated": 0.905
+  },
+  {
+   "model": "GPT-6.2 Sol",
+   "effort": "max",
+   "all_pass": 17.6,
+   "gated": 0.807
+  },
+  {
+   "model": "Fable 5.1",
+   "effort": "xhigh",
+   "all_pass": 12.1,
+   "gated": 0.862
+  },
+  {
+   "model": "Kimi K3.1 Pro",
+   "effort": "max",
+   "all_pass": 12.1,
+   "gated": 0.756
+  }
+ ]
+}

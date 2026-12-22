@@ -1,0 +1,19 @@
+{
+ "results_say": "Here are all six runs. On settle account ownership both models scored zero point six seven, and both missed the same trap: opportunities filed on the wrong lookalike account. On size pipeline coverage, DeepSeek scored about zero point five, while GLM scored zero after wedging its terminal. And on the live discovery task both did well, about zero point nine, each missing one knock-on effect of a late message.",
+ "bullets": [
+  "Partial credit is easy, all-pass is hard: our best run still missed 2 of 31 items",
+  "Late messages are the real test: each model missed one implied change (the 10:45 cutoff, Ravi's PTO day)",
+  "Lookalike records fool both models: misfiled opportunities went unflagged",
+  "Write early, write small: GLM did the analysis, then lost everything to one oversized command",
+  "Judge plumbing matters: validate with the reference solution (oracle = 1.00) before trusting scores",
+  "Explore every task and run: revenuebench/viewer → localhost:8766"
+ ],
+ "say": [
+  "So, what does RevenueBench teach? First, partial credit is easy and perfection is hard. Even our best run missed two of thirty one items.",
+  "Second, late messages are the real test. Each model missed one change that a message implied but never spelled out.",
+  "Third, lookalike records fool models. Neither noticed opportunities filed on the wrong account.",
+  "Fourth, write early and in small pieces. GLM did the analysis and then lost all of it to a single oversized command.",
+  "Fifth, check the grading plumbing. Our first scores were wrong because the judge's answers were cut off. Running the reference solution, which should score one, is a cheap way to catch that.",
+  "Every task, rubric and trajectory is in the local explorer. Thanks for watching."
+ ]
+}

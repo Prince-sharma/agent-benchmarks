@@ -1,0 +1,182 @@
+[
+ {
+  "id": "intro_World418-TK-02__glm5.3",
+  "html": "<div class=\"kicker\">Trajectory walkthrough \u00b7 Law \u00b7 Law World 418</div>\n<h2 style=\"margin-bottom:30px\">Task #368 \u00b7 World418-TK-02</h2>\n<div class=\"box\" style=\"margin-bottom:30px\"><div class=\"lab\" style=\"margin:0 0 12px\">Prompt</div>\n<div style=\"font-size:36px;line-height:1.4\">Can you please let me know if the canceling date of the shipbuilding contract is 180 days? Just a quick yes or no here is fine.</div></div>\n<div class=\"row\" data-step=\"1\"><span class=\"chip\" style=\"font-size:28px\">Agent: glm5.3</span>\n<span class=\"chip\" style=\"font-size:28px\">11 steps</span>\n<span class=\"chip\" style=\"font-size:28px\">1 rubric criteria</span>\n<span class=\"pill pass\" style=\"font-size:28px;padding:10px 18px\">score 100%</span></div>\n<div class=\"foot\"><span>APEX-Agents \u00b7 local run via Sarvam API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 1,
+    "say": "In this task from the Law domain, a user asks whether the cancelling date in a shipbuilding contract is one hundred eighty days, and wants a quick yes or no. We watch GLM five point three work through a simulated workspace to find the answer in the contract documents."
+   }
+  ]
+ },
+ {
+  "id": "walk_World418-TK-02__glm5.3",
+  "url": "http://localhost:8765/?focus=1",
+  "segments": [
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/0'; window.scrollTo(0,0); document.querySelector('#detail').scrollTop=0",
+    "say": "The run takes eleven steps total, mostly exploring the filesystem and reading the final contract with the docs tool. The agent completes the task successfully and scores a full point from the judge."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/0'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 1. The agent reasons that this is a simple yes or no question but it needs to find the source document first, so it lists the available tools to see what it can work with."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/1'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 2. It adds filesystem tools to its toolbelt, planning to search the workspace for the shipbuilding contract file."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/2'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 3. It pulls the directory tree and spots several contract versions, deciding the copy in the final deliverables folder is the most authoritative one to check."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/3'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 4. It inspects the docs tool to learn how to read Word documents, since the contract is stored as a docx file."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/5'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 6. It gets an overview of the final contract, mapping the document structure to locate the delivery and cancellation provisions faster."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/6'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 7. It reads the middle section and finds the delay clause, which mentions liquidated damages capped at one hundred eighty days and also references a cancelling date."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/7'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 8. It goes back to the first page to read the definitions and delivery schedule table, where the actual cancelling dates should be spelled out."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/8'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 9. Here it works out that each cancelling date falls about six months, or one hundred eighty three days, after the contractual delivery date, and realizes the one hundred eighty day figure is just the damages cap."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/10'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 11. Confident it has everything it needs, the agent submits its final answer without further tool calls, explaining that the cancelling dates are specific calendar dates, not one hundred eighty days."
+   },
+   {
+    "js": "location.hash='#/w/world_aa672f35da64403f81004c0223f26a01/t/task_3bb0664007a140a981193fb43ba1be7b/r/World418-TK-02__glm5.3/s/10'; setTimeout(()=>document.querySelector('.answer').scrollIntoView({block:'start'}),300)",
+    "say": "The final answer is no, and it matches the gold answer exactly, earning a perfect judge score of one point. Interestingly, the agent went beyond the requested quick yes or no, explaining that the one hundred eighty day figure in the contract is the cap on delay liquidated damages, not the cancelling date itself. That thoroughness avoided a likely trap, since a careless reading could have confused the two provisions."
+   }
+  ]
+ },
+ {
+  "id": "intro_World246_RL_08__sarvam-105b",
+  "html": "<div class=\"kicker\">Trajectory walkthrough \u00b7 Investment Banking \u00b7 Investment Banking World 246</div>\n<h2 style=\"margin-bottom:30px\">Task #16 \u00b7 World246_RL_08</h2>\n<div class=\"box\" style=\"margin-bottom:30px\"><div class=\"lab\" style=\"margin:0 0 12px\">Prompt</div>\n<div style=\"font-size:36px;line-height:1.4\">Reply back to me with the P/E ratio for KVUE, rounded to two decimal points.\nUse the implied share price in the DCF model and diluted EPS from the annual financials dated 12/23/2025.</div></div>\n<div class=\"row\" data-step=\"1\"><span class=\"chip\" style=\"font-size:28px\">Agent: sarvam-105b</span>\n<span class=\"chip\" style=\"font-size:28px\">51 steps</span>\n<span class=\"chip\" style=\"font-size:28px\">1 rubric criteria</span>\n<span class=\"pill fail\" style=\"font-size:28px;padding:10px 18px\">score 0%</span></div>\n<div class=\"foot\"><span>APEX-Agents \u00b7 local run via Sarvam API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 1,
+    "say": "Next, an investment banking task. The model, Sarvam one zero five B, must report the P E ratio for Kenvue, using the implied share price from the team's DCF model and the diluted EPS from the annual financials."
+   }
+  ]
+ },
+ {
+  "id": "walk_World246_RL_08__sarvam-105b",
+  "url": "http://localhost:8765/?focus=1",
+  "segments": [
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/0'; window.scrollTo(0,0); document.querySelector('#detail').scrollTop=0",
+    "say": "This run is a failure, and an instructive one. Over fifty steps the agent works almost entirely with the external SEC EDGAR and market data apps, and the code sandbox, and it never submits an answer."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/0'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 1. The agent begins by listing all available tools to see what data sources it can use, spotting SEC Edgar and FMP financial servers as promising leads for the valuation data."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/1'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 2. It inspects the analyst, financials, and market meta tools to learn their actions, hoping to find a DCF endpoint and financial statements for Kenvue."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/29'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 30. After the market data app reports that Kenvue isn't available offline, the agent keeps digging through SEC EDGAR, now hunting for an earnings per share tag in the company facts."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/34'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 35. The agent re reads the task and realizes it still lacks both the diluted EPS and the DCF implied share price, so it pulls the full submissions list for KVUE to locate the right annual filing."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/35'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 36. It pages through the submissions looking for a ten K with a report date near December twenty third, finding the latest annual filing reports on December twenty eighth, which may be the intended document."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/38'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 39. The agent tries downloading the raw filing text directly through code execution, but the URL returns a not found error, deepening the struggle to access the document."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/46'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 47. Still without the DCF value, it attempts the Edgar documents get text action on the primary ten K document, but the output exceeds eight hundred seventy nine thousand characters and gets rejected."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/47'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 48. In a creative move, the agent fetches the ten K through the Jina reader proxy using code execution, successfully downloading six hundred fifty thousand characters of text."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/50'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 51. It searches the retrieved document for DCF and discounted cash flow mentions, but only finds generic goodwill impairment language, never the implied share price needed for the calculation."
+   },
+   {
+    "js": "location.hash='#/w/world_5970ed13783a463181bdf38337f0cad1/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b/s/50'; setTimeout(()=>document.querySelector('.answer').scrollIntoView({block:'start'}),300)",
+    "say": "The run hit the step limit without a final answer, so it counts as a failure and was never graded. The gold answer is thirty two point three eight times. Here is the key lesson: the DCF model the prompt refers to was sitting in the world all along, in the analysis folder as the Project Band Aid DCF model spreadsheet. The agent never listed a single world file. It assumed the data lived on the public internet, and spent its whole budget on persistent but misdirected workarounds."
+   }
+  ]
+ },
+ {
+  "id": "intro_World228_JP_01__deepseekv4.1-flash-1017",
+  "html": "<div class=\"kicker\">Trajectory walkthrough \u00b7 Investment Banking \u00b7 Investment Banking World 228</div>\n<h2 style=\"margin-bottom:30px\">Task #229 \u00b7 World228_JP_01</h2>\n<div class=\"box\" style=\"margin-bottom:30px\"><div class=\"lab\" style=\"margin:0 0 12px\">Prompt</div>\n<div style=\"font-size:36px;line-height:1.4\">Using the 2024 ATR annual report, reply to me with the absolute performance difference between ATR shares and the Peer Group in 2024 as a percentage (round this to two decimal places).\n</div></div>\n<div class=\"row\" data-step=\"1\"><span class=\"chip\" style=\"font-size:28px\">Agent: deepseekv4.1-flash-1017</span>\n<span class=\"chip\" style=\"font-size:28px\">16 steps</span>\n<span class=\"chip\" style=\"font-size:28px\">1 rubric criteria</span>\n<span class=\"pill fail\" style=\"font-size:28px;padding:10px 18px\">score 0%</span></div>\n<div class=\"foot\"><span>APEX-Agents \u00b7 local run via Sarvam API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 1,
+    "say": "Our third run is another investment banking task. Using Aptar Group's 2024 annual report, the agent must report the absolute difference in share performance between Aptar, ticker A T R, and its peer group in 2024. The agent is DeepSeek V four point one Flash."
+   }
+  ]
+ },
+ {
+  "id": "walk_World228_JP_01__deepseekv4.1-flash-1017",
+  "url": "http://localhost:8765/?focus=1",
+  "segments": [
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/0'; window.scrollTo(0,0); document.querySelector('#detail').scrollTop=0",
+    "say": "Sixteen steps, mostly the PDF tool reading the annual report and the ten K. The agent completes the task, but the judge gives it zero."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/0'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 1. The agent sets up a three item to-do list: locate the annual report, extract the ATR and Peer Group figures, and compute the rounded difference. It recognizes the task requires document research."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/1'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 2. It lists the available tools and discovers a pdf server plus filesystem tools, which will let it search and read the annual report."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/5'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 6. It finds the Aptar 2024 annual report in the research folder and searches it for the peer group, locating the five year total shareholder return graph."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/8'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 9. Since the graph lacks printed endpoint labels, the agent checks the separate 2024 Form 10-K performance graph section, which may provide exact yearly index values or a table."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/11'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 12. It finds the exact table in the ten K: Aptar's index at one forty four point six four and the peer group at one oh eight point two four. It even computes the one year 2024 difference of twenty eight point six one, but flags the wording as ambiguous."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/12'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 13. It verifies whether those exact numbers appear in the annual report PDF itself, but the searches come up empty because many pages have no recoverable text layer."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/13'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 14. It searches the annual report for a share performance section with the exact table, again finding nothing, so it relies on the separate 10-K figures as the source data."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/14'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 15. It settles on the cumulative interpretation, one forty four point six four minus one oh eight point two four, giving thirty six point four zero, despite having noted the one year reading earlier."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/15'; setTimeout(()=>document.querySelector('.timeline').scrollIntoView({block:'start'}),300)",
+    "say": "Step 16. It submits thirty six point four zero percent as its answer, and adds, as a hedge, that the one year 2024 difference would be twenty eight point six one."
+   },
+   {
+    "js": "location.hash='#/w/world_7cabc3536d2d45f3aa32634046c85921/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/15'; setTimeout(()=>document.querySelector('.answer').scrollIntoView({block:'start'}),300)",
+    "say": "The gold answer is twenty eight point six one percent, exactly the number the agent computed and then demoted to a caveat. The judge scored it zero, because the response led with a different number. But this is a borderline case: when we re graded the same answer twice, the judge passed it once and failed it once. Hedged answers sit right on the decision boundary, which is why the paper insists on clear, all or nothing rubrics, and why committing to one answer matters."
+   }
+  ]
+ }
+]

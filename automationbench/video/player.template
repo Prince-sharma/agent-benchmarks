@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutomationBench · Three workflows under review</title>
+<style>
+*{box-sizing:border-box}body{margin:3vh auto;padding:0 3%;max-width:1580px;font:16px/1.5 system-ui;background:#f6f5f2;color:#1d1c1a}
+small,time{font:600 13px monospace;color:#2f5bea;letter-spacing:.08em}h1{font-size:clamp(25px,3vw,46px);margin:5px 0 18px;letter-spacing:-.045em}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,24%);gap:22px}video{display:block;width:100%;border:1px solid #dedcd5;border-radius:12px}
+nav,details{border:1px solid #e2dfd8;border-radius:14px;background:white;padding:16px}
+button,select{background:white;border:1px solid #dedcd5;color:inherit;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,button[aria-current=true]{background:#e9eefd;color:#224ccf}#voice{background:#2f5bea;color:white;border:none}
+nav button,details button{display:flex;gap:14px;width:100%;border:0;text-align:left;align-items:baseline;margin:6px 0}
+#controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}
+summary{cursor:pointer;font-weight:650}details{margin:16px 0}p{color:#625f58;font-size:14px}
+@media(max-width:900px){main{display:block}nav{margin-top:12px}}
+</style>
+<small>BENCHMARK DEEP DIVE &nbsp; / &nbsp; 03</small><h1>AutomationBench 1.5</h1>
+<main><section><video id="film" controls playsinline preload="auto" src="automationbench_walkthrough.mp4"></video>
+<div id="controls"><button id="voice">Play with narration</button><select id="voices" aria-label="English voice"><option value="">Default English voice</option></select>
+<button id="prev">← Previous step</button><button id="next">Next step →</button></div>
+<p id="status" role="status">The video has captions. Optional narration uses your browser’s speech service.</p>
+</section><nav id="chapters"><small>CHAPTERS</small></nav></main>
+<details id="transcript"><summary>Transcript · select a paragraph to jump to its step</summary></details>
+<script>
+const cues=TIMELINE, synth=window.speechSynthesis;
+const el=id=>document.getElementById(id),film=el('film'),voice=el('voice'),voices=el('voices'),statusText=el('status');
+let enabled=false,current=-1,spoken=-1,sequence=0,waiting=false,active=false;
+const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const chapters=[],steps=[];
+function seek(i){
+ i=Math.max(0,Math.min(i,cues.length-1));cancel();film.currentTime=cues[i][0];film.play();
+}
+function link(label,i,parent){
+ const b=document.createElement("button"),time=document.createElement("time");
+ time.textContent=clock(cues[i][0]);b.append(time,label);b.onclick=()=>seek(i);
+ el(parent).append(b);return b;
+}
+cues.forEach(([t,line,ch,title],i)=>{
+ if(!i||cues[i-1][2]!==ch)chapters.push([ch,link(ch,i,"chapters")]);
+ steps.push(link(line,i,"transcript"));
+});
+function list(){
+ const val=voices.value;
+ voices.length=1;
+ for(const v of synth.getVoices().filter(v=>/^en/i.test(v.lang)))voices.add(new Option(v.name+" · "+v.lang,v.voiceURI));
+ voices.value=val;
+}
+if(synth){list();synth.onvoiceschanged=list}else{voice.disabled=voices.disabled=true;statusText.textContent="Browser speech unavailable. Captions and transcript are available."}
+function cancel(){sequence++;if(active)synth.cancel();active=waiting=false;spoken=-1}
+function narrate(){
+ if(!enabled||film.paused||spoken===current||current<0)return;
+ cancel();spoken=current;
+ const id=sequence, u=new SpeechSynthesisUtterance(cues[current][1]);
+ u.lang='en-US';u.voice=synth.getVoices().find(v=>v.voiceURI===voices.value)||null;u.rate=1.05;
+ active=true;
+ function finish(failed){
+  if(id!==sequence)return;
+  active=false;
+  if(failed){enabled=false;voice.textContent="Retry narration";statusText.textContent="Voice unavailable. The video will continue with captions."}
+  if(waiting){waiting=false;film.play()}
+ }
+ u.onend=()=>finish(false);u.onerror=()=>finish(true);synth.resume();synth.speak(u);
+}
+function sync(){
+ const t=film.currentTime,i=cues.findLastIndex(([start])=>t>=start);
+ if(i!==current&&i>=0){
+  current=i;
+  for(const [name,b] of chapters)b.setAttribute('aria-current',String(name===cues[i][2]));
+  steps.forEach((b,k)=>b.setAttribute('aria-current',String(k===i)));
+ }
+ narrate();
+ const until=(cues[current+1]?.[0]??film.duration)-t;
+ if(enabled&&active&&!film.paused&&!film.seeking&&until<0.45&&until>0){waiting=true;film.pause()}
+}
+voice.onclick=()=>{
+ enabled=!enabled;const resume=waiting;cancel();
+ voice.textContent=enabled?"Turn off narration":"Play with narration";
+ statusText.textContent=enabled?"Narration on. Each step waits for its voiceover.":"Captions only.";
+ if(enabled)seek(film.ended?0:Math.max(0,current));else if(resume)film.play();
+};
+voices.onchange=()=>{if(enabled)seek(current)};
+el('prev').onclick=()=>seek(current-1);el('next').onclick=()=>seek(current+1);
+film.ontimeupdate=sync;film.onseeking=cancel;film.onseeked=sync;
+film.onpause=()=>{if(enabled&&active&&!waiting)synth.pause()};
+film.onplay=()=>{if(enabled){if(waiting)cancel();synth.resume()}sync()};
+window.onpagehide=cancel;sync();
+</script></html>

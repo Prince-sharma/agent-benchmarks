@@ -1,0 +1,295 @@
+{
+ "aa": {
+  "source": "artificialanalysis.ai/evaluations/automationbench-aa, v1.5, read 2026-12-22 (29 of 153 models: the page's default selection)",
+  "rows": [
+   {
+    "model": "Claude Opus 5.6 (max)",
+    "score": 91.8,
+    "objectives": 99,
+    "obj_per_violation": 294.9,
+    "turns": 15
+   },
+   {
+    "model": "Gemini 4 Neon (xhigh)",
+    "score": 89.3,
+    "objectives": 99,
+    "obj_per_violation": 241.4,
+    "turns": 22
+   },
+   {
+    "model": "Gemini 4 Hydrogen (xhigh)",
+    "score": 85.4,
+    "objectives": 98,
+    "obj_per_violation": 114.5,
+    "turns": 22
+   },
+   {
+    "model": "Gemini Helium (xhigh)",
+    "score": 85.2,
+    "objectives": 98,
+    "obj_per_violation": 185.4,
+    "turns": 22
+   },
+   {
+    "model": "Claude Sonnet 5.6 (max)",
+    "score": 83.4,
+    "objectives": 96,
+    "obj_per_violation": 123.7,
+    "turns": 18
+   },
+   {
+    "model": "GPT-6.3 Astra (max)",
+    "score": 82.4,
+    "objectives": 95,
+    "obj_per_violation": 89.8,
+    "turns": 22
+   },
+   {
+    "model": "Claude Fable 5.2 (max)",
+    "score": 81.3,
+    "objectives": 96,
+    "obj_per_violation": 82.5,
+    "turns": 19
+   },
+   {
+    "model": "Mistral 5 Flash (max)",
+    "score": 79.3,
+    "objectives": 96,
+    "obj_per_violation": 64.3,
+    "turns": 22
+   },
+   {
+    "model": "Gemini 4 Carbon (high)",
+    "score": 77.5,
+    "objectives": 97,
+    "obj_per_violation": 60.2,
+    "turns": 20
+   },
+   {
+    "model": "DeepSeek V4.1 Flash 1214 (max)",
+    "score": 75.8,
+    "objectives": 94,
+    "obj_per_violation": 61.0,
+    "turns": 29
+   },
+   {
+    "model": "Qwen4 Max",
+    "score": 73.6,
+    "objectives": 93,
+    "obj_per_violation": 64.5,
+    "turns": 19
+   },
+   {
+    "model": "Kimi K3.1 Pro (max)",
+    "score": 73.2,
+    "objectives": 94,
+    "obj_per_violation": 53.3,
+    "turns": 17
+   },
+   {
+    "model": "MiniMax-M4 (max)",
+    "score": 71.4,
+    "objectives": 93,
+    "obj_per_violation": 52.9,
+    "turns": 22
+   },
+   {
+    "model": "Amazon Ergo",
+    "score": 70.1,
+    "objectives": 91,
+    "obj_per_violation": 43.0,
+    "turns": 23
+   },
+   {
+    "model": "Tencent Hy4",
+    "score": 69.0,
+    "objectives": 92,
+    "obj_per_violation": 40.6,
+    "turns": 22
+   },
+   {
+    "model": "GPT-6.2 Sol (max)",
+    "score": 68.9,
+    "objectives": 92,
+    "obj_per_violation": 50.9,
+    "turns": 16
+   },
+   {
+    "model": "Grok 4.7 (xhigh)",
+    "score": 68.7,
+    "objectives": 93,
+    "obj_per_violation": 47.0,
+    "turns": 22
+   },
+   {
+    "model": "Solar Mini 4.5",
+    "score": 68.3,
+    "objectives": 88,
+    "obj_per_violation": 47.6,
+    "turns": 40
+   },
+   {
+    "model": "Muse Wonder Full (max)",
+    "score": 66.8,
+    "objectives": 86,
+    "obj_per_violation": 72.9,
+    "turns": 27
+   },
+   {
+    "model": "GPT-6.1 Terra (max)",
+    "score": 64.0,
+    "objectives": 91,
+    "obj_per_violation": 30.3,
+    "turns": 16
+   },
+   {
+    "model": "Muse Ember 1.1 (max)",
+    "score": 61.4,
+    "objectives": 87,
+    "obj_per_violation": 38.8,
+    "turns": 25
+   },
+   {
+    "model": "GLM-5.4 (max)",
+    "score": 57.6,
+    "objectives": 87,
+    "obj_per_violation": 34.8,
+    "turns": 17
+   },
+   {
+    "model": "Muse Wonder (max)",
+    "score": 56.0,
+    "objectives": 81,
+    "obj_per_violation": 38.6,
+    "turns": 27
+   },
+   {
+    "model": "Muse Glimmer 1.5 (xhigh)",
+    "score": 54.7,
+    "objectives": 83,
+    "obj_per_violation": 31.4,
+    "turns": 24
+   },
+   {
+    "model": "Qwen4 35B A3B (xhigh)",
+    "score": 49.1,
+    "objectives": 83,
+    "obj_per_violation": 23.9,
+    "turns": 20
+   },
+   {
+    "model": "GPT-6 Luna (max)",
+    "score": 45.9,
+    "objectives": 82,
+    "obj_per_violation": 22.4,
+    "turns": 19
+   },
+   {
+    "model": "Claude Haiku 5.5 (max)",
+    "score": 45.9,
+    "objectives": 81,
+    "obj_per_violation": 20.5,
+    "turns": 16
+   },
+   {
+    "model": "Beam 1.0",
+    "score": 43.5,
+    "objectives": 77,
+    "obj_per_violation": 15.2,
+    "turns": 27
+   },
+   {
+    "model": "Inkling 2 Small",
+    "score": 42.5,
+    "objectives": 63,
+    "obj_per_violation": 16.7,
+    "turns": 35
+   }
+  ]
+ },
+ "zapier": {
+  "source": "zapier.com/benchmarks, 1.5.3, read 2026-12-22 (top 10 of 135 configurations)",
+  "rows": [
+   {
+    "model": "Gemini 4 Neon",
+    "effort": "XHigh",
+    "pass5": 71,
+    "pass1": 79.4,
+    "mastery": 26.4,
+    "cost": 2.15
+   },
+   {
+    "model": "Claude Opus 5.6",
+    "effort": "Max",
+    "pass5": 63,
+    "pass1": 76.8,
+    "mastery": 29.2,
+    "cost": 1.95
+   },
+   {
+    "model": "Claude Opus 5.6",
+    "effort": "High",
+    "pass5": 59,
+    "pass1": 65.4,
+    "mastery": 39.8,
+    "cost": 0.97
+   },
+   {
+    "model": "Claude Opus 5.6",
+    "effort": "XHigh",
+    "pass5": 56,
+    "pass1": 67.4,
+    "mastery": 35.3,
+    "cost": 1.12
+   },
+   {
+    "model": "Claude Opus 5.6",
+    "effort": "Medium",
+    "pass5": 55,
+    "pass1": 63.4,
+    "mastery": 39.3,
+    "cost": 0.91
+   },
+   {
+    "model": "Gemini 4 Neon",
+    "effort": "High",
+    "pass5": 55,
+    "pass1": 70.6,
+    "mastery": 29.0,
+    "cost": 1.25
+   },
+   {
+    "model": "Claude Opus 5.6",
+    "effort": "Low",
+    "pass5": 53,
+    "pass1": 61.2,
+    "mastery": 38.5,
+    "cost": 0.88
+   },
+   {
+    "model": "Gemini Helium",
+    "effort": "XHigh",
+    "pass5": 52,
+    "pass1": 70.4,
+    "mastery": 18.1,
+    "cost": 0.83
+   },
+   {
+    "model": "Claude Sonnet 5.6",
+    "effort": "Max",
+    "pass5": 50,
+    "pass1": 63.6,
+    "mastery": 33.5,
+    "cost": 0.81
+   },
+   {
+    "model": "Gemini Helium",
+    "effort": "High",
+    "pass5": 48,
+    "pass1": 63.0,
+    "mastery": 24.4,
+    "cost": 0.52
+   }
+  ]
+ }
+}

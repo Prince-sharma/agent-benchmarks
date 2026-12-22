@@ -1,0 +1,52 @@
+<div class="in hero">
+<h1>See what an AI benchmark really measures</h1>
+<p class="lead">Leaderboards give you a number. This site shows what is behind it: the tasks, the grader, and what the model did at every turn. We run each benchmark ourselves, explain it in plain English, and publish the runs.</p>
+</div>
+
+<section class="run" aria-labelledby="run-h"><div class="in">
+<h2 id="run-h">This run did 25 turns of careful work and scored zero</h2>
+<p class="sub">The job was to work out whether a sales team had enough pipeline for next quarter. Each bar is one turn by GLM 5.3. Drag the slider or pick a bar to read what it was thinking.</p>
+<div class="strip" id="strip" aria-hidden="true">{{BLOCKS}}</div>
+<input type="range" id="turn" min="1" max="65" value="26" aria-label="Turn">
+<div class="key"><span><i style="background:var(--read)"></i>Reading files and CRM</span><span><i style="background:var(--work)"></i>Analysis</span><span><i style="background:var(--write)"></i>Writing the reports</span><span><i style="background:var(--stuck)"></i>Stuck in a jammed terminal</span></div>
+<div class="say" id="say" aria-live="polite"></div>
+<p class="note">The run hit its 30-minute limit with no files saved, so there was nothing to grade. A score of zero can't tell you that. The transcript can.</p>
+</div></section>
+
+<div class="in">
+<section id="benchmarks"><h2>{{COUNT}} benchmarks so far</h2>
+<p class="lead">Each one has an overview, a narrated video and an explorer with every task and run. {{RUNS}} runs are ready to replay, and more benchmarks are on the way.</p>
+{{ROWS}}
+</section>
+
+<section><h2>What we do with each benchmark</h2>
+<ol class="steps">
+<li><h3>Read the source</h3><p>We read the paper, the leaderboard and the grading code. When they disagree, we go with the code.</p></li>
+<li><h3>Test the grader</h3><p>Where we can, we grade a perfect answer first, and an empty or harmful one too. If those scores are wrong, nothing after them counts.</p></li>
+<li><h3>Run real models</h3><p>GLM, DeepSeek and Sarvam 105B work through real tasks. The models run on Sarvam's API, and everything else runs on a laptop.</p></li>
+<li><h3>Read the transcripts</h3><p>We look at low scores turn by turn. Sometimes the model failed. Sometimes our setup did.</p></li>
+<li><h3>Build an explorer</h3><p>You can open any task, step through any run and see which checks passed.</p></li>
+<li><h3>Record a walkthrough</h3><p>A narrated video explains the benchmark and replays a few runs that went well or badly.</p></li>
+</ol></section>
+
+<section><h2>New to benchmarks?</h2>
+<div class="two"><div><p>Start with the guide. It explains what a task, a harness and a grader are, lets you score one run under three different rules, and shows how to run a benchmark yourself.</p>
+<p class="actions"><a class="btn" href="guide/">Read the guide</a></p></div>
+<div><p>Prefer to jump in? AutomationBench-AA is the easiest to follow. Its tasks are familiar office chores, and nothing is hidden from the explorer.</p>
+<p><a href="automationbench/explorer/#/r/operations.canva_design_approval__glm5.3/s/6">Watch a model talk itself out of the right answer</a></p></div></div>
+</section>
+</div>
+<script>
+const T = {{TURNS}}, strip = document.getElementById('strip'), range = document.getElementById('turn'), say = document.getElementById('say');
+const NAME = {read: 'reading', work: 'analysis', write: 'writing the reports', stuck: 'stuck'};
+function show(i) {
+  strip.querySelector('.on')?.classList.remove('on'); strip.children[i].classList.add('on'); range.value = i + 1;
+  const b = document.createElement('b'), q = document.createElement('q'), a = document.createElement('a');
+  b.textContent = `Turn ${i + 1}, ${NAME[T[i][0]]}`; q.textContent = T[i][1];
+  a.href = `revenuebench/explorer/#/r/size-pipeline-coverage__glm5.3/s/${i}`; a.textContent = 'Open this turn';
+  range.setAttribute('aria-valuetext', b.textContent); say.replaceChildren(b, q, ' ', a);
+}
+range.oninput = () => show(range.value - 1);
+strip.onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
+show(25);
+</script>

@@ -1,0 +1,28 @@
+{
+ "names": {
+  "glm5.3": "GLM 5.3",
+  "deepseekv4.1-flash-1017": "DeepSeek V4.1 Flash (1017)",
+  "deepseekv4.1-flash-1214": "DeepSeek V4.1 Flash (1214)",
+  "sarvam-105b": "Sarvam 105B, default",
+  "sarvam-105b-high": "Sarvam 105B, high requested"
+ },
+ "results_say": [
+  "Here are our own results on the thirty public tasks. The two DeepSeek snapshots lead, with about ninety six and ninety three percent. GLM 5.3 gets about ninety percent. It finishes almost every objective, but breaks more guardrails.",
+  "Sarvam 105B gets three to four percent in both of its runs. Much of the time, it never finds the data it needs.",
+  "One caution. Each task was run only once, and one of the older DeepSeek's zeros came from our own limit on output length. When we repeated that task with a higher limit, it scored one hundred percent."
+ ],
+ "bullets": [
+  "Finding the rules is the job. The request leaves them out.",
+  "Restraint decides the score. GLM met 98.9% of objectives and still scored 89.5%.",
+  "Check every place a rule could hide, Slack included.",
+  "Don't guess at the test. GLM saw the legal hold, then talked itself out of it.",
+  "Check your own setup before blaming the model."
+ ],
+ "say": [
+  "So what does this benchmark teach? First, finding the rules is the job. The request leaves them out, and the weakest runs often never found them.",
+  "Second, restraint decides the score. GLM met nearly ninety nine percent of the objectives, and still lost ten points.",
+  "Third, check every place a rule could hide. In one task GLM published three confidential vendor names. The note asking people not to was in a Slack channel that it had listed, but never opened.",
+  "Fourth, a model that tries to guess the test can fail it. GLM saw the legal hold, knew what a careful person would do, and then did the opposite.",
+  "And last, check your own setup before you blame the model. Every task, every check and every turn is in the explorer, so you can look for yourself."
+ ]
+}

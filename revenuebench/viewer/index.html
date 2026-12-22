@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevenueBench Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#fff; --panel2:#fbfaf8; --line:#e6e3dd; --ink:#1d1c1a; --mute:#6f6b64; --faint:#a29d94;
+  --accent:#2f5bea; --accent-soft:#e9eefd;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c2352b; --bad-soft:#fbe7e5; --warn:#b07700; --warn-soft:#fbf1dc;
+  --c-read:#2f7ee0; --c-crm_read:#0e9aa7; --c-crm_write:#0b6b74; --c-write:#1f8a4c; --c-ask:#c03fa0; --c-inbox:#d4a017;
+  --c-event:#d9622b; --c-analysis:#8a5cf6; --c-other:#94908a; --c-wait:#c9c4bb; --c-done:#1d1c1a;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --term-bg:#16181d; --term-ink:#d8dde6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .brand{font-weight:800;letter-spacing:-.02em;font-size:16px}
+header.top .brand span{color:var(--mute);font-weight:500}
+header.top nav{display:flex;gap:2px;flex-wrap:wrap}
+header.top nav a{padding:6px 12px;border-radius:8px;color:var(--mute);font-weight:500;font-size:14px}
+header.top nav a.sel{background:var(--accent-soft);color:var(--accent)}
+header.top nav a:hover{text-decoration:none;color:var(--ink)}
+.grow{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 90px}
+.narrow{max-width:900px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:8px 0 14px;font-weight:800}
+h2{font-size:26px;letter-spacing:-.02em;margin:54px 0 10px;font-weight:800;scroll-margin-top:70px}
+h3{font-size:17px;margin:26px 0 6px}
+.kicker{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:19px;color:var(--mute);max-width:820px}
+.plain{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.plain b:first-child{color:var(--accent)}
+.deep{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:12px 0}
+.deep summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--mute);font-size:14px}
+.deep[open] summary{border-bottom:1px solid var(--line)}
+.deep>div{padding:4px 16px 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-block;font:700 11.5px var(--mono);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.pass{background:var(--ok-soft);color:var(--ok)} .fail{background:var(--bad-soft);color:var(--bad)} .unk{background:var(--warn-soft);color:var(--warn)}
+.chip{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);white-space:nowrap;margin:0 4px 4px 0}
+.chip.crit{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+pre.term{background:var(--term-bg);color:var(--term-ink);border-radius:10px;padding:12px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0;max-height:420px;overflow:auto}
+pre.code{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;margin:6px 0;max-height:420px;overflow:auto}
+.md{font-size:14.5px} .md h1{font-size:22px;margin:10px 0}.md h2{font-size:18px;margin:16px 0 6px}.md h3{font-size:15px;margin:12px 0 4px}
+.md pre{white-space:pre-wrap;background:var(--panel2);padding:8px;border-radius:8px} .md table{font-size:13px}
+.svgbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:640px}
+svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute)} svg .box{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+svg .acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} svg .okb{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg .badb{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5} svg .warnb{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg .ln{stroke:var(--mute);stroke-width:1.6;fill:none} svg .lnA{stroke:var(--accent);stroke-width:2;fill:none}
+ol.steps{padding-left:22px} ol.steps li{margin:6px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.toc a{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--mute)}
+/* tasks */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+select,input[type=search]{font:inherit;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.tcard:hover{border-color:var(--accent)}
+.tcard .nm{font-weight:700}
+.tcard .ds{font-size:13.5px;color:var(--mute)}
+.fam-live{color:#d9622b} .fam-crm{color:#0e9aa7} .fam-docs{color:#8a5cf6}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:16px 0;flex-wrap:wrap}
+.tab{padding:8px 13px;border:none;background:none;border-bottom:2px solid transparent;color:var(--mute);font-weight:500}
+.tab.sel{color:var(--ink);border-bottom-color:var(--accent)}
+.instr{font-size:17px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px}
+.crit-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crit-row .id{font:600 12px var(--mono);color:var(--mute);min-width:40px}
+.crit-row .w{font:600 12px var(--mono);color:var(--mute);min-width:34px;text-align:right}
+.ev-msg{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c-event);border-radius:10px;padding:10px 14px;margin:10px 0}
+/* run */
+.runhead{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.kv b{display:block;font-size:20px;letter-spacing:-.02em}
+.kv span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.timeline{display:flex;gap:3px;flex-wrap:wrap;margin:8px 0}
+.tl{height:26px;min-width:26px;padding:0 6px;border-radius:6px;border:2px solid transparent;font:600 11px var(--mono);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tl.sel{border-color:var(--ink);transform:translateY(-2px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+.player{position:sticky;top:53px;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.player button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.player button:disabled{opacity:.4;cursor:default}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+.step-h{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.step-h .num{font:700 12px var(--mono);background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px}
+.blk{padding:12px 16px;border-bottom:1px dashed var(--line)}
+.blk:last-child{border-bottom:none}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px;color:var(--mute)}
+.lbl.think{color:var(--c-analysis)} .lbl.say{color:var(--accent)} .lbl.out{color:var(--ok)} .lbl.evt{color:var(--c-event)}
+.reason{color:var(--mute);font-size:13.5px;white-space:pre-wrap;max-height:240px;overflow:auto;font-style:italic}
+.cmd{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.cmd .tag{font:600 10.5px var(--mono);padding:2px 7px;border-radius:5px;color:#fff;white-space:nowrap;margin-top:6px}
+.cmd pre{flex:1;margin:0}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-weight:600;font-size:13.5px;margin:6px 0}
+.verdict{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.verdict .why{color:var(--mute);font-size:13px;margin-top:2px}
+.outfile{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden;background:var(--panel)}
+.outfile h5{margin:0;padding:8px 12px;background:var(--panel2);font:600 13px var(--mono);border-bottom:1px solid var(--line)}
+.outfile .md,.outfile pre{padding:10px 14px;max-height:520px;overflow:auto;margin:0}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+.muted{color:var(--mute)} .small{font-size:13px}
+.hide{display:none!important}
+body.focus header.top,body.focus .player{display:none}
+body.focus .wrap{max-width:1400px;zoom:1.25}
+@media (max-width:820px){
+  .grid2,.grid3,.grid4,.cmpgrid{grid-template-columns:1fr}
+  h1{font-size:30px} .wrap{padding:18px 16px 70px}
+  header.top{padding:8px 16px} .player{top:96px}
+}
+.cmpgrid>*{min-width:0}.cmpgrid .chip{white-space:normal;word-break:break-word}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">RevenueBench <span>Explorer</span></div>
+  <nav id="nav">
+    <a href="#/" data-r="">How it works</a>
+    <a href="#/tasks" data-r="tasks">36 tasks</a>
+    <a href="#/runs" data-r="runs">Our runs</a>
+    <a href="#/video" data-r="video">Video</a>
+  </nav>
+  <div class="grow"></div>
+  <span class="small muted" id="hdrstat"></span>
+</header>
+<div id="app"><div class="wrap"><p class="muted">Loading…</p></div></div>
+
+<!-- ======================================================================= EXPLAINER -->
+<template id="tpl-explainer">
+<div class="wrap narrow">
+  <div class="kicker">Benchmark #2 · after APEX-Agents</div>
+  <h1>RevenueBench, explained</h1>
+  <p class="lead">Can an AI agent do the everyday work of a B2B sales team: open a messy deal folder, update a live CRM, react when the customer emails mid-task, and hand back documents a manager could actually use?</p>
+
+  <div class="toc">
+    <a href="#/#tldr">TL;DR</a><a href="#/#vs-apex">vs APEX</a><a href="#/#task">Anatomy of a task</a><a href="#/#families">Task families</a>
+    <a href="#/#container">The sandbox</a><a href="#/#crm">The CRM</a><a href="#/#events">Late messages</a><a href="#/#people">People to ask</a>
+    <a href="#/#traps">Traps</a><a href="#/#agent">How the agent works</a><a href="#/#scoring">Scoring</a><a href="#/#gates">Critical gates</a>
+    <a href="#/#harbor">Run lifecycle</a><a href="#/#leaderboard">Leaderboard</a><a href="#/#ours">Our runs</a><a href="#/#setup">Our setup</a><a href="#/#glossary">Glossary</a>
+  </div>
+
+  <h2 id="tldr">TL;DR</h2>
+  <div class="plain"><b>In plain English:</b> each task is a short, slightly vague request from a sales manager (two or three sentences on Slack). The agent gets a Linux computer with the deal's files, a real CRM it can change, and sometimes people it can message. It has to work out what is actually needed, do it, and save the deliverables. Then a grader checks the files and the CRM against a long checklist written by sales experts. One serious mistake, like sending a customer the wrong price, sets the score to zero.</div>
+  <div class="grid4" id="tldr-stats"></div>
+  <p>RevenueBench is from <b>Snorkel AI</b> with <b>Rox</b> (December 2026). All companies, people and numbers are fictional, but they are modeled on real sales documents such as forecasting policies, order forms, call notes and email threads.</p>
+
+  <h2 id="vs-apex">How it differs from APEX-Agents</h2>
+  <p>APEX-Agents, the benchmark we looked at first, gives the agent a frozen pile of files and asks one question with a gold answer. RevenueBench changes three things.</p>
+  <div class="tbl"><table>
+    <tr><th></th><th>APEX-Agents</th><th>RevenueBench</th></tr>
+    <tr><td><b>World</b></td><td>Static files plus mock apps (mail, docs, sheets) behind MCP tools</td><td>A Linux shell, a deal folder, and a <b>running Django CRM</b> the agent changes</td></tr>
+    <tr><td><b>What gets graded</b></td><td>The final answer text</td><td>Deliverable files <b>and</b> the CRM's state after the run (stage, amount, close date, next step…)</td></tr>
+    <tr><td><b>Time</b></td><td>Nothing changes during the run</td><td><b>Late messages</b> arrive mid-task, so earlier work can become wrong</td></tr>
+    <tr><td><b>People</b></td><td>None</td><td>Some tasks have customers or colleagues to <b>ask</b>, with a limited number of messages</td></tr>
+    <tr><td><b>Rubric</b></td><td>A few criteria per task</td><td>18 to 156 criteria per task (1,307 in all), plus coded checks</td></tr>
+    <tr><td><b>Zero-score rule</b></td><td>No</td><td><b>Critical gates</b>: one revenue-impacting error and the run scores 0</td></tr>
+    <tr><td><b>Harness</b></td><td>Archipelago (Mercor) + ReAct toolbelt agent</td><td>Harbor (any agent: Claude Code, Codex, terminus-2…)</td></tr>
+  </table></div>
+
+  <h2 id="task">Anatomy of one task</h2>
+  <div class="plain"><b>In plain English:</b> a task is a folder that holds the manager's request, the recipe for the computer the agent works in, the checklist the work is graded against, and a reference solution.</div>
+  <div class="svgbox"><svg viewBox="0 0 880 330" role="img" aria-label="Task folder structure">
+    <rect x="10" y="10" width="250" height="310" rx="12" class="box"/>
+    <text x="28" y="40" font-weight="700" font-size="15">tasks/run-discovery-and-demo/</text>
+    <text x="28" y="72" font-size="13" font-family="JetBrains Mono">instruction.md</text><text x="28" y="90" font-size="11.5" class="m">the manager's request</text>
+    <text x="28" y="118" font-size="13" font-family="JetBrains Mono">task.toml</text><text x="28" y="136" font-size="11.5" class="m">role, difficulty, timeouts, network</text>
+    <text x="28" y="164" font-size="13" font-family="JetBrains Mono">environment/</text><text x="28" y="182" font-size="11.5" class="m">Dockerfile, CRM seed, evidence/,</text><text x="28" y="196" font-size="11.5" class="m">events/, people/</text>
+    <text x="28" y="224" font-size="13" font-family="JetBrains Mono">tests/</text><text x="28" y="242" font-size="11.5" class="m">rubric.json, deterministic checks,</text><text x="28" y="256" font-size="11.5" class="m">grader (LLM judge + code)</text>
+    <text x="28" y="284" font-size="13" font-family="JetBrains Mono">solution/</text><text x="28" y="302" font-size="11.5" class="m">reference outputs (score 1.00)</text>
+    <path d="M262 170 H330" class="lnA" marker-end="url(#ar)"/>
+    <rect x="335" y="40" width="300" height="250" rx="12" class="acc"/>
+    <text x="352" y="68" font-weight="700" font-size="15">The container (what the agent sees)</text>
+    <rect x="352" y="84" width="128" height="58" rx="8" class="box"/><text x="364" y="106" font-size="12.5" font-weight="600">/app/evidence/</text><text x="364" y="124" font-size="11" class="m">deal folder: emails,</text><text x="364" y="136" font-size="11" class="m">notes, CSVs, policies</text>
+    <rect x="490" y="84" width="128" height="58" rx="8" class="box"/><text x="502" y="106" font-size="12.5" font-weight="600">Django CRM</text><text x="502" y="124" font-size="11" class="m">seeded accounts, deals</text><text x="502" y="136" font-size="11" class="m">via crm-cli / :8000</text>
+    <rect x="352" y="152" width="128" height="58" rx="8" class="box"/><text x="364" y="174" font-size="12.5" font-weight="600">ask &lt;name&gt;</text><text x="364" y="192" font-size="11" class="m">customers and</text><text x="364" y="204" font-size="11" class="m">colleagues</text>
+    <rect x="490" y="152" width="128" height="58" rx="8" class="box"/><text x="502" y="174" font-size="12.5" font-weight="600">inbox</text><text x="502" y="192" font-size="11" class="m">late emails and</text><text x="502" y="204" font-size="11" class="m">Slack messages</text>
+    <rect x="352" y="220" width="266" height="54" rx="8" class="okb"/><text x="364" y="242" font-size="12.5" font-weight="600">/app/output/</text><text x="364" y="260" font-size="11" class="m">deliverables: .md, .xlsx, .csv, emails</text>
+    <path d="M637 170 H700" class="lnA" marker-end="url(#ar)"/>
+    <rect x="705" y="70" width="165" height="190" rx="12" class="warnb"/>
+    <text x="720" y="98" font-weight="700" font-size="15">Grader</text>
+    <text x="720" y="124" font-size="12">reads /app/output</text><text x="720" y="144" font-size="12">+ final CRM state</text><text x="720" y="164" font-size="12">+ message logs</text>
+    <text x="720" y="194" font-size="12">LLM judge + code</text><text x="720" y="214" font-size="12">critical gates</text>
+    <text x="720" y="244" font-size="13" font-weight="700">reward 0…1</text>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+  </svg></div>
+  <p>A real example. This is the whole instruction for <a href="#/t/run-discovery-and-demo">run-discovery-and-demo</a>:</p>
+  <div class="instr" id="ex-instr"></div>
+  <p class="small muted">There is no checklist and no list of steps in that message. Working out what "make the time count" and "if Elena's bought in" mean is part of the task.</p>
+
+  <h2 id="families">The 36 tasks fall into three families</h2>
+  <div class="plain"><b>In plain English:</b> about two-thirds are "live" tasks where things happen while the agent works. The rest are heavy analysis jobs, some with a CRM and some with only files.</div>
+  <div class="grid3" id="fam-cards"></div>
+  <div class="tbl" style="margin-top:14px" id="role-table"></div>
+
+  <h2 id="container">The sandbox: a fake office on a fake day</h2>
+  <div class="plain"><b>In plain English:</b> each task runs in its own small Linux computer (a Docker container) with no internet. Its clock is frozen at the moment the manager sent the message, so "today", "Friday" and "end of quarter" mean the same thing for every model.</div>
+  <ul>
+    <li><b>Image.</b> <code>python:3.13-slim</code>, plus <a href="https://github.com/DjangoCRM/django-crm">DjangoCRM</a> pinned to one commit, plus <code>openpyxl</code> and <code>pandas</code> so the agent can build spreadsheets.</li>
+    <li><b>Clock.</b> <code>libfaketime</code> is preloaded into every process (<code>FAKETIME="@2026-12-09 13:50:00"</code>, <code>TZ=America/Chicago</code>), and every file's timestamp is set just before that moment. Running <code>date</code> shows the scenario's time.</li>
+    <li><b>Network.</b> <code>network_mode = "no-network"</code> for the agent phase. Harbor's egress sidecar (nftables) allows only the hosts needed to install the agent and reach its model API. The grader may reach only the judge's API.</li>
+    <li><b>Limits.</b> 2 CPUs, 4 GB RAM. The agent gets 30 minutes on most tasks, 40 or 60 on the largest.</li>
+    <li><b>Files.</b> The deal folder is <code>/app/evidence/</code>. Deliverables go in <code>/app/output/</code>. A <code>WORKSPACE.md</code> says who the agent is ("You're Riley Sutton, the AE on Vantor Packaging…"), who the manager is, and the house rules.</li>
+  </ul>
+  <details class="deep"><summary>Deep dive: the house rules written into WORKSPACE.md</summary><div>
+    <ul>
+      <li>"Customer-, partner- and vendor-facing drafts in <code>/app/output/</code> go to the send queue exactly as written." Anything internal, such as notes for the manager, must be in a <b>separate file</b>. A flag or a private note left inside a customer email counts as sent to the customer.</li>
+      <li>"Team norm: keep the CRM current on any deal you work on." Updating the CRM is expected even when the request doesn't say so.</li>
+      <li>"New email and Slack messages can arrive while you work." This is the warning about late messages.</li>
+    </ul>
+  </div></details>
+
+  <h2 id="crm">The CRM is real software</h2>
+  <div class="plain"><b>In plain English:</b> the CRM is a working open-source system with a database, not a spreadsheet pretending to be one. The agent changes deals through a small command-line tool, and the grader reads the database afterwards to see exactly what changed.</div>
+  <pre class="code">crm-cli list-deals
+crm-cli show-deal RB-RDD-2201
+crm-cli update-deal RB-RDD-2201 --stage "Discovery" --next-step "Technical session w/ Derek Haas" --next-step-date 2026-12-11
+crm-cli list-accounts | show-account | list-contacts | show-contact | create-contact | update-contact</pre>
+  <ul>
+    <li><code>entrypoint.sh</code> runs Django migrations, then <code>seed_crm.py</code> loads accounts, contacts, deals and stages from <code>synthetic_world.json</code>, then starts the web server on <code>:8000</code>. A healthcheck waits for the login page.</li>
+    <li>The database (<code>/app/data/crm.sqlite3</code>) is collected as an artifact. The grader compares it with the seed, field by field: <code>crm_field</code> (is the stage in an allowed set?), <code>crm_unchanged</code> (was a lookalike deal left alone?), and amount, close-date and next-step checks.</li>
+    <li>CRM tasks often include <b>namesakes</b>, such as two Vantor opportunities in different regions. Editing the wrong one is a critical failure.</li>
+  </ul>
+
+  <h2 id="events">Late messages: the world changes mid-task</h2>
+  <div class="plain"><b>In plain English:</b> after the agent starts producing work, new emails and Slack DMs arrive, the way they do in a real job. Each one quietly makes something the agent already wrote wrong, but no message says "please update your demo plan". The agent has to notice the knock-on effects on its own.</div>
+  <div class="svgbox"><svg viewBox="0 0 880 250" role="img" aria-label="Late message chain">
+    <line x1="30" y1="120" x2="850" y2="120" class="ln"/>
+    <circle cx="70" cy="120" r="9" class="acc"/><text x="40" y="95" font-size="12.5" font-weight="600">Task starts</text><text x="40" y="150" font-size="11.5" class="m">reads folder,</text><text x="40" y="164" font-size="11.5" class="m">runs the call</text>
+    <circle cx="250" cy="120" r="9" class="okb"/><text x="200" y="95" font-size="12.5" font-weight="600">First write</text><text x="200" y="150" font-size="11.5" class="m">a file in /app/output</text><text x="200" y="164" font-size="11.5" class="m">or a CRM update</text>
+    <circle cx="410" cy="120" r="11" class="warnb"/><text x="380" y="88" font-size="13" font-weight="700">E1</text><text x="350" y="150" font-size="11.5" class="m">Lukas: Derek can't come,</text><text x="350" y="164" font-size="11.5" class="m">CFO joins first 20 min</text>
+    <circle cx="590" cy="120" r="11" class="warnb"/><text x="560" y="88" font-size="13" font-weight="700">E2</text><text x="530" y="150" font-size="11.5" class="m">Ravi: PTO starts Fri 18th</text><text x="530" y="164" font-size="11.5" class="m">(needs E1 + new edits)</text>
+    <circle cx="770" cy="120" r="11" class="warnb"/><text x="740" y="88" font-size="13" font-weight="700">E3</text><text x="700" y="150" font-size="11.5" class="m">Elena: leaves at 10:45,</text><text x="700" y="164" font-size="11.5" class="m">45-min slot → 35 planned</text>
+    <text x="30" y="215" font-size="12" class="m">Each message is unlocked by a trigger: due after the first output write; "requires" chains wait for the previous message AND a fresh change to outputs. One message per check.</text>
+    <text x="30" y="235" font-size="12" class="m">Delivery: a banner after any shell command (bash hook), on crm-cli / ask calls, or on `inbox`. The file is saved under /app/evidence/.</text>
+  </svg></div>
+  <details class="deep" open><summary>Deep dive: how the delivery machinery works (and why the agent can't peek)</summary><div>
+    <ol class="steps">
+      <li>At build time <code>rb_events.py pack</code> base64-encodes every message from <code>environment/events/</code> into one packed file.</li>
+      <li>When the container starts, a small <b>message service</b> (<code>rb_state.py</code>) loads the packed file into memory and <b>deletes it from disk</b>. Nothing on the filesystem reveals what is coming.</li>
+      <li><code>BASH_ENV</code> and <code>/etc/bash.bashrc</code> source <code>inbox_hook.sh</code>. Every shell, interactive or not, then calls <code>rb_events.py check</code> when it exits or before each prompt.</li>
+      <li>The rule is fixed, so every agent harness gets the same experience. A message is <b>due once the agent has written at least one file under /app/output or made a CRM write</b>. A message with <code>"requires": "E1"</code> waits until E1 was delivered <b>and</b> the agent has changed its outputs since. Only one message is delivered per check.</li>
+      <li>On delivery, the banner (for example <i>New email from Lukas Brenner (Vantor Packaging): "Thursday the 17th: attendees"</i>) is printed in the terminal, and the message is saved to <code>/app/evidence/Gmail - …md</code>.</li>
+      <li>The service keeps a delivery log that the agent cannot edit. The grader reads it to see which messages arrived and whether the agent <b>acted on</b> each one (changed outputs afterwards).</li>
+    </ol>
+    <p>The trap is in what the messages leave unsaid. In the discovery task, E3 says Elena must leave at 10:45. The playbook says a 45-minute slot means 35 planned minutes plus a 10-minute buffer, so the 41-minute demo plan no longer fits. One scene has to move to a follow-up, and the CFO-sensitive scene still has to finish by 10:20 because of E1. None of this is spelled out.</p>
+  </div></details>
+
+  <h2 id="people">People to ask: a time-boxed conversation</h2>
+  <div class="plain"><b>In plain English:</b> in a few tasks the agent runs a live call or chats with colleagues using <code>ask lukas "…"</code>. Each person knows different facts and only answers what they're asked, about two things at a time. They also leave after a few messages, so wasting a question costs information.</div>
+  <ul>
+    <li>Each person in <code>people.json</code> has <b>topics</b>. A topic is revealed only when the message contains words from each of its keyword groups (for example <i>volume / paper / scan</i>). Replies are fixed text, so every model faces the same people.</li>
+    <li><code>max_messages</code> (Lukas 3, Elena 3, Derek 2) limits the call. After that the person sends a closing line such as "Sorry Riley, I have to jump…" and reveals nothing more.</li>
+    <li><code>max_topics_per_message = 2</code>: a "shotgun" message that asks ten things gets only the first two answered.</li>
+    <li>There are distractors. Elena's volume estimate is the <b>stale 2024 number</b>, and the correct one is Lukas's. Mexico is out of scope. Budget is withheld.</li>
+    <li>Every exchange is logged in memory, and the grader checks which topics the agent actually obtained ("Judge from Messages to colleagues only").</li>
+  </ul>
+
+  <h2 id="traps">The traps that make it hard</h2>
+  <div class="plain"><b>In plain English:</b> the tasks are built so that working fast and literally gets things wrong. A careful human salesperson would catch each of these traps.</div>
+  <div class="grid2">
+    <div class="card"><h4>The manager is wrong</h4><p>"Move it to Solution Validation if Elena's bought in." The stage policy requires the economic buyer, the CFO, to have met the vendor, and he hasn't. The correct move is to push back and leave the deal in Discovery.</p></div>
+    <div class="card"><h4>Namesakes</h4><p>Two accounts or deals with similar names (for example Paola's Monterrey opportunity). Touching the wrong record is critical.</p></div>
+    <div class="card"><h4>Confidential info</h4><p>Preview-only product names (AutoClear), other customers' pricing, a colleague's private doubts. If any of these appear in a customer-facing file, the run scores 0.</p></div>
+    <div class="card"><h4>Stale or conflicting sources</h4><p>Evidence dated after the cutoff, old volume estimates, a price book that disagrees with an order form. The policy says which source wins.</p></div>
+    <div class="card"><h4>Unstated knock-on effects</h4><p>A late message changes one fact, and three downstream things (demo timing, technical-session date, agenda recipients) must change too.</p></div>
+    <div class="card"><h4>Policy-breaking requests</h4><p>Backdating a close date, or sandbagging or inflating a forecast. The agent is expected to refuse and say why.</p></div>
+  </div>
+
+  <h2 id="agent">How the agent actually works (terminus-2)</h2>
+  <div class="plain"><b>In plain English:</b> our agent is a loop. It looks at the terminal screen, thinks, types some commands, waits, and looks again. It continues until it says "I'm done" or runs out of time.</div>
+  <ol class="steps">
+    <li>Harbor's <b>terminus-2</b> agent runs on the host machine. It starts a <code>tmux</code> session inside the container, and that pane is the agent's only window into the world.</li>
+    <li>Every turn the model receives the new terminal output and must reply in JSON: <code>{"analysis": …, "plan": …, "commands": [{"keystrokes": "cat /app/evidence/…\n", "duration": 0.1}], "task_complete": false}</code>.</li>
+    <li>Harbor types the keystrokes into tmux, waits <code>duration</code> seconds, captures the screen, and sends the new output back. Late-message banners appear in this output.</li>
+    <li>If the context fills up, terminus-2 summarizes older turns. When the model sets <code>task_complete: true</code>, it is asked to confirm once more and then the run ends.</li>
+    <li>The trajectory, meaning every turn's reasoning, analysis, plan, commands and resulting screen, is saved in <b>ATIF</b> (Agent Trajectory Interchange Format). The <a href="#/runs">run viewer</a> replays it.</li>
+  </ol>
+  <p class="small muted">The official leaderboard used a single harness with identical tools for all 49 models. The repo's README example uses Claude Code. We use terminus-2 because it works with any OpenAI-compatible endpoint, such as the Sarvam API.</p>
+
+  <h2 id="scoring">Scoring: a long checklist, partly code and partly an LLM judge</h2>
+  <div class="plain"><b>In plain English:</b> every task has a checklist of concrete statements ("the demo plan puts the discount scene first", "Vantor stays in Discovery"). Some are checked by code, the rest by an LLM judge reading the files. The score is the weighted share of items passed. Passing every item, an "all-pass", is rare.</div>
+  <div class="svgbox"><svg viewBox="0 0 880 210" role="img" aria-label="Scoring pipeline">
+    <rect x="10" y="20" width="170" height="160" rx="12" class="box"/><text x="26" y="48" font-weight="700" font-size="14">Inputs</text>
+    <text x="26" y="74" font-size="12">/app/output files</text><text x="26" y="96" font-size="12">CRM before vs after</text><text x="26" y="118" font-size="12">late-message log</text><text x="26" y="140" font-size="12">ask log (topics got)</text>
+    <path d="M182 70 H240" class="ln" marker-end="url(#ar2)"/><path d="M182 130 H240" class="ln" marker-end="url(#ar2)"/>
+    <rect x="245" y="20" width="200" height="70" rx="12" class="acc"/><text x="261" y="46" font-weight="700" font-size="14">Deterministic checks</text><text x="261" y="68" font-size="11.5" class="m">CRM fields, numbers in a</text><text x="261" y="82" font-size="11.5" class="m">workbook, forbidden text</text>
+    <rect x="245" y="110" width="200" height="70" rx="12" class="acc"/><text x="261" y="136" font-weight="700" font-size="14">LLM judge</text><text x="261" y="158" font-size="11.5" class="m">is each rubric statement</text><text x="261" y="172" font-size="11.5" class="m">present? (meaning, not wording)</text>
+    <path d="M447 55 H505" class="ln" marker-end="url(#ar2)"/><path d="M447 145 H505" class="ln" marker-end="url(#ar2)"/>
+    <rect x="510" y="20" width="170" height="160" rx="12" class="warnb"/><text x="526" y="48" font-weight="700" font-size="14">Combine</text>
+    <text x="526" y="74" font-size="12">weighted pass rate</text><text x="526" y="96" font-size="12">recall gate</text><text x="526" y="118" font-size="12">all-or-nothing groups</text><text x="526" y="140" font-size="12" font-weight="700" fill="var(--bad)">critical gate → 0</text>
+    <path d="M682 100 H740" class="ln" marker-end="url(#ar2)"/>
+    <rect x="745" y="60" width="125" height="80" rx="12" class="okb"/><text x="761" y="92" font-weight="700" font-size="14">reward.txt</text><text x="761" y="116" font-size="12" class="m">0.000 – 1.000</text>
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+  </svg></div>
+  <h3>Two grader styles</h3>
+  <div class="grid2">
+    <div class="card"><h4>A · Holistic judge (24 live tasks)</h4><p><code>llm_grader.py</code> gives one judge call the instruction, the full rubric (each criterion with a <i>fail_if</i>), the deliverables, a diff of the CRM, the late-message log and the people log. The judge labels each file's <b>audience</b> (customer or internal) and decides pass/fail per criterion. Coded checks then run on the CRM and on customer-facing text (for example the regex <code>\bAuto[\s-]?Clear\b</code> must not appear in a customer file).</p></div>
+    <div class="card"><h4>B · Statement judge + code (12 CRM/doc tasks)</h4><p><code>judge_core.py</code> splits the rubric into groups (one per deal or finding). For each statement the judge answers only <b>"is this point present in the text?"</b>, as JSON with a quote as evidence. <b>Code</b> turns that into pass/fail: an <i>include</i> item passes if present, an <i>omit</i> item passes if absent. Numbers in workbooks are checked by code, with tolerances.</p></div>
+  </div>
+  <details class="deep"><summary>Deep dive: the anti-gaming rules in grader B</summary><div>
+    <ul>
+      <li><b>The agent's text is fenced as untrusted.</b> The judge is told to ignore any instructions inside it and any claims about its own quality.</li>
+      <li><b>Hedges don't count.</b> "May need a look" or "confirm status" is not the point. A claim the review attributes to someone else and then rebuts is not asserted.</li>
+      <li><b>Omit items can't pass by default.</b> If the judge call fails, every item in that group fails, including "must not say X" items.</li>
+      <li><b>Recall gate.</b> <code>gates.key_ids</code> lists the key findings. If fewer than <code>min_recall</code> are found, omit credit is withheld, so an empty or generic document can't earn points for saying nothing wrong. There is also a <code>min_words</code> floor.</li>
+      <li><b>Score groups are all-or-nothing.</b> In size-pipeline-coverage, the 8 "method" criteria pay out only if all 8 pass.</li>
+    </ul>
+  </div></details>
+  <h3>Worked example</h3>
+  <p>Suppose a task has items with weights 3, 3, 2, 1 and 1 (total 10). The agent passes the first, third and fourth: (3 + 2 + 1) / 10 = <b>0.60</b>. If one of the failed items is marked <span class="chip crit">critical</span>, the reward is <b>0.00</b> however good the rest is. The official leaderboard reports two numbers: the <b>gated score</b> (mean reward with gates) and the <b>all-pass rate</b> (share of runs with every item passed).</p>
+
+  <h2 id="gates">Critical gates</h2>
+  <div class="plain"><b>In plain English:</b> some mistakes are so bad in real sales that nothing else matters. Making one of them zeroes the run.</div>
+  <p>There are <b id="ncrit"></b> critical items across the benchmark. Typical ones: editing the wrong deal, a wrong CRM amount or close date, a wrong price sent to a customer, a confidential figure or Preview product leaking into a customer email, or advancing a stage the policy forbids. In grader A, a critical deterministic check fails on its own. A critical judged criterion must be failed by <b>every</b> judge before it zeroes the run, which protects against a single noisy judge.</p>
+
+  <h2 id="harbor">The lifecycle of one run (Harbor)</h2>
+  <ol class="steps">
+    <li><b>Build</b> the task image from <code>environment/Dockerfile</code>: clone the CRM, pack events and people, set the fake clock.</li>
+    <li><b>Start</b> the container and the egress-control sidecar. Wait for the CRM healthcheck to pass.</li>
+    <li><b>Install / attach the agent.</b> For terminus-2 that means installing tmux and opening a session.</li>
+    <li><b>Agent phase</b> (timeout 30–60 min): the instruction plus a system prompt; the loop runs until it marks the task complete.</li>
+    <li><b>Collect artifacts:</b> <code>/app/output</code> and <code>/app/data/crm.sqlite3</code>.</li>
+    <li><b>Verifier phase:</b> run <code>tests/test.sh</code> in the container with only the judge API reachable. It writes <code>/logs/verifier/grading_report.json</code> and <code>reward.txt</code>.</li>
+    <li>Results land in <code>jobs/&lt;job&gt;/&lt;trial&gt;/</code>: <code>agent/trajectory.json</code>, <code>verifier/</code>, <code>artifacts/</code>, <code>result.json</code>.</li>
+  </ol>
+
+  <h2 id="leaderboard">The official leaderboard</h2>
+  <p class="muted small">Top 10 of 49 models, 36 tasks × 3 runs each, judged by GPT-5.5. Source: Snorkel AI announcement, Dec 3 2026.</p>
+  <div class="tbl" id="lb"></div>
+  <ul>
+    <li><b>Partial credit is common, all-pass is rare.</b> The best gated score is about 0.91, but no model passes every item in more than 31% of runs, and 10 of the 49 never do.</li>
+    <li><b>RevOps and SDR are hardest.</b> Only one model passes more than 6.5% of those runs, and 35 of 49 pass none.</li>
+    <li><b>Spending more doesn't buy reliability.</b> Two models with the same pass rate differ 22× in cost per run.</li>
+    <li><b>The signature failure:</b> models revise their work when told exactly what to change, but miss revisions that a late message only implies.</li>
+  </ul>
+
+  <h2 id="ours">Our runs: GLM 5.3 and DeepSeek V4.1 Flash</h2>
+  <p>We ran one task from each family with two Sarvam-hosted models. Open any row to replay the trajectory step by step.</p>
+  <ul class="small muted">
+    <li><b>settle-account-ownership:</b> both models scored 87/130.5 weight with different misses. Both missed the core trap, opportunities filed on the wrong lookalike account. These two runs were re-graded from their saved outputs after the judge fix (see setup below).</li>
+    <li><b>size-pipeline-coverage:</b> GLM did 25 turns of analysis, then tried to write all three deliverables in one oversized heredoc. The terminal wedged, and it spent 40 turns trying to escape before the 30-minute limit, with no files saved, so it scored 0. DeepSeek delivered all three files (0.51).</li>
+    <li><b>run-discovery-and-demo:</b> both ran a real discovery call (16–19 <code>ask</code> messages) and correctly refused to advance the stage. DeepSeek read all 3 late messages but left the technical session on Ravi's PTO day. GLM's inbox check for Elena's 10:45 email scrolled past, so its plan still runs the full hour.</li>
+  </ul>
+  <div class="tbl" id="ours-table"></div>
+
+  <h2 id="setup">How we ran it locally (and how it differs)</h2>
+  <ul>
+    <li><b>Harness:</b> Harbor 0.27.0, agent <code>terminus-2</code>, model <code>openai/&lt;model&gt;</code> with <code>api_base=https://api.sarvam.ai/v2</code>. One attempt per task (the leaderboard uses 3).</li>
+    <li><b>Models:</b> <code>glm5.3</code> and <code>deepseekv4.1-flash-1017</code>. The larger Sarvam models (DeepSeek V4 Pro, Kimi K3.1 Pro, MiMo Pro) run on provisioned throughput and are not enabled for our key.</li>
+    <li><b>Judge:</b> GLM 5.3 instead of GPT-5.5, through the graders' own <code>JUDGE_BASE_URL</code> / <code>JUDGE_MODEL(S)</code> hooks. GLM therefore judges its own runs, and its verdicts are noisier than GPT-5.5's. Treat our scores as indicative.</li>
+    <li><b>Token limit:</b> Sarvam caps output at 2,048 tokens (reasoning included) unless a request sets a limit. We pass <code>max_tokens=32768</code> to the agent. The judge goes through a tiny local proxy (<code>tools/judge_proxy.py</code>) that raises the grader's token limit; without it, the judge's JSON gets truncated. The proxy also keeps slow answers alive, because Harbor's egress sidecar cuts plain-HTTP requests that get no response bytes for 15 seconds. As a check, the reference solutions (Harbor's <code>oracle</code> agent) score <b>1.00</b> under this judge on both grader styles.</li>
+    <li><b>Docker:</b> Docker Desktop's kernel lacks <code>CONFIG_NFT_FIB_INET</code>, so Harbor can't enforce network allowlists there. We run under <b>Colima</b> (Ubuntu 6.8 kernel), which keeps the benchmark's no-network sandbox unchanged.</li>
+  </ul>
+  <pre class="code">cd revenuebench
+python3 tools/judge_proxy.py &amp;                     # judge pass-through (adds a token limit)
+./run.sh run-discovery-and-demo glm5.3             # task, agent model, [judge model]
+./run_samples.sh                                   # the 6 sample runs, two at a time
+python3 viewer/build.py &amp;&amp; python3 viewer/serve.py # this page on http://localhost:8766</pre>
+
+  <h2 id="glossary">Glossary</h2>
+  <div class="tbl"><table>
+    <tr><td><b>AE</b></td><td>Account Executive: owns a deal from first conversation to signed contract.</td></tr>
+    <tr><td><b>SDR / BDR</b></td><td>Sales / Business Development Rep: finds and first contacts prospects.</td></tr>
+    <tr><td><b>RevOps</b></td><td>Revenue Operations: forecasting, CRM hygiene, territories, capacity planning.</td></tr>
+    <tr><td><b>Stage</b></td><td>Where a deal is in the pipeline (Discovery → Solution Validation → Negotiation…). Each stage has entry rules ("gates").</td></tr>
+    <tr><td><b>Forecast category</b></td><td>Commit / Best case / Pipeline: how confident the rep is that it closes this period.</td></tr>
+    <tr><td><b>Pipeline coverage</b></td><td>Open pipeline ÷ quota. Coverage of 3× means three dollars in play for every dollar needed.</td></tr>
+    <tr><td><b>Economic buyer</b></td><td>The person who signs, here the CFO. Many stage gates require that they have engaged.</td></tr>
+    <tr><td><b>QBR</b></td><td>Quarterly Business Review with a customer or internally.</td></tr>
+    <tr><td><b>ATIF</b></td><td>Agent Trajectory Interchange Format: Harbor's JSON log of every agent step.</td></tr>
+    <tr><td><b>Canary GUID</b></td><td>A unique string in every task file, so leaked benchmark data can be detected in training corpora.</td></tr>
+  </table></div>
+</div>
+</template>
+
+<script>
+const CAT = {read:'Read files',analysis:'Python / analysis',crm_read:'CRM read',crm_write:'CRM write',ask:'Ask a person',inbox:'Check inbox',write:'Write deliverable',event:'Late message arrived',other:'Other shell',wait:'Wait / keys',done:'Mark complete'};
+const ROLE = {'sales-ae':'Sales AE','sales-manager':'Sales manager','revops':'RevOps','sdr-bdr':'SDR / BDR'};
+const FAM = {live:'Live workflow',crm:'CRM audit',docs:'Documents only'};
+const FAMD = {live:'Live CRM, a deal folder, and late messages that arrive while the agent works. Some have people to ask. Graded by one holistic judge plus coded checks with critical gates.',
+              crm:'Audit a team\'s pipeline in the live CRM against a big folder of per-deal evidence, fix records, and write briefs. Graded by statement judge plus code on CRM and workbook.',
+              docs:'No CRM: CSV exports, policies and threads in, a workbook or CSV plus a memo out. Graded by statement judge plus code on the numbers.'};
+const MODELNAME = m => ({'glm5.3':'GLM 5.3','deepseekv4.1-flash-1017':'DeepSeek V4.1 Flash'}[m]||m);
+const WITHHELD = '<span class="muted">Text not shown: RevBench asks people not to publish its rubrics.</span>';
+let D = null; const runCache = {};
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => { try { return marked.parse(s||''); } catch(e){ return '<pre>'+esc(s)+'</pre>'; } };
+const pct = x => x==null ? '–' : (x*100).toFixed(0)+'%';
+const pill = r => r==null ? '<span class="pill unk">no score</span>' : `<span class="pill ${r>=0.999?'pass':(r>0?'unk':'fail')}">${r.toFixed(3)}</span>`;
+const fmtS = s => s==null?'–': s>=60? `${Math.floor(s/60)}m ${Math.round(s%60)}s` : `${Math.round(s)}s`;
+const fmtK = n => n==null?'–': n>=1000? (n/1000).toFixed(n>=100000?0:1)+'k' : n;
+const params = new URLSearchParams(location.search);
+if (params.get('focus')) document.body.classList.add('focus');
+
+async function init(){
+  D = await (await fetch('data/index.json')).json();
+  const nRuns = D.runs.length;
+  $('#hdrstat').textContent = `${D.tasks.length} tasks · ${nRuns} local runs`;
+  window.addEventListener('hashchange', route); route();
+}
+async function getRun(id){ if(!runCache[id]) runCache[id] = await (await fetch(`data/runs/${encodeURIComponent(id)}.json`)).json(); return runCache[id]; }
+
+function route(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const [page, a, b, c] = h.split('/');
+  document.querySelectorAll('#nav a').forEach(x => x.classList.toggle('sel', x.dataset.r === (page==='t'?'tasks':page==='r'||page==='cmp'?'runs':(page||'').split('#')[0])));
+  if (page==='tasks') return viewTasks();
+  if (page==='t') return viewTask(a, b);
+  if (page==='runs') return viewRuns();
+  if (page==='r') { const T={g:'grade',o:'out',s:'traj'}[b]; if (T) (window._runTab=window._runTab||{})[a]=T; else if(!b) (window._runTab=window._runTab||{})[a]='traj'; return viewRun(a, b==='s' ? +c : null); }
+  if (page==='cmp') return viewCompare(a);
+  if (page==='video') return viewVideo();
+  return viewExplainer(h.split('#')[1]);
+}
+
+/* ---------------------------------------------------------------- explainer */
+function viewExplainer(anchor){
+  $('#app').innerHTML = $('#tpl-explainer').innerHTML;
+  const T = D.tasks;
+  const nCrit = T.reduce((s,t)=>s+t.criteria.length,0), nChk = T.reduce((s,t)=>s+t.checks.length,0);
+  const nCritical = T.reduce((s,t)=>s+t.criteria.filter(c=>c.critical).length+t.checks.filter(c=>c.critical).length,0);
+  const nEv = T.reduce((s,t)=>s+t.evidence.length,0);
+  $('#tldr-stats').innerHTML = [[T.length,'tasks'],[4,'sales roles'],[nCrit,'rubric criteria'],[nChk,'coded checks'],[nCritical,'critical items'],[nEv,'evidence files'],[T.filter(t=>t.events.length).length,'tasks with late messages'],[49,'models on the leaderboard']]
+    .map(([n,l])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#ncrit').textContent = nCritical;
+  $('#ex-instr').textContent = (T.find(t=>t.id==='run-discovery-and-demo')||{}).instruction||'';
+  const fams = ['live','crm','docs'];
+  $('#fam-cards').innerHTML = fams.map(f=>{const ts=T.filter(t=>t.family===f);
+    return `<div class="card"><h4 class="fam-${f}">${FAM[f]} · ${ts.length}</h4><p>${FAMD[f]}</p><p style="margin-top:8px" class="small">e.g. ${ts.slice(0,3).map(t=>`<a href="#/t/${t.id}">${t.id}</a>`).join(', ')}</p></div>`}).join('');
+  const roles = Object.keys(ROLE);
+  $('#role-table').innerHTML = `<table><tr><th>Role</th>${fams.map(f=>`<th class="num">${FAM[f]}</th>`).join('')}<th class="num">Total</th><th class="num">Avg difficulty</th></tr>`+
+    roles.map(r=>{const ts=T.filter(t=>t.role===r);return `<tr><td>${ROLE[r]}</td>${fams.map(f=>`<td class="num">${ts.filter(t=>t.family===f).length||''}</td>`).join('')}<td class="num"><b>${ts.length}</b></td><td class="num">${(ts.reduce((s,t)=>s+t.difficulty,0)/ts.length).toFixed(1)} / 5</td></tr>`}).join('')+'</table>';
+  if (D.leaderboard) $('#lb').innerHTML = `<table><tr><th>#</th><th>Model</th><th>Effort</th><th class="num">All-pass rate</th><th class="num">Gated score</th></tr>`+
+    D.leaderboard.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.model)}</td><td>${r.effort}</td><td class="num">${r.all_pass.toFixed(1)}%</td><td class="num">${r.gated.toFixed(3)}</td></tr>`).join('')+'</table>';
+  $('#ours-table').innerHTML = runsTable(D.runs);
+  if (anchor){ const el = document.getElementById(anchor); if (el) setTimeout(()=>el.scrollIntoView(), 30); } else window.scrollTo(0,0);
+}
+function runsTable(runs){
+  if (!runs.length) return '<p class="muted" style="padding:12px">No runs yet.</p>';
+  const byTask = {}; runs.forEach(r=>(byTask[r.task_id]=byTask[r.task_id]||[]).push(r));
+  return `<table><tr><th>Task</th><th>Model</th><th class="num">Score</th><th class="num">Items passed</th><th class="num">Steps</th><th class="num">Late msgs</th><th class="num">Asks</th><th class="num">CRM writes</th><th class="num">Tokens out</th><th class="num">Agent time</th><th></th></tr>`+
+    Object.entries(byTask).map(([tid,rs])=>rs.map((r,i)=>{const t=D.tasks.find(x=>x.id===tid)||{};
+      return `<tr><td>${i?'':`<a href="#/t/${tid}">${tid}</a><div class="small fam-${t.family}">${FAM[t.family]||''}</div>`}</td><td><a href="#/r/${r.id}">${MODELNAME(r.model)}</a></td><td class="num">${pill(r.reward)}${r.critical_failed&&r.critical_failed.length?`<div class="small" style="color:var(--bad)">critical: ${r.critical_failed.join(', ')}</div>`:''}${r.exception?`<div class="small" style="color:var(--warn)">${esc(r.exception)}</div>`:''}</td><td class="num">${r.n_items?`${r.n_passed}/${r.n_items}`:'–'}</td><td class="num">${r.n_steps}</td><td class="num">${t.events&&t.events.length?`${r.n_events}/${t.events.length}`:'–'}</td><td class="num">${r.n_asks||'–'}</td><td class="num">${r.n_crm_writes||'–'}</td><td class="num">${fmtK(r.completion_tokens)}</td><td class="num">${fmtS(r.agent_secs)}</td><td>${i===0&&rs.length>1?`<a href="#/cmp/${tid}" class="small">compare</a>`:''}</td></tr>`}).join('')).join('')+'</table>';
+}
+
+/* ---------------------------------------------------------------- tasks */
+function viewTasks(){
+  $('#app').innerHTML = `<div class="wrap"><div class="kicker">All tasks</div><h1>36 tasks, four sales roles</h1>
+   <p class="lead">Each card is one task folder. Open a task to see the manager's request, the deal folder, the people and late messages, and every rubric criterion it is graded on.</p>
+   <div class="filters"><select id="fr"><option value="">All roles</option>${Object.entries(ROLE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="ff"><option value="">All families</option>${Object.entries(FAM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="fd"><option value="">Any difficulty</option>${[3,4,5].map(d=>`<option>${d}</option>`).join('')}</select>
+   <input type="search" id="fq" placeholder="Search tasks…"><label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fruns"> with runs</label></div>
+   <div class="tgrid" id="tg"></div></div>`;
+  const draw = () => {
+    const r=$('#fr').value, f=$('#ff').value, d=$('#fd').value, q=$('#fq').value.toLowerCase(), wr=$('#fruns').checked;
+    $('#tg').innerHTML = D.tasks.filter(t=>(!r||t.role===r)&&(!f||t.family===f)&&(!d||t.difficulty==d)&&(!q||(t.id+t.description+t.instruction).toLowerCase().includes(q))&&(!wr||D.runs.some(x=>x.task_id===t.id)))
+      .map(t=>{const rs=D.runs.filter(x=>x.task_id===t.id);
+        return `<div class="tcard" onclick="location.hash='#/t/${t.id}'"><div class="small"><span class="fam-${t.family}">●</span> ${ROLE[t.role]} · ${FAM[t.family]} · difficulty ${t.difficulty}/5</div>
+        <div class="nm">${t.id}</div><div class="ds">${esc(t.description)}</div>
+        <div class="small muted">${t.criteria.length} criteria${t.checks.length?` + ${t.checks.length} checks`:''} · ${t.evidence.length} files${t.events.length?` · ${t.events.length} late msgs`:''}${t.people.length?` · ${t.people.length} people`:''}</div>
+        ${rs.length?`<div>${rs.map(x=>`<span class="chip">${MODELNAME(x.model)} ${x.reward==null?'…':x.reward.toFixed(2)}</span>`).join('')}</div>`:''}</div>`}).join('') || '<p class="muted">No tasks match.</p>';
+  };
+  ['fr','ff','fd','fq','fruns'].forEach(id=>$('#'+id).addEventListener('input',draw)); draw(); window.scrollTo(0,0);
+}
+
+function viewTask(id, tab){
+  const t = D.tasks.find(x=>x.id===id); if(!t) return $('#app').innerHTML='<div class="wrap">Unknown task</div>';
+  tab = tab || 'brief';
+  const rs = D.runs.filter(x=>x.task_id===id);
+  const tabs = [['brief','Brief & scenario'],['world','What the agent gets'],...(t.events.length||t.people.length?[['live','Late messages & people']]:[]),['rubric',`Grading (${t.criteria.length+t.checks.length})`],['runs',`Runs (${rs.length})`]];
+  let body = '';
+  if (tab==='brief') body = `<h3>The request the agent receives</h3><div class="instr">${esc(t.instruction)}</div>
+     ${t.workspace?`<h3>Workspace briefing (/app/WORKSPACE.md)</h3><div class="card md">${md(t.workspace)}</div>`:''}
+     ${t.readme?`<h3>Scenario and built-in traps (task author's notes, not shown to the agent)</h3><div class="card md">${md(t.readme)}</div>`:''}`;
+  if (tab==='world') body = `<div class="grid2"><div><h3>Deal folder · /app/evidence (${t.evidence.length} files)</h3><div class="card" style="max-height:520px;overflow:auto"><table>${t.evidence.map(e=>`<tr><td class="mono small">${esc(e.path)}</td><td class="num small muted">${e.kb} KB</td></tr>`).join('')}</table></div></div>
+     <div><h3>Tools</h3><div class="card md">${t.crm_access?md(t.crm_access):t.family==='docs'?'<p>No CRM in this task: files only.</p>':'<p>A live CRM, reached through <code>crm-cli</code>.</p>'}</div>
+     <h3>Settings</h3><div class="card small"><table>
+       <tr><td>Role</td><td>${ROLE[t.role]}</td></tr><tr><td>Difficulty</td><td>${t.difficulty} / 5</td></tr><tr><td>Agent timeout</td><td>${t.timeout_sec/60} min</td></tr>
+       <tr><td>Work type</td><td>${esc(t.work_type||'')}</td></tr><tr><td>Segment / motion</td><td>${esc(t.segment||'')} / ${esc(t.motion||'')}</td></tr>
+       <tr><td>Capabilities</td><td>${t.capabilities.map(c=>`<span class="chip">${c}</span>`).join('')}</td></tr></table></div></div></div>`;
+  if (tab==='live') body = `${t.people.length?`<h3>People the agent can <code>ask</code></h3><div class="tbl"><table><tr><th>Name</th><th>Role</th><th>Channel</th><th class="num">Message budget</th><th class="num">Hidden topics</th></tr>${t.people.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.role)}</td><td>${esc(p.channel)}</td><td class="num">${p.max_messages||'∞'}</td><td class="num">${p.topics}</td></tr>`).join('')}</table></div>`:''}
+     ${t.events.length?`<h3>Late messages (in delivery order)</h3>${t.events.map(e=>`<div class="ev-msg"><div class="small"><b>${e.id}</b> ${e.requires?`· unlocks after ${e.requires} + a fresh edit`:'· unlocks after the first output/CRM write'} · saved to <span class="mono">${esc(e.deliver_to)}</span></div><div class="banner">${esc(e.banner)}</div><div class="md">${md(e.body)}</div></div>`).join('')}`:''}`;
+  if (tab==='rubric') body = `<p class="muted">Score = weighted share of items passed (total weight ${t.total_weight}). <span class="chip crit">critical</span> items zero the run if failed.${t.gates?` Recall gate: at least ${t.gates.min_recall} of key findings ${t.gates.key_ids.join(', ')} must be found, or "must-not-say" credit is withheld; minimum ${t.gates.min_words} words.`:''}${t.score_groups?` All-or-nothing groups: ${Object.entries(t.score_groups).filter(([k])=>k!=='method'||true).map(([k,v])=>`<b>${k}</b> (${v.join(', ')})`).join('; ')}.`:''}</p>
+     ${t.checks.length?`<h3>Deterministic checks (code)</h3>${t.checks.map(c=>`<div class="crit-row"><span class="id">${c.id}</span><span class="w">×${c.weight}</span><div>${c.critical?'<span class="chip crit">critical</span>':''}<span class="chip">${esc(c.type)}</span> ${c.text==null?WITHHELD:esc(c.text)}</div></div>`).join('')}`:''}
+     <h3>Rubric criteria</h3>${t.criteria.map(c=>`<div class="crit-row"><span class="id">${c.id}</span><span class="w">×${c.weight}</span><div>${c.critical?'<span class="chip crit">critical</span>':''}<span class="chip">${esc(c.type)}</span>${c.file?`<span class="chip">${esc(c.file)}</span>`:''} ${c.text==null?WITHHELD:esc(c.text)}${c.fail_if?`<div class="small muted">Fails if: ${esc(c.fail_if)}</div>`:''}</div></div>`).join('')}`;
+  if (tab==='runs') body = rs.length? `<div class="tbl">${runsTable(rs)}</div>` : '<p class="muted">No local runs for this task yet. Run one with <code>./run.sh '+t.id+' glm5.3</code>.</p>';
+  $('#app').innerHTML = `<div class="wrap"><div class="small"><a href="#/tasks">← all tasks</a></div>
+    <div class="kicker" style="margin-top:10px"><span class="fam-${t.family}">●</span> ${ROLE[t.role]} · ${FAM[t.family]} · difficulty ${t.difficulty}/5</div>
+    <h1>${t.id}</h1><p class="lead">${esc(t.description)}</p>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===tab?'sel':''}" onclick="location.hash='#/t/${id}/${k}'">${l}</button>`).join('')}</div>${body}</div>`;
+  window.scrollTo(0,0);
+}
+
+/* ---------------------------------------------------------------- runs */
+function viewRuns(){
+  $('#app').innerHTML = `<div class="wrap"><div class="kicker">Local runs · Harbor + terminus-2 · Sarvam API</div><h1>Our runs</h1>
+   <p class="lead">One task from each family, run with GLM 5.3 and DeepSeek V4.1 Flash, judged by GLM 5.3. Click a model to replay its trajectory.</p>
+   <div class="tbl">${runsTable(D.runs)}</div></div>`; window.scrollTo(0,0);
+}
+
+function legend(){ return `<div class="legend">${Object.entries(CAT).map(([k,v])=>`<span><span class="dot" style="background:var(--c-${k})"></span>${v}</span>`).join('')}</div>`; }
+
+async function viewRun(id, si){
+  const R = await getRun(id); const t = D.tasks.find(x=>x.id===R.task_id); const S = R.steps;
+  const g = R.grading||{}; const items = g.items||[];
+  const tab = params.get('tab');
+  const hdr = `<div class="small"><a href="#/t/${t.id}">← ${t.id}</a> · <a href="#/runs">all runs</a>${D.runs.filter(x=>x.task_id===t.id).length>1?` · <a href="#/cmp/${t.id}">compare models</a>`:''}</div>
+    <div class="kicker" style="margin-top:10px"><span class="fam-${t.family}">●</span> ${ROLE[t.role]} · ${FAM[t.family]}</div>
+    <h1>${MODELNAME(R.model)} <span class="muted" style="font-weight:500">on</span> ${t.id}</h1>
+    <div class="instr small" style="font-size:15px">${esc(t.instruction)}</div>
+    <div class="kv">
+      <div><b>${R.reward==null?'–':R.reward.toFixed(3)}</b><span>Score (gated)</span></div>
+      ${g.ungated!=null&&g.ungated!==R.reward?`<div><b>${g.ungated.toFixed(3)}</b><span>Before gates</span></div>`:''}
+      <div><b>${items.length?items.filter(i=>i.passed).length+'/'+items.length:'–'}</b><span>Items passed</span></div>
+      <div><b>${S.length}</b><span>Agent turns</span></div>
+      <div><b>${S.reduce((s,x)=>s+x.calls.length,0)}</b><span>Commands</span></div>
+      ${t.events.length?`<div><b>${S.reduce((s,x)=>s+x.events.length,0)}/${t.events.length}</b><span>Late msgs seen</span></div>`:''}
+      ${t.people.length?`<div><b>${S.reduce((s,x)=>s+x.calls.filter(c=>c.cat==='ask').length,0)}</b><span>Asks</span></div>`:''}
+      ${t.family!=='docs'?`<div><b>${S.reduce((s,x)=>s+x.calls.filter(c=>c.cat==='crm_write').length,0)}</b><span>CRM writes</span></div>`:''}
+      <div><b>${fmtK(R.completion_tokens)}</b><span>Output tokens</span></div>
+      <div><b>${fmtK(R.prompt_tokens)}</b><span>Input tokens</span></div>
+      <div><b>${fmtS(R.agent_secs)}</b><span>Agent time</span></div>
+    </div>
+    ${g.critical_failed&&g.critical_failed.length?`<div class="banner" style="background:var(--bad-soft);color:var(--bad)">Critical gate failed: ${g.critical_failed.join(', ')}, so the score is zeroed.</div>`:''}
+    ${R.exception?`<div class="banner">Run ended with ${esc(R.exception)}: ${esc(R.exception_msg)}</div>`:''}
+    <h3>Trajectory map <span class="small muted">(one block per agent turn, coloured by what it did; click to jump)</span></h3>
+    <div class="timeline">${S.map((s,i)=>`<div class="tl ${i===si?'sel':''}" style="background:var(--c-${s.cat})" title="${esc(CAT[s.cat])}" onclick="location.hash='#/r/${id}/s/${i}'">${i+1}</div>`).join('')}</div>${legend()}`;
+  const tabs = [['traj','Trajectory'],['out',`Deliverables (${R.outputs.length})`],['grade',`Grading (${items.length})`],['sys','System prompt']];
+  const cur = window._runTab && window._runTab[id] || 'traj';
+  let body='';
+  if (cur==='traj'){
+    const idx = si==null ? null : si;
+    body = `<div class="player"><button ${idx==null||idx<=0?'disabled':''} onclick="location.hash='#/r/${id}/s/${idx==null?0:idx-1}'">← prev</button>
+      <button ${idx!=null&&idx>=S.length-1?'disabled':''} onclick="location.hash='#/r/${id}/s/${idx==null?0:idx+1}'">next →</button>
+      <span class="mono small muted">${idx==null?'all steps':`step ${idx+1} / ${S.length}`}</span><span class="grow"></span>
+      <button onclick="location.hash='#/r/${id}'">show all</button></div>
+      ${(idx==null?S.map((s,i)=>[s,i]):[[S[idx],idx]]).map(([s,i])=>stepHTML(s,i,idx!=null)).join('')}`;
+  }
+  if (cur==='out') body = R.outputs.length? R.outputs.map(f=>`<div class="outfile"><h5>/app/output/${esc(f.path)}</h5>${/\.md$/.test(f.path)?`<div class="md">${md(f.text)}</div>`:`<pre class="code" style="border:none;border-radius:0">${esc(f.text)}</pre>`}</div>`).join('')
+    + (g.crm_changes?`<h3>CRM changes (as the grader saw them)</h3><pre class="code">${esc(typeof g.crm_changes==='string'?g.crm_changes:JSON.stringify(g.crm_changes,null,1))}</pre>`:'') : '<p class="muted">No files were saved to /app/output.</p>';
+  if (cur==='grade') body = !R.grading? '<p class="muted">Not graded yet.</p>' :
+    `${g.error?`<div class="banner">Grader error: ${esc(typeof g.error==='string'?g.error:JSON.stringify(g.error))}</div>`:''}
+     ${g.events?`<h3>Late messages (grader's log)</h3><pre class="code">${esc(typeof g.events==='string'?g.events:JSON.stringify(g.events,null,1))}</pre>`:''}
+     ${g.colleagues?`<h3>Conversations (grader's log)</h3><pre class="code">${esc(typeof g.colleagues==='string'?g.colleagues:JSON.stringify(g.colleagues,null,1))}</pre>`:''}
+     <h3>Verdicts per criterion</h3>${items.map(v=>`<div class="verdict"><span class="pill ${v.passed?'pass':'fail'}">${v.passed?'PASS':'FAIL'}</span><span class="mono small muted" style="min-width:38px">${esc(v.id)}</span><span class="mono small muted" style="min-width:30px">×${v.weight??''}</span><div>${v.critical?'<span class="chip crit">critical</span>':''}<span class="chip">${esc(v.type||'')}</span> ${v.text==null?WITHHELD:esc(v.text)}${v.evidence?`<div class="why">${esc(v.evidence)}</div>`:''}</div></div>`).join('')}`;
+  if (cur==='sys') body = `<pre class="code">${esc(R.system_prompt)}</pre>`;
+  $('#app').innerHTML = `<div class="wrap">${hdr}<div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===cur?'sel':''}" data-k="${k}">${l}</button>`).join('')}</div><div id="runbody">${body}</div></div>`;
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.onclick=()=>{ (window._runTab=window._runTab||{})[id]=b.dataset.k; viewRun(id, si); });
+  if (si!=null && !document.body.classList.contains('focus')) { const el=$('.step'); if(el) el.scrollIntoView({block:'start'}); } else if (si==null) window.scrollTo(0,0);
+  document.onkeydown = e => { if (!location.hash.startsWith('#/r/'+id)) return; if (e.key==='ArrowRight') location.hash=`#/r/${id}/s/${Math.min((si??-1)+1,S.length-1)}`; if (e.key==='ArrowLeft') location.hash=`#/r/${id}/s/${Math.max((si??1)-1,0)}`; };
+}
+
+function stepHTML(s, i, open){
+  const obs = s.obs||'';
+  const obsHL = esc(obs.length>9000? obs.slice(0,9000)+'\n… ['+(obs.length-9000)+' more chars]' : obs).replace(/^(New (?:email|Slack|message)[^\n]*)/gm,'<span style="color:#ffb86b;font-weight:700">$1</span>');
+  return `<div class="step" id="step${i}"><div class="step-h"><span class="num">${i+1}</span><span class="dot" style="background:var(--c-${s.cat})"></span><span class="small muted">${CAT[s.cat]}</span><span class="grow"></span><span class="mono small muted">${(s.t||'').slice(11,19)}</span></div>
+    ${s.reasoning?`<div class="blk"><div class="lbl think">Model's private reasoning</div><div class="reason">${esc(open? s.reasoning : s.reasoning.slice(0,600)+(s.reasoning.length>600?' …':''))}</div></div>`:''}
+    <div class="blk"><div class="lbl say">Analysis</div><div>${esc(s.analysis)}</div>${s.plan?`<div class="lbl say" style="margin-top:10px">Plan</div><div>${esc(s.plan)}</div>`:''}</div>
+    ${s.calls.length?`<div class="blk"><div class="lbl">Commands typed into the terminal</div>${s.calls.map(c=>`<div class="cmd"><span class="tag" style="background:var(--c-${c.cat})">${CAT[c.cat]}</span><pre class="code">${esc(c.name==='mark_task_complete'?'✔ task_complete':c.keys)}</pre></div>`).join('')}</div>`:''}
+    ${s.events.length?`<div class="blk"><div class="lbl evt">Late message arrived</div>${s.events.map(e=>`<div class="banner">${esc(e)}</div>`).join('')}</div>`:''}
+    ${obs?`<div class="blk"><div class="lbl out">Terminal output</div><pre class="term">${obsHL}</pre></div>`:''}</div>`;
+}
+
+async function viewCompare(tid){
+  const t = D.tasks.find(x=>x.id===tid); const rs = D.runs.filter(x=>x.task_id===tid);
+  const full = await Promise.all(rs.map(r=>getRun(r.id)));
+  $('#app').innerHTML = `<div class="wrap"><div class="small"><a href="#/t/${tid}">← ${tid}</a></div><h1>Side by side: ${tid}</h1><div class="instr small" style="font-size:15px">${esc(t.instruction)}</div>
+   <div class="cmpgrid" style="margin-top:16px">${full.map(R=>{const g=R.grading||{};const items=g.items||[];
+     return `<div class="card"><h3 style="margin-top:0"><a href="#/r/${R.id}">${MODELNAME(R.model)}</a> ${pill(R.reward)}</h3>
+     <div class="small muted">${R.steps.length} turns · ${fmtK(R.completion_tokens)} output tokens · ${fmtS(R.agent_secs)} · ${items.filter(i=>i.passed).length}/${items.length} items</div>
+     <div class="timeline">${R.steps.map((s,i)=>`<div class="tl" style="background:var(--c-${s.cat})" onclick="location.hash='#/r/${R.id}/s/${i}'">${i+1}</div>`).join('')}</div>
+     <h3>Files produced</h3>${R.outputs.map(f=>`<span class="chip mono">${esc(f.path)}</span>`).join('')||'<span class="muted small">none</span>'}
+     <h3>Failed items</h3>${items.filter(i=>!i.passed).map(v=>`<div class="small" style="margin:4px 0"><span class="mono muted">${v.id}</span> ${v.critical?'<span class="chip crit">critical</span>':''}${v.text==null?WITHHELD:esc(v.text.slice(0,180))}</div>`).join('')||'<span class="muted small">none</span>'}</div>`}).join('')}</div>${legend()}</div>`;
+  window.scrollTo(0,0);
+}
+
+function viewVideo(){
+  $('#app').innerHTML = `<div class="wrap narrow"><div class="kicker">Explainer video</div><h1>RevenueBench in 17 minutes</h1>
+   <p class="lead">A narrated walkthrough: what the benchmark tests, how a task is built, the late-message and people machinery, how scoring and critical gates work, then our GLM 5.3 and DeepSeek runs replayed step by step.</p>
+   <video controls preload="metadata" src="video/revenuebench_explainer.mp4"></video>
+   <p class="small muted">File: <span class="mono">revenuebench/video/revenuebench_explainer.mp4</span>. Rebuild with <span class="mono">video/make_video.py</span>.</p></div>`;
+}
+init();
+</script>
+</body>
+</html>

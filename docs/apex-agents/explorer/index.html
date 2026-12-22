@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX-Agents Explorer</title>
+<meta name="robots" content="noindex, noarchive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --panel2:#fbfaf8; --line:#e6e3dd; --ink:#1d1c1a; --mute:#6f6b64; --faint:#a29d94;
+  --accent:#2f5bea; --accent-soft:#e9eefd;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c2352b; --bad-soft:#fbe7e5; --warn:#b07700; --warn-soft:#fbf1dc;
+  --c-plan:#8a5cf6; --c-meta:#94908a; --c-files:#2f7ee0; --c-sheets:#1f8a4c; --c-docs:#2563eb; --c-slides:#d9622b;
+  --c-pdf:#c2352b; --c-mail:#d4a017; --c-calendar:#0e9aa7; --c-chat:#c03fa0; --c-code:#334155; --c-web:#7c6f00; --c-answer:#111; --c-other:#777;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em}
+header h1 span{color:var(--mute);font-weight:500}
+header .stats{color:var(--mute);font-size:12.5px}
+header .grow{flex:1}
+input[type=search],select{font:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+input[type=search]{width:260px}
+label.chk{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}
+main{flex:1;display:grid;grid-template-columns:260px 360px 1fr;min-height:0}
+.col{overflow:auto;border-right:1px solid var(--line);min-height:0}
+.col h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 14px 6px;font-weight:600}
+/* worlds */
+.world{padding:8px 14px;cursor:pointer;border-left:3px solid transparent}
+.world:hover{background:var(--panel2)}
+.world.sel{background:var(--accent-soft);border-left-color:var(--accent)}
+.world .n{font-weight:600;font-size:13px}
+.world .m{font-size:11.5px;color:var(--mute);display:flex;gap:8px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+/* tasks */
+.task{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--panel)}
+.task:hover{background:var(--panel2)}
+.task.sel{background:var(--accent-soft)}
+.task .top{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--mute)}
+.task .p{font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chip{font-size:10.5px;padding:1px 7px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip.run{border:none;color:#fff;font-weight:600}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+/* detail */
+#detail{overflow:auto;min-height:0;border-right:none}
+.wrap{max-width:980px;margin:0 auto;padding:18px 26px 80px}
+.empty{color:var(--mute);padding:60px 30px;text-align:center}
+.crumb{font-size:12px;color:var(--mute)}
+.title{font-size:20px;font-weight:700;margin:2px 0 12px;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 16px;flex-wrap:wrap}
+.tab{padding:8px 12px;border:none;background:none;border-bottom:2px solid transparent;color:var(--mute);font-weight:500}
+.tab.sel{color:var(--ink);border-bottom-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 8px;font-weight:600}
+.prompt{font-size:15px;white-space:pre-wrap}
+.md p{margin:.3em 0}.md pre{white-space:pre-wrap}
+.rubric li{margin:4px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kv b{display:block;font-size:18px}
+.kv span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+/* timeline */
+.timeline{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0 2px}
+.tl{height:22px;min-width:22px;padding:0 6px;border-radius:6px;border:2px solid transparent;font:600 10.5px var(--mono);color:#fff;display:flex;align-items:center;justify-content:center}
+.tl.sel{border-color:var(--ink)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mute);margin-top:6px}
+.player{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 8px;display:flex;align-items:center;gap:8px}
+.player button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.player button:disabled{opacity:.4;cursor:default}
+.player .pos{font:500 13px var(--mono);color:var(--mute)}
+.player .grow{flex:1}
+/* step */
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.step-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.step-h .num{font:700 12px var(--mono);background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 7px}
+.step-h .sum{font-size:13px;color:var(--mute);flex:1}
+.blk{padding:12px 14px;border-bottom:1px dashed var(--line)}
+.blk:last-child{border-bottom:none}
+.lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.lbl.think{color:var(--c-plan)}.lbl.say{color:var(--accent)}.lbl.user{color:var(--warn)}
+.reason{color:var(--mute);font-size:13px;white-space:pre-wrap;max-height:260px;overflow:auto;font-style:italic}
+.call{border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.call-h{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel2)}
+.call-h .nm{font:600 12.5px var(--mono)}
+.call-h .why{font-size:12px;color:var(--mute)}
+pre.j{margin:0;padding:10px 12px;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;background:var(--panel)}
+.res{border-top:1px solid var(--line)}
+.res .lbl{padding:7px 12px 0;margin:0;color:var(--ok)}
+.res.err .lbl{color:var(--bad)}
+.more{font-size:11.5px;color:var(--accent);background:none;border:none;padding:4px 12px 8px}
+.answer{border:2px solid var(--ink);border-radius:14px}
+.verdict{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.verdict:last-child{border:none}
+.pill{font:700 11px var(--mono);padding:2px 8px;border-radius:6px;height:fit-content;white-space:nowrap}
+.pass{background:var(--ok-soft);color:var(--ok)}.fail{background:var(--bad-soft);color:var(--bad)}.unk{background:var(--warn-soft);color:var(--warn)}
+.files{font:12px var(--mono);columns:2;color:var(--mute)}
+.hint{font-size:12.5px;color:var(--mute)}
+body.focus main{grid-template-columns:1fr}
+body.focus #worlds,body.focus #tasks,body.focus header{display:none}
+body.focus .wrap{max-width:1500px;zoom:1.3;padding-top:24px}
+body.focus .player{display:none}
+@media (max-width:1100px){main{grid-template-columns:220px 300px 1fr}}
+@media (max-width:800px){main{grid-template-columns:1fr;grid-auto-rows:minmax(200px,auto)} .col{border-right:none;border-bottom:1px solid var(--line);max-height:40vh} #detail{max-height:none} input[type=search]{width:140px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../" style="font-size:13px;white-space:nowrap">Back to overview</a>
+  <h1>APEX-Agents <span>Explorer</span></h1>
+  <div class="stats" id="stats"></div>
+  <div class="grow"></div>
+  <select id="fDomain"><option value="">All domains</option></select>
+  <select id="fOut"><option value="">All outputs</option></select>
+  <label class="chk"><input type="checkbox" id="fRuns"> only tasks with runs</label>
+  <input type="search" id="q" placeholder="Search tasks…">
+</header>
+<main>
+  <div class="col" id="worlds"></div>
+  <div class="col" id="tasks"></div>
+  <div class="col" id="detail"><div class="empty">Pick a world, then a task.<br><br><span class="hint">Tasks with coloured badges have agent runs you can replay step-by-step.</span></div></div>
+</main>
+<script>
+const CAT = {plan:'Planning (todo list)',meta:'Tool discovery',files:'Filesystem',sheets:'Spreadsheet',docs:'Document',slides:'Slides',pdf:'PDF',mail:'Mail',calendar:'Calendar',chat:'Chat',code:'Code exec',web:'Web/EDGAR',answer:'Final answer',other:'Other'};
+const TOOL_HELP = {
+  toolbelt_list_tools:'Agent lists every domain tool the MCP gateway exposes (it starts with only meta-tools).',
+  toolbelt_inspect_tool:'Agent reads one tool\'s schema before deciding to equip it.',
+  toolbelt_add_tool:'Agent adds a domain tool to its "toolbelt" so it can call it on later steps.',
+  toolbelt_remove_tool:'Agent drops a tool to keep its context small.',
+  todo_write:'Agent writes/updates its plan. final_answer is rejected while todos are open.',
+  final_answer:'Agent submits its answer and ends the episode. This is what the judge grades.',
+};
+const S = {idx:null, world:null, task:null, run:null, runData:{}, step:0, all:false, tab:'task'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => window.marked ? marked.parse(String(s ?? '')) : `<pre>${esc(s)}</pre>`;
+const scoreColor = s => s == null ? 'var(--faint)' : s >= .999 ? 'var(--ok)' : s > 0 ? 'var(--warn)' : 'var(--bad)';
+const fmtScore = s => s == null ? '—' : (s * 100).toFixed(0) + '%';
+const catColor = c => `var(--c-${c||'other'})`;
+
+async function load(){
+  if (new URLSearchParams(location.search).has('focus')) document.body.classList.add('focus');
+  S.idx = await (await fetch('data/index.json', {cache:'no-store'})).json();
+  const doms = [...new Set(S.idx.worlds.map(w => w.domain))].sort();
+  doms.forEach(d => $('#fDomain').insertAdjacentHTML('beforeend', `<option>${esc(d)}</option>`));
+  [...new Set(S.idx.tasks.map(t => t.expected_output))].sort().forEach(o => $('#fOut').insertAdjacentHTML('beforeend', `<option>${esc(o)}</option>`));
+  const nRuns = S.idx.tasks.reduce((a,t) => a + t.runs.length, 0);
+  $('#stats').textContent = `${S.idx.worlds.length} worlds · ${S.idx.tasks.length} tasks · ${nRuns} runs`;
+  ['#fDomain','#fOut','#fRuns','#q'].forEach(s => $(s).addEventListener('input', () => { renderWorlds(); renderTasks(); }));
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+}
+
+function filteredTasks(){
+  const d = $('#fDomain').value, o = $('#fOut').value, r = $('#fRuns').checked, q = $('#q').value.toLowerCase();
+  return S.idx.tasks.filter(t => (!d || t.domain === d) && (!o || t.expected_output === o) && (!r || t.runs.length)
+    && (!q || (t.prompt + ' ' + t.task_name).toLowerCase().includes(q)));
+}
+
+function renderWorlds(){
+  const ft = filteredTasks();
+  const by = {}; ft.forEach(t => (by[t.world_id] ||= []).push(t));
+  let html = `<div class="world ${S.world==='*'?'sel':''}" data-w="*"><div class="n">All worlds</div><div class="m">${ft.length} tasks</div></div>`;
+  const doms = [...new Set(S.idx.worlds.map(w => w.domain))].sort();
+  for (const d of doms){
+    const ws = S.idx.worlds.filter(w => w.domain === d && by[w.world_id]).sort((a,b) => a.world_name.localeCompare(b.world_name, undefined, {numeric:true}));
+    if (!ws.length) continue;
+    html += `<h2>${esc(d)}</h2>`;
+    for (const w of ws){
+      const ts = by[w.world_id], runs = ts.reduce((a,t) => a + t.runs.length, 0);
+      html += `<div class="world ${S.world===w.world_id?'sel':''}" data-w="${w.world_id}"><div class="n">${esc(w.world_name)}</div>
+        <div class="m"><span>${ts.length} tasks</span>${runs?`<span><span class="dot" style="background:var(--accent)"></span>${runs} runs</span>`:''}</div></div>`;
+    }
+  }
+  $('#worlds').innerHTML = html;
+  $('#worlds').querySelectorAll('.world').forEach(e => e.onclick = () => go({w:e.dataset.w}));
+}
+
+function renderTasks(){
+  const ts = filteredTasks().filter(t => S.world === '*' || !S.world || t.world_id === S.world)
+    .sort((a,b) => (b.runs.length - a.runs.length) || a.task_name.localeCompare(b.task_name, undefined, {numeric:true}));
+  const w = S.idx.worlds.find(x => x.world_id === S.world);
+  let html = w ? `<div style="padding:12px 14px;border-bottom:1px solid var(--line)"><div style="font-weight:700">${esc(w.world_name)}</div>
+    <div class="hint" style="margin-top:4px">${esc(w.description)}</div>
+    <div class="badges">${w.apps.map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div></div>` : '';
+  html += ts.map(t => `<div class="task ${S.task===t.task_id?'sel':''}" data-t="${t.task_id}" data-w="${t.world_id}">
+    <div class="top"><b style="color:var(--ink)">#${t.i}</b><span>${esc(t.task_name)}</span><span class="chip">${esc(t.expected_output.replaceAll('_',' '))}</span>${t.has_input_files?'<span class="chip">+ files</span>':''}</div>
+    <div class="p">${esc(t.prompt)}</div>
+    ${t.runs.length ? `<div class="badges">${t.runs.map(r => `<span class="chip run" style="background:${scoreColor(r.score)}">${esc(r.model)} · ${r.score==null?esc(r.status):fmtScore(r.score)}</span>`).join('')}</div>` : ''}
+  </div>`).join('') || '<div class="empty">No tasks match.</div>';
+  $('#tasks').innerHTML = html;
+  $('#tasks').querySelectorAll('.task').forEach(e => e.onclick = () => go({w:S.world||e.dataset.w, t:e.dataset.t}));
+}
+
+function go(p){
+  const parts = [];
+  if (p.w) parts.push('w', p.w);
+  if (p.t) parts.push('t', p.t);
+  if (p.r) parts.push('r', p.r);
+  if (p.s != null) parts.push('s', p.s);
+  location.hash = '#/' + parts.join('/');
+}
+async function fromHash(){
+  const a = location.hash.replace(/^#\//,'').split('/'); const p = {};
+  for (let i = 0; i < a.length - 1; i += 2) p[a[i]] = decodeURIComponent(a[i+1]);
+  S.world = p.w || null; S.task = p.t || null; S.run = p.r || null; S.step = +(p.s || 0);
+  if (S.task && !S.world) S.world = S.idx.tasks.find(t => t.task_id === S.task)?.world_id;
+  renderWorlds(); renderTasks();
+  document.querySelector('.task.sel')?.scrollIntoView({block:'nearest'});
+  if (S.run && !S.runData[S.run]) {
+    S.runData[S.run] = await (await fetch(`data/runs/${S.run}.json`, {cache:'no-store'})).json();
+  }
+  renderDetail();
+}
+
+function renderDetail(){
+  const t = S.idx.tasks.find(x => x.task_id === S.task);
+  if (!t){ $('#detail').innerHTML = `<div class="empty">Pick a world, then a task.<br><br><span class="hint">Tasks with coloured badges have agent runs you can replay step-by-step.</span></div>`; return; }
+  const w = S.idx.worlds.find(x => x.world_id === t.world_id);
+  const tabs = [`<button class="tab ${!S.run?'sel':''}" data-r="">Task &amp; rubric</button>`]
+    .concat(t.runs.map(r => `<button class="tab ${S.run===r.id?'sel':''}" data-r="${r.id}"><span class="dot" style="background:${scoreColor(r.score)}"></span>${esc(r.model)} <span class="hint">${fmtScore(r.score)}</span></button>`));
+  let body = S.run ? renderRun(t, S.runData[S.run]) : renderTask(t, w);
+  $('#detail').innerHTML = `<div class="wrap"><div class="crumb">${esc(t.domain)} › ${esc(w?.world_name)} › task #${t.i}</div>
+    <div class="title">${esc(t.task_name)}</div><div class="tabs">${tabs.join('')}</div>${body}</div>`;
+  $('#detail').querySelectorAll('.tab').forEach(b => b.onclick = () => go({w:S.world, t:S.task, r:b.dataset.r || null}));
+  wireRun();
+}
+
+function renderTask(t, w){
+  return `<div class="card"><h3>Prompt given to the agent</h3><div class="prompt">${esc(t.prompt)}</div></div>
+  <div class="card"><h3>World · ${esc(w?.world_name)}</h3><div>${esc(w?.description)}</div>
+    <div class="badges">${(w?.apps||[]).map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div>
+    <p class="hint">The agent starts inside this world: a filesystem of real-looking work files plus app data (mail, calendar, chat) exposed through MCP servers.</p></div>
+  <div class="card"><h3>Expected output</h3><span class="chip">${esc(t.expected_output)}</span> ${t.has_input_files?'<span class="chip">task-specific input files attached</span>':''}</div>
+  ${t.withheld ? `<div class="card hint"><b>Rubric (${t.withheld.criteria} ${t.withheld.criteria===1?'criterion':'criteria'}) and expert answer not shown.</b> Mercor asks that this dataset isn't scraped, so this public copy only includes them for the tasks we ran. The full set is on <a href="https://huggingface.co/datasets/mercor/apex-agents">Hugging Face</a>.</div>` : `<div class="card"><h3>Grading rubric (${t.rubric.length} criteria — task passes only if all are met)</h3><ol class="rubric">${t.rubric.map(r => `<li>${esc(r)}</li>`).join('')}</ol></div>
+  <div class="card"><h3>Gold response (expert-written reference)</h3><div class="md">${md(t.gold_response)}</div></div>`}
+  ${t.runs.length ? '' : `<div class="card hint">No runs yet. Run it with:<pre class="j">./run.sh ${t.i} glm5.3</pre></div>`}`;
+}
+
+function stepSummary(st){
+  if (st.user) return 'User / harness message';
+  if (!st.calls.length) return st.text ? 'Message (no tool call)' : 'Empty turn';
+  return st.calls.map(c => c.name).join(', ');
+}
+
+function renderRun(t, R){
+  if (!R) return '<div class="empty">Loading…</div>';
+  const steps = R.steps, n = steps.length;
+  const nCalls = steps.reduce((a,s) => a + s.calls.length, 0);
+  const tok = R.usage || {};
+  const kv = [
+    ['Status', esc(R.status)], ['Score', `<span style="color:${scoreColor(R.score)}">${fmtScore(R.score)}</span>`],
+    ['Steps', n], ['Tool calls', nCalls], ['Time', R.time_elapsed ? Math.round(R.time_elapsed) + 's' : '—'],
+    ['Tokens in/out', tok.prompt_tokens ? `${(tok.prompt_tokens/1000).toFixed(0)}k / ${((tok.completion_tokens||0)/1000).toFixed(1)}k` : '—'],
+  ].map(([k,v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  const usedCats = [...new Set(steps.flatMap(s => s.calls.map(c => c.cat)))];
+  const timeline = steps.map((s,i) => {
+    const c = s.calls[0]?.cat || (s.user ? 'mail' : 'other');
+    return `<button class="tl ${(!S.all && i===S.step)?'sel':''}" data-s="${i}" title="${esc((i+1)+': '+stepSummary(s))}" style="background:${catColor(c)}">${i+1}</button>`;
+  }).join('');
+  const shown = S.all ? steps.map((s,i) => [s,i]) : (n ? [[steps[Math.min(S.step, n-1)], Math.min(S.step, n-1)]] : []);
+  return `<div class="card"><h3>Run · ${esc(R.model)} <span class="hint" style="text-transform:none;letter-spacing:0">judge: ${esc(R.judge)}</span></h3><div class="kv">${kv}</div>
+    ${R.error ? `<p style="color:var(--bad)">${esc(R.error)}</p>` : ''}</div>
+  <div class="card"><h3>Prompt</h3><div class="prompt">${esc(t.prompt)}</div>
+    <details style="margin-top:8px"><summary class="hint">System prompt the harness gave the agent</summary><pre class="j">${esc(R.system_prompt)}</pre></details>
+    ${R.world_files?.length ? `<details style="margin-top:6px"><summary class="hint">World files available at start (${R.world_files.length})</summary><div class="files">${R.world_files.map(esc).join('<br>')}</div></details>` : ''}</div>
+  <div class="card"><h3>Trajectory map — each block is one model turn, coloured by the tool it called</h3>
+    <div class="timeline">${timeline}</div>
+    <div class="legend">${usedCats.map(c => `<span><span class="dot" style="background:${catColor(c)}"></span>${CAT[c]||c}</span>`).join('')}</div></div>
+  <div class="player">
+    <button id="prev" ${S.all||S.step<=0?'disabled':''}>← Prev</button>
+    <span class="pos">${S.all ? `all ${n} steps` : `step ${Math.min(S.step+1,n)} / ${n}`}</span>
+    <button id="next" ${S.all||S.step>=n-1?'disabled':''}>Next →</button>
+    <span class="grow"></span>
+    <span class="hint">← → keys</span>
+    <button id="toggleAll">${S.all ? 'Step-by-step' : 'Show all steps'}</button>
+  </div>
+  ${shown.map(([s,i]) => renderStep(s,i)).join('')}
+  ${(!S.all && S.step < n-1) ? '' : renderOutcome(R)}`;
+}
+
+function clip(text, id, lim=1800){
+  text = String(text ?? '');
+  if (text.length <= lim) return `<pre class="j">${esc(text)}</pre>`;
+  return `<pre class="j" id="${id}">${esc(text.slice(0, lim))}\n…</pre><button class="more" data-full="${id}">show all ${text.length.toLocaleString()} chars</button>`;
+}
+const FULL = {};
+function renderStep(s, i){
+  let h = `<div class="step"><div class="step-h"><span class="num">STEP ${i+1}</span><span class="sum">${esc(stepSummary(s))}</span></div>`;
+  if (s.user) h += `<div class="blk"><div class="lbl user">↩ Harness / user message</div><div class="md">${md(s.user)}</div></div>`;
+  if (s.reasoning) h += `<div class="blk"><div class="lbl think">🧠 Model reasoning (hidden chain-of-thought)</div><div class="reason">${esc(s.reasoning)}</div></div>`;
+  if (s.text) h += `<div class="blk"><div class="lbl say">💬 Visible message</div><div class="md">${md(s.text)}</div></div>`;
+  if (s.calls.length){
+    h += `<div class="blk"><div class="lbl" style="color:var(--ink)">🔧 Tool call${s.calls.length>1?'s':''} (${s.calls.length})</div>`;
+    s.calls.forEach((c,k) => {
+      const id = `r${i}_${k}`; FULL[id] = c.result; FULL['a'+id] = JSON.stringify(c.args, null, 2);
+      const err = /error|exception|traceback|not found|failed/i.test((c.result||'').slice(0,300));
+      h += `<div class="call"><div class="call-h"><span class="dot" style="background:${catColor(c.cat)}"></span><span class="nm">${esc(c.name)}</span><span class="chip">${CAT[c.cat]||c.cat}</span>
+        ${TOOL_HELP[c.name] ? `<span class="why">${TOOL_HELP[c.name]}</span>` : ''}</div>
+        ${clip(JSON.stringify(c.args, null, 2), 'a'+id, 1500)}
+        <div class="res ${err?'err':''}"><div class="lbl">${err?'⚠ Result (looks like an error)':'← Result returned to the model'}</div>${c.result==null?'<pre class="j">(no result recorded)</pre>':clip(c.result, id)}</div></div>`;
+    });
+    h += `</div>`;
+  }
+  return h + `</div>`;
+}
+
+function renderOutcome(R){
+  let h = `<div class="card answer"><h3>Final answer submitted</h3><div class="md">${R.final_answer ? md(R.final_answer) : '<span class="hint">No final answer (agent did not finish).</span>'}</div></div>`;
+  if (R.final_files?.length) h += `<div class="card"><h3>Files created by the agent</h3><div class="files">${R.final_files.map(f => esc(f.path)).join('<br>')}</div></div>`;
+  if (R.verdicts?.length) h += `<div class="card"><h3>Judge verdict per rubric criterion</h3>${R.verdicts.map(v => {
+      const cls = v.score >= .999 ? 'pass' : v.score === 0 ? 'fail' : 'unk';
+      return `<div class="verdict"><span class="pill ${cls}">${cls==='pass'?'PASS':cls==='fail'?'FAIL':fmtScore(v.score)}</span><div><div style="font-weight:600">${esc(v.criteria)}</div><div class="hint md">${md(v.rationale)}</div></div></div>`;
+    }).join('')}</div>`;
+  if (R.regrades?.length) h += `<div class="card"><h3>Judge stability check</h3><div>Original grade ${fmtScore(R.score)} · re-grades: ${R.regrades.map(x => `<span class="pill ${x>=.999?'pass':'fail'}">${x>=.999?'PASS':'FAIL'}</span>`).join(' ')}</div><p class="hint">Same output re-graded by the same LLM judge. Disagreement means the answer sits on the judge's decision boundary.</p></div>`;
+  if (!R.verdicts?.length) h += `<div class="card hint">Not graded (graded only when the agent reaches <code>final_answer</code>).</div>`;
+  return h;
+}
+
+function wireRun(){
+  const R = S.runData[S.run]; if (!R) return;
+  const n = R.steps.length;
+  const set = s => go({w:S.world, t:S.task, r:S.run, s:Math.max(0, Math.min(n-1, s))});
+  $('#prev') && ($('#prev').onclick = () => set(S.step-1));
+  $('#next') && ($('#next').onclick = () => set(S.step+1));
+  $('#toggleAll') && ($('#toggleAll').onclick = () => { S.all = !S.all; renderDetail(); });
+  document.querySelectorAll('.tl').forEach(b => b.onclick = () => { S.all = false; set(+b.dataset.s); });
+  document.querySelectorAll('.more').forEach(b => b.onclick = () => { $('#'+b.dataset.full).textContent = FULL[b.dataset.full]; b.remove(); });
+}
+document.addEventListener('keydown', e => {
+  if (!S.run || S.all || e.target.matches('input,select')) return;
+  const n = S.runData[S.run]?.steps.length || 0;
+  if (e.key === 'ArrowRight' && S.step < n-1) go({w:S.world, t:S.task, r:S.run, s:S.step+1});
+  if (e.key === 'ArrowLeft' && S.step > 0) go({w:S.world, t:S.task, r:S.run, s:S.step-1});
+});
+load();
+</script>
+</body>
+</html>

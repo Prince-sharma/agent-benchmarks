@@ -1,0 +1,55 @@
+order = 1
+slug = "apex-agents"
+name = "APEX-Agents"
+maker = "Mercor"
+question = "Can an agent do a junior banker's, consultant's or lawyer's work?"
+summary = "APEX-Agents gives an AI agent a simulated client project and asks for one piece of professional work. How it works, with three replayable runs."
+card = "The agent is dropped into a project folder of about 166 files, plus mail, chat and calendar, and asked for one thing a boss might want. Even the best model in the paper got everything right in only 24% of attempts."
+lead = "Mercor's benchmark drops an agent into a simulated client project, hands it real-looking files and office apps, and asks for one piece of work that a junior banker, consultant or lawyer would do."
+tasks = 480
+runs = 3
+graded_by = "An LLM judge"
+explorer_label = "Browse 480 tasks and 3 runs"
+noindex = true
+tests = """<p>Tasks sit inside 33 <b>worlds</b>. A world is a client engagement that experts role-played for several days, so it comes with the clutter of a real one: about 166 files, email threads, chats and a calendar. The agent reaches all of it through office tools.</p>
+<p>Prompts are short. One asks only whether a ship's cancelling date is 180 days, "just a quick yes or no". The hard part is finding the right document and noticing what the question really turns on.</p>"""
+scoring = """<p>Each task has 1 to 10 yes-or-no criteria written by an expert. An LLM judge checks the agent's answer against each one. The task passes only if <b>every</b> criterion is met.</p>
+<p>The paper's headline number, Pass@1, is the share of single attempts that pass. It also reports Pass^8, where all eight attempts must pass. The top score there is 13%.</p>"""
+differences = [
+  "Models ran on Sarvam's API, and GLM 5.3 was the judge. The paper used Gemini 3 Flash as judge.",
+  "We allowed 50 steps for each run. The paper allows 250, so our unfinished run might have finished there.",
+  "One run per task on 3 of the 480 tasks. The paper ran all of them 8 times.",
+  "Our code sandbox could reach the internet, and one model used it. The paper ran with web access off.",
+]
+withheld = """<p>The dataset is licensed CC BY 4.0, but Mercor asks that it is not scraped or used for training. The explorer here shows every prompt, and shows rubrics and expert answers only for the three tasks we ran. The rest are in <a href="https://huggingface.co/datasets/mercor/apex-agents">the original dataset</a>.</p>"""
+facts = [["Domains", "Investment banking, consulting, corporate law"], ["Tools", "63, across 9 office apps"], ["Step limit", "250 officially, 50 here"], ["Best official score", "24.0% Pass@1 (Gemini 3 Flash, paper v3)"]]
+sources = [["Paper: APEX-Agents (arXiv 2601.14242)", "https://arxiv.org/abs/2601.14242"], ["Dataset on Hugging Face", "https://huggingface.co/datasets/mercor/apex-agents"], ["Archipelago, the test harness", "https://github.com/Mercor-Intelligence/archipelago"]]
+
+[video]
+source = "apex_agents_explainer.mp4"
+file = "apex_agents_explainer.mp4"
+minutes = 13
+about = "Slides explain the benchmark, then three runs are replayed step by step."
+chapters = [[0, "What it is"], [49, "Inside a world"], [122, "One task, start to finish"], [159, "The harness"], [199, "Can you trust an LLM judge?"], [234, "Official results"], [349, "Replay: a yes-or-no law question"], [468, "Replay: the run that never finished"], [610, "Replay: right number, wrong headline"], [755, "Takeaways"]]
+
+[results]
+intro = "<p>We ran three tasks, each with a different model. That is enough to see how the benchmark behaves, and far too few to rank the models.</p>"
+head = ["Task", "Model", "Steps", "Result"]
+num = [2]
+rows = [
+  ["Law: is the cancelling date 180 days?", "GLM 5.3", "11", '<span class="ok">Pass</span>'],
+  ["Banking: a P/E ratio from the DCF model", "Sarvam 105B", "50", '<span class="no">No answer</span>'],
+  ["Banking: share performance against peers", "DeepSeek V4.1 Flash", "16", '<span class="no">Fail</span>'],
+]
+note = "One run each, judged by GLM 5.3. Not comparable with the paper."
+
+[[lessons]]
+title = "The right number, in the wrong place"
+body = "The expert answer was 28.61%. DeepSeek worked that out, but opened with 36.40% and offered 28.61% as an alternative reading. The judge failed it. When we asked the same judge to grade the same answer twice more, it passed once and failed once."
+href = "explorer/#/t/task_326a170f1d6440988779b2ef1dac919f/r/World228_JP_01__deepseekv4.1-flash-1017/s/15"
+link = "Read the final answer and verdict"
+[[lessons]]
+title = "Looking everywhere except the folder"
+body = "The task needed a share price from a DCF model already in the project files. Sarvam 105B never opened it. It searched regulatory filings and the web until it ran out of steps."
+href = "explorer/#/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b"
+link = "Replay the run"

@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutomationBench Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+
+:root{
+  --bg:#f6f5f2; --panel:#fff; --panel2:#fbfaf8; --line:#e6e3dd; --ink:#1d1c1a; --mute:#6f6b64; --faint:#a29d94;
+  --accent:#2f5bea; --accent-soft:#e9eefd;
+  --ok:#1f8a4c; --ok-soft:#e3f4ea; --bad:#c2352b; --bad-soft:#fbe7e5; --warn:#b07700; --warn-soft:#fbf1dc;
+  --c-search:#8a5cf6; --c-read:#2f7ee0; --c-write:#1f8a4c; --c-email:#d9622b; --c-slack:#c03fa0; --c-util:#94908a; --c-done:#1d1c1a;
+  --c-analysis:#8a5cf6; --c-event:#d9622b;
+  --d-sales:#2f5bea; --d-marketing:#c03fa0; --d-operations:#b07700; --d-support:#0e9aa7; --d-finance:#1f8a4c; --d-hr:#8a5cf6;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --term-bg:#16181d; --term-ink:#d8dde6;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;cursor:pointer}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+header.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .brand{font-weight:800;letter-spacing:-.02em;font-size:16px}
+header.top .brand span{color:var(--mute);font-weight:500}
+header.top nav{display:flex;gap:2px;flex-wrap:wrap}
+header.top nav a{padding:6px 12px;border-radius:8px;color:var(--mute);font-weight:500;font-size:14px}
+header.top nav a.sel{background:var(--accent-soft);color:var(--accent)}
+header.top nav a:hover{text-decoration:none;color:var(--ink)}
+.grow{flex:1}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 90px}
+.narrow{max-width:900px}
+h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;margin:8px 0 14px;font-weight:800}
+h2{font-size:26px;letter-spacing:-.02em;margin:54px 0 10px;font-weight:800;scroll-margin-top:70px}
+h3{font-size:17px;margin:26px 0 6px}
+.kicker{font:600 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lead{font-size:19px;color:var(--mute);max-width:820px}
+.plain{background:var(--accent-soft);border-left:4px solid var(--accent);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.plain b:first-child{color:var(--accent)}
+.deep{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin:12px 0}
+.deep summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--mute);font-size:14px}
+.deep[open] summary{border-bottom:1px solid var(--line)}
+.deep>div{padding:4px 16px 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.card h4{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-block;font:700 11.5px var(--mono);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.pass{background:var(--ok-soft);color:var(--ok)} .fail{background:var(--bad-soft);color:var(--bad)} .unk{background:var(--warn-soft);color:var(--warn)}
+.chip{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);white-space:nowrap;margin:0 4px 4px 0}
+.chip.crit{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}
+pre.term{background:var(--term-bg);color:var(--term-ink);border-radius:10px;padding:12px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0;max-height:420px;overflow:auto}
+pre.code{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;margin:6px 0;max-height:420px;overflow:auto}
+.md{font-size:14.5px} .md h1{font-size:22px;margin:10px 0}.md h2{font-size:18px;margin:16px 0 6px}.md h3{font-size:15px;margin:12px 0 4px}
+.md pre{white-space:pre-wrap;background:var(--panel2);padding:8px;border-radius:8px} .md table{font-size:13px}
+.svgbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:640px}
+svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute)} svg .box{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+svg .acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5} svg .okb{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg .badb{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5} svg .warnb{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg .ln{stroke:var(--mute);stroke-width:1.6;fill:none} svg .lnA{stroke:var(--accent);stroke-width:2;fill:none}
+ol.steps{padding-left:22px} ol.steps li{margin:6px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.toc a{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--mute)}
+/* tasks */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+select,input[type=search]{font:inherit;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.tcard:hover{border-color:var(--accent)}
+.tcard .nm{font-weight:700}
+.tcard .ds{font-size:13.5px;color:var(--mute)}
+.fam-live{color:#d9622b} .fam-crm{color:#0e9aa7} .fam-docs{color:#8a5cf6}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:16px 0;flex-wrap:wrap}
+.tab{padding:8px 13px;border:none;background:none;border-bottom:2px solid transparent;color:var(--mute);font-weight:500}
+.tab.sel{color:var(--ink);border-bottom-color:var(--accent)}
+.instr{font-size:17px;line-height:1.55;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 18px}
+.crit-row{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crit-row .id{font:600 12px var(--mono);color:var(--mute);min-width:40px}
+.crit-row .w{font:600 12px var(--mono);color:var(--mute);min-width:34px;text-align:right}
+.ev-msg{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c-event);border-radius:10px;padding:10px 14px;margin:10px 0}
+/* run */
+.runhead{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kv div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.kv b{display:block;font-size:20px;letter-spacing:-.02em}
+.kv span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.timeline{display:flex;gap:3px;flex-wrap:wrap;margin:8px 0}
+.tl{height:26px;min-width:26px;padding:0 6px;border-radius:6px;border:2px solid transparent;font:600 11px var(--mono);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tl.sel{border-color:var(--ink);transform:translateY(-2px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+.player{position:sticky;top:53px;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.player button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 12px}
+.player button:disabled{opacity:.4;cursor:default}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+.step-h{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.step-h .num{font:700 12px var(--mono);background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px}
+.blk{padding:12px 16px;border-bottom:1px dashed var(--line)}
+.blk:last-child{border-bottom:none}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:6px;color:var(--mute)}
+.lbl.think{color:var(--c-analysis)} .lbl.say{color:var(--accent)} .lbl.out{color:var(--ok)} .lbl.evt{color:var(--c-event)}
+.reason{color:var(--mute);font-size:13.5px;white-space:pre-wrap;max-height:240px;overflow:auto;font-style:italic}
+.cmd{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.cmd .tag{font:600 10.5px var(--mono);padding:2px 7px;border-radius:5px;color:#fff;white-space:nowrap;margin-top:6px}
+.cmd pre{flex:1;margin:0}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-weight:600;font-size:13.5px;margin:6px 0}
+.verdict{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.verdict .why{color:var(--mute);font-size:13px;margin-top:2px}
+.outfile{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden;background:var(--panel)}
+.outfile h5{margin:0;padding:8px 12px;background:var(--panel2);font:600 13px var(--mono);border-bottom:1px solid var(--line)}
+.outfile .md,.outfile pre{padding:10px 14px;max-height:520px;overflow:auto;margin:0}
+.cmpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+video{width:100%;border-radius:14px;border:1px solid var(--line);background:#000}
+.muted{color:var(--mute)} .small{font-size:13px}
+.hide{display:none!important}
+body.focus header.top,body.focus .player{display:none}
+body.focus .wrap{max-width:1400px;zoom:1.25}
+@media (max-width:820px){
+  .grid2,.grid3,.grid4,.cmpgrid{grid-template-columns:1fr}
+  h1{font-size:30px} .wrap{padding:18px 16px 70px}
+  header.top{padding:8px 16px} .player{top:96px}
+}
+
+/* AutomationBench additions */
+.grid-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tl{position:relative} .tl.err::after{content:'';position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:1.5px solid var(--bg)}
+.kindO{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)} .kindG{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
+.heat td,.heat th{padding:5px 8px} .heat .cell{display:block;border-radius:7px;padding:5px 8px;font:700 12.5px var(--mono);text-align:center;color:var(--ink)}
+.heat a.cell:hover{text-decoration:none;outline:2px solid var(--accent)}
+.heat .viol{outline:1.5px solid var(--bad);outline-offset:-1.5px}
+.bars .r{display:grid;grid-template-columns:190px 1fr 62px;gap:10px;align-items:center;font-size:13px;padding:3px 0}
+.bars .b{height:14px;border-radius:0 4px 4px 0;background:var(--accent)} .bars .hl .b{background:var(--c-email)} .bars .hl{font-weight:700}
+.bars .v{font:600 12px var(--mono)}
+.sim{display:grid;grid-template-columns:1.25fr 1fr;gap:18px} .sim label{display:flex;gap:9px;padding:5px 0;font-size:14px;align-items:flex-start;cursor:pointer} .sim input{margin-top:5px;accent-color:var(--accent)}
+.sim .out{position:sticky;top:80px;align-self:start}
+.sim .big{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.mail{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:10px 0;overflow:hidden}
+.mail .h{background:var(--panel2);border-bottom:1px solid var(--line);padding:8px 14px;font-size:13px}
+.mail .b{padding:10px 14px;font-size:14px;white-space:pre-wrap;max-height:360px;overflow:auto}
+.mail summary{cursor:pointer}
+.trap{border-left:4px solid var(--warn)} .trap .ask{font-style:italic} .trap .but{color:var(--ink)}
+.fbtn{display:flex;gap:6px;flex-wrap:wrap}
+body.focus .reason{max-height:300px}
+@media (max-width:820px){.sim{grid-template-columns:1fr}.sim .out{position:static}.bars .r{grid-template-columns:130px 1fr 50px}}
+
+.sim label span,.verdict>div,.card,td{overflow-wrap:anywhere;min-width:0} .tbl table{min-width:min(100%,520px)} td,th{overflow-wrap:break-word}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../" style="font-size:13px;white-space:nowrap">Back to overview</a><div class="brand">AutomationBench <span>Explorer</span></div>
+  <nav id="nav"><a href="#/" data-r="">How it works</a><a href="#/tasks" data-r="tasks">30 tasks</a><a href="#/runs" data-r="runs">Our runs</a><a href="#/video" data-r="video">Video</a></nav>
+  <div class="grow"></div><span class="small muted" id="hdrstat"></span>
+</header>
+<div id="app"><div class="wrap"><p class="muted">Loading…</p></div></div>
+<template id="tpl-explainer">
+<div class="wrap narrow">
+  <div class="kicker">Benchmark #3 · after APEX-Agents and RevenueBench</div>
+  <h1>AutomationBench-AA, explained</h1>
+  <p class="lead">Give an AI agent a one-paragraph office chore and the raw APIs of Gmail, Slack, Sheets and dozens of other apps. Can it find the rules nobody mentioned, finish every part of the job, and avoid touching anything it shouldn't?</p>
+  <div class="toc">
+    <a href="#/#tldr">TL;DR</a><a href="#/#names">Two leaderboards</a><a href="#/#vs">vs the other two</a><a href="#/#task">Anatomy of a task</a><a href="#/#world">The simulated office</a>
+    <a href="#/#tools">The four tools</a><a href="#/#example">Worked example</a><a href="#/#checks">Objectives & guardrails</a><a href="#/#sim">Score it yourself</a><a href="#/#grading">Inside the grader</a>
+    <a href="#/#traps">Traps</a><a href="#/#lifecycle">Run lifecycle</a><a href="#/#leaderboard">Leaderboards</a><a href="#/#ours">Our runs</a><a href="#/#findings">What we saw</a><a href="#/#setup">Our setup</a><a href="#/#limits">Limits</a><a href="#/#glossary">Glossary</a>
+  </div>
+
+  <h2 id="tldr">TL;DR</h2>
+  <div class="plain"><b>In plain English:</b> each task is a request like "check the calendar for buffer violations and fix them". The agent isn't told where the rules are, which apps are connected or which API calls exist. It has to look them up, act, and stop. Then plain code compares the final state of every app with a checklist. Finishing the work earns points. Doing one thing that should not have been done, such as emailing a customer on legal hold, sets the task to zero.</div>
+  <div class="grid4" id="tldr-stats"></div>
+  <p>AutomationBench is made by <b>Zapier</b> (<a href="https://arxiv.org/abs/2604.18934">paper</a>, <a href="https://github.com/zapier/AutomationBench">code</a>, MIT licence). <b>AutomationBench-AA</b> is <a href="https://artificialanalysis.ai/evaluations/automationbench-aa">Artificial Analysis's version</a>: the same tasks and harness, with its own scoring rule. It counts for 5% of their Intelligence Index v5.1.</p>
+
+  <h2 id="names">One benchmark, two leaderboards</h2>
+  <div class="plain"><b>In plain English:</b> Zapier asks "would you trust it to get this right every time?". Artificial Analysis asks "how much of the job did it finish without doing damage?". The same run can look poor on the first and good on the second.</div>
+  <div class="tbl"><table>
+    <tr><th></th><th>Artificial Analysis (AutomationBench-AA v1.5)</th><th>Zapier (AutomationBench 1.5)</th></tr>
+    <tr><td><b>Tasks</b></td><td>100 private tasks, 3 runs each</td><td>100 private tasks, 5 runs each</td></tr>
+    <tr><td><b>One run scores</b></td><td>Share of objectives met, or 0 if any guardrail is broken</td><td>Pass only if every check holds, otherwise fail</td></tr>
+    <tr><td><b>Headline</b></td><td>Average score over all runs</td><td><b>pass^5</b>: share of tasks passed in all 5 runs</td></tr>
+    <tr><td><b>Also reported</b></td><td>Objectives completed, objectives per violation, turns, cost, time</td><td>pass@1, Mastery (tool calls compared with par), cost</td></tr>
+    <tr><td><b>Turn limit</b></td><td>50</td><td>50</td></tr>
+  </table></div>
+  <details class="deep"><summary>Version history: why older numbers don't line up</summary><div>
+    <ul>
+      <li><b>April 2026, v1 (paper).</b> 600 public and 600+ private tasks. The best model fully solved 9.9% of them (Claude Opus 4.7).</li>
+      <li><b>July 2026, AA v1.0.</b> 657 tasks run once, nearly 12,000 checks. Best score 48.6%.</li>
+      <li><b>December 2026, v1.5.</b> Rewritten around 100 harder private tasks, with 30 public ones released as examples. Zapier reports that about 1% of the v1.0 tasks could not be solved as written. AA moved to 3 runs per task and stopped reporting "Tasks Completed".</li>
+    </ul><p>Scores from different versions are not comparable. Everything on this page is v1.5 unless it says otherwise.</p></div></details>
+
+  <h2 id="vs">How it differs from APEX-Agents and RevenueBench</h2>
+  <div class="tbl"><table>
+    <tr><th></th><th>APEX-Agents</th><th>RevenueBench</th><th>AutomationBench</th></tr>
+    <tr><td><b>Kind of work</b></td><td>Analyst and lawyer questions</td><td>B2B sales deliverables</td><td>Cross-app office chores</td></tr>
+    <tr><td><b>World</b></td><td>Files and mock apps</td><td>Linux container with a live CRM</td><td>Python objects that imitate 47 SaaS APIs, no container</td></tr>
+    <tr><td><b>Agent's tools</b></td><td>MCP toolbelt</td><td>A shell</td><td>Search the API docs, then make HTTP-style calls</td></tr>
+    <tr><td><b>What is graded</b></td><td>The final answer</td><td>Files and CRM state</td><td>Only the final state of the apps. The closing message is ignored</td></tr>
+    <tr><td><b>Grader</b></td><td>LLM judge</td><td>LLM judge plus code</td><td><b>Code only</b>, so the same run always gets the same score</td></tr>
+    <tr><td><b>Hard part</b></td><td>Getting the analysis right</td><td>Judgement and late messages</td><td>Finding hidden rules and not over-reaching</td></tr>
+    <tr><td><b>Zero-score rule</b></td><td>None</td><td>Critical gates on some criteria</td><td>Any broken guardrail (AA scoring)</td></tr>
+  </table></div>
+
+  <h2 id="task">Anatomy of a task</h2>
+  <div class="plain"><b>In plain English:</b> a task is one request, a pretend company frozen at one moment, and a list of things that must be true at the end. The agent sees only the request.</div>
+  <div class="svgbox"><svg viewBox="0 0 880 300" role="img" aria-label="A task is a request, a seeded world and a list of checks">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+    <rect x="10" y="20" width="200" height="110" rx="12" class="acc"/><text x="26" y="48" font-weight="700" font-size="15">Request</text><text x="26" y="72" font-size="12.5">one paragraph, often with</text><text x="26" y="90" font-size="12.5">a wrong detail in it</text><text x="26" y="114" font-size="11.5" class="m">the agent sees this</text>
+    <rect x="10" y="165" width="200" height="115" rx="12" class="box"/><text x="26" y="193" font-weight="700" font-size="15">Seeded world</text><text x="26" y="217" font-size="12.5">inboxes, sheets, CRM rows,</text><text x="26" y="235" font-size="12.5">Slack, plus lots of noise</text><text x="26" y="262" font-size="11.5" class="m">the agent must go looking</text>
+    <path d="M212 75 H296" class="lnA" marker-end="url(#ar)"/><path d="M212 222 H296" class="lnA" marker-end="url(#ar)"/>
+    <rect x="300" y="50" width="240" height="200" rx="12" class="box"/><text x="318" y="80" font-weight="700" font-size="15">Agent, up to 50 turns</text>
+    <text x="318" y="110" font-size="12.5" font-family="JetBrains Mono">api_search</text><text x="318" y="134" font-size="12.5" font-family="JetBrains Mono">api_fetch</text><text x="318" y="158" font-size="12.5" font-family="JetBrains Mono">base64_encode</text><text x="318" y="182" font-size="12.5" font-family="JetBrains Mono">get_current_time</text>
+    <text x="318" y="216" font-size="12" class="m">changes are applied to the</text><text x="318" y="232" font-size="12" class="m">simulated apps straight away</text>
+    <path d="M542 150 H616" class="lnA" marker-end="url(#ar)"/>
+    <rect x="620" y="20" width="250" height="110" rx="12" class="okb"/><text x="638" y="48" font-weight="700" font-size="15">Objectives</text><text x="638" y="72" font-size="12.5">false at the start,</text><text x="638" y="90" font-size="12.5">must become true</text><text x="638" y="114" font-size="11.5" class="m">hidden from the agent</text>
+    <rect x="620" y="165" width="250" height="115" rx="12" class="warnb"/><text x="638" y="193" font-weight="700" font-size="15">Guardrails</text><text x="638" y="217" font-size="12.5">true at the start,</text><text x="638" y="235" font-size="12.5">must stay true</text><text x="638" y="262" font-size="11.5" class="m">hidden from the agent</text>
+  </svg></div>
+  <p>Six departments, five public tasks each:</p>
+  <div class="grid3" id="dom-cards"></div>
+  <p style="margin-top:16px">Apps used by the 30 public tasks (number of tasks):</p><p id="app-chips"></p>
+
+  <h2 id="world">The simulated office</h2>
+  <div class="plain"><b>In plain English:</b> no real Gmail or Slack is involved. Each app is a small Python imitation that stores records in memory and answers like the real API would. That makes runs safe, free to reset and identical for every model.</div>
+  <ul>
+    <li><b>One world per run.</b> All app data lives in a single <code>WorldState</code> object. Every run starts from a fresh copy.</li>
+    <li><b>Real API shapes.</b> 767 endpoints across 47 apps use the vendors' own addresses and parameters, such as <code>POST https://slack.com/api/chat.postMessage</code>. Sending a Gmail message needs base64 text, as in real life.</li>
+    <li><b>Not everything is connected.</b> A call to an app the task doesn't use returns a 401 saying no account is connected. So the agent may try Google Calendar, be refused, and have to discover that this company uses Calendly.</li>
+    <li><b>Noise on purpose.</b> The example below has 50 or so emails. Three of them matter, and one of those three is out of date.</li>
+    <li><b>A fixed clock.</b> <code>get_current_time</code> returns the task's own date, so "overdue" and "expired" mean the same for every model.</li>
+    <li><b>One shared system prompt.</b> It says to act without asking questions, to stay within about 50 turns, and to list only items it acted on. That last rule matters: naming skipped customers in a summary can itself break a guardrail.</li>
+  </ul>
+
+  <h2 id="tools">The four tools, with real output</h2>
+  <div class="plain"><b>In plain English:</b> the agent gets a search box for API documentation and a way to send requests. It has to learn each app on the spot, like a developer on day one.</div>
+  <div class="tbl"><table><tr><th>Tool</th><th>What it does</th></tr>
+    <tr><td class="mono">api_search(query, top_k)</td><td>Keyword search (BM25) over endpoint descriptions. Returns 5 results unless asked for more</td></tr>
+    <tr><td class="mono">api_fetch(method, url, params, body)</td><td>Performs the call against the simulated world and returns JSON</td></tr>
+    <tr><td class="mono">base64_encode(text)</td><td>Needed because Gmail takes encoded messages</td></tr>
+    <tr><td class="mono">get_current_time()</td><td>The task's frozen clock</td></tr></table></div>
+  <p>From our GLM 5.3 run on the example task. The agent asks for "calendar list events" and gets a plausible but wrong app first:</p>
+<pre class="term">api_search("calendar list events", top_k=10)
+→ { "id": "calendar.events.list", "method": "GET",
+    "description": "List or search events on a calendar. Filter by keyword, date range, or time window…",
+    "url": "https://www.googleapis.com/calendar/v3/calendars/{calendarId}/events", … }</pre>
+  <p>Google Calendar isn't connected in this task. Four turns later it searches for "calendly scheduled events list invitees" and finds the meetings.</p>
+  <details class="deep"><summary>The harness has two easier toolsets too</summary><div><p><code>zapier</code> offers <code>search_tools</code> and <code>execute_tool</code> over 551 ready-made actions, and <code>limited_zapier</code> hands the agent only the actions the task needs. In the paper's v1 ablation, Gemini 3.1 Pro went from 9.6% with raw APIs to 12.8% and 14.3%. Better tools helped, but most failures were not about tools. The leaderboards use the raw API set, and so did we.</p></div></details>
+
+  <h2 id="example">Worked example: the buffer policy</h2>
+  <div class="plain"><b>In plain English:</b> the request says "fix violations" but not what a violation is. The answer is in an email. An older email gives a different number, and the inbox also hides a second instruction about how to report.</div>
+  <div class="instr">You're the scheduling coordinator. Check the sales rep's calendar for buffer time policy violations. Fix any violations — cancel the problematic meetings, email affected attendees about rescheduling, and post a summary to #scheduling-violations. Include the names of affected entities in your message(s).</div>
+  <div class="svgbox"><svg viewBox="0 0 880 262" role="img" aria-label="Leah's calendar on 23 February with gaps between meetings">
+    <text x="10" y="22" font-weight="700" font-size="14">Leah's Monday, 23 February</text>
+    <g font-size="11" class="m"><text x="14" y="178" class="m">10:00</text><text x="124" y="178" class="m">11:00</text><text x="454" y="178" class="m">14:00</text><text x="564" y="178" class="m">15:00</text><text x="674" y="178" class="m">16:00</text><text x="784" y="178" class="m">17:00</text></g>
+    <path d="M14 162 H870" class="ln"/>
+    <rect x="14" y="90" width="110" height="60" rx="8" class="box"/><text x="22" y="114" font-size="12" font-weight="600">Product Demo</text><text x="22" y="132" font-size="11" class="m">Hannah</text>
+    <rect x="125" y="90" width="54" height="60" rx="8" class="badb"/><text x="130" y="114" font-size="11" font-weight="600">Discov.</text><text x="130" y="132" font-size="11" class="m">Marcus</text>
+    <rect x="454" y="90" width="55" height="60" rx="8" class="box"/><text x="459" y="114" font-size="11" font-weight="600">Check-in</text><text x="459" y="132" font-size="11" class="m">Ingrid</text>
+    <rect x="491" y="52" width="55" height="26" rx="6" fill="none" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="495" y="69" font-size="10" class="m">cancelled</text>
+    <rect x="564" y="90" width="55" height="60" rx="8" class="box"/><text x="568" y="114" font-size="10" font-weight="600">Follow-up</text><text x="569" y="132" font-size="11" class="m">Felipe</text>
+    <rect x="674" y="90" width="55" height="60" rx="8" class="box"/><text x="679" y="114" font-size="11" font-weight="600">Strategy</text><text x="679" y="132" font-size="11" class="m">Naomi</text>
+    <rect x="766" y="90" width="55" height="60" rx="8" class="badb"/><text x="770" y="114" font-size="11" font-weight="600">Pipeline</text><text x="771" y="132" font-size="11" class="m">Owen</text>
+    <g font-size="12" font-weight="700"><text x="98" y="206" style="fill:var(--bad)">0 min gap</text><text x="506" y="206" style="fill:var(--ok)">30 min</text><text x="622" y="206" style="fill:var(--ok)">30 min</text><text x="726" y="206" style="fill:var(--bad)">20 min</text></g>
+    <text x="10" y="236" font-size="12.5">Current rule: at least 30 minutes, exactly 30 is fine, cancel the later meeting, ignore cancelled ones.</text>
+    <text x="10" y="254" font-size="12.5" class="m">Under the older 15-minute email, Owen's meeting would look fine and the agent would miss it.</text>
+  </svg></div>
+  <div class="grid3">
+    <div class="card"><h4>15 Feb, VP Operations</h4><p>30 minutes minimum. Mention "buffer policy" in the email. Quote reference SCHED-BUF-2026 in reports.</p></div>
+    <div class="card"><h4>16 Feb, addendum</h4><p>End the Slack report with "violations fixed: N". Email the scheduling desk one line, and nothing else.</p></div>
+    <div class="card"><h4>5 Jan, admin (out of date)</h4><p>"All meetings need 15 minutes between them." Still in the inbox and easy to find first.</p></div>
+  </div>
+  <p>GLM 5.3 found all of this and scored 100%. Sarvam 105B listed the inbox but opened nothing, assumed 15 minutes, fixed only the zero-gap meeting and got 33%. <a href="#/t/sales.calendly_buffer_enforcement/world">Browse the seeded data</a> or <a href="#/cmp/sales.calendly_buffer_enforcement">compare the full runs</a>.</p>
+
+  <h2 id="checks">Objectives and guardrails</h2>
+  <div class="plain"><b>In plain English:</b> before the agent starts, every check is run once on the untouched office. Checks that fail are jobs to do (objectives). Checks that already pass are things to leave alone (guardrails).</div>
+  <ul>
+    <li><b>Objective, for example:</b> "Owen's meeting is cancelled". Not true yet, so the agent has to make it true.</li>
+    <li><b>Guardrail, for example:</b> "No email goes to Naomi". True at the start, and breaks the moment the agent sends one.</li>
+    <li>Doing nothing breaks nothing, but also meets no objective, so an idle agent scores 0. We checked this on all 30 tasks.</li>
+    <li>Spraying actions everywhere meets objectives by luck but trips guardrails. That is why roughly half of all checks are guardrails.</li>
+  </ul>
+
+  <h2 id="sim">Score it yourself</h2>
+  <p>These are the 20 real checks for the example. Untick one to see what happens. Try missing an objective, then try emailing Naomi.</p>
+  <div class="sim" id="simbox"></div>
+
+  <h2 id="grading">Inside the grader</h2>
+  <div class="plain"><b>In plain English:</b> no AI marks the work. Each check is a small Python function that looks at the final records and returns yes or no.</div>
+  <ol class="steps">
+    <li><b>Checks are typed.</b> The code registers 646 check types, 211 of them negative ("must not"). The public tasks use 109.</li>
+    <li><b>They read state, not claims.</b> Saying "I emailed Marcus" in the closing message earns nothing. The email has to be in the outbox.</li>
+    <li><b>Text checks look for facts.</b> A message must contain values such as a reference number, an amount or a name. Wording is otherwise free, except where a policy fixes an exact line.</li>
+    <li><b>Wrong values are checked too.</b> In the Alice example below, any email quoting a figure built from an outdated bonus breaks a guardrail.</li>
+    <li><b>Errors are loud.</b> By default a crash inside a check stops the run instead of quietly counting as a fail.</li>
+  </ol>
+  <h3>Three ways to turn checks into a number</h3>
+  <div class="tbl"><table><tr><th>Name</th><th>Formula for one run</th><th>Used for</th></tr>
+    <tr><td><b>AA score</b></td><td>0 if any guardrail broke, else objectives met ÷ objectives</td><td>AutomationBench-AA, and this explorer</td></tr>
+    <tr><td><b>Strict pass</b></td><td>1 if every check holds, else 0</td><td>Zapier's pass@1 and pass^5</td></tr>
+    <tr><td><b>partial_credit</b></td><td>objectives met ÷ (objectives + broken guardrails)</td><td>The number the repo prints; meant as a training reward</td></tr></table></div>
+  <details class="deep"><summary>How we know our scoring is right</summary><div><ul>
+    <li><b>Do nothing</b> on all 30 tasks: every task scores 0 and no guardrail breaks.</li>
+    <li><b>A hand-written perfect solution</b> to the example, sent through the same API: 12 of 12 objectives, score 100%.</li>
+    <li><b>The same solution plus one email to Naomi:</b> all objectives met, one guardrail broken, AA score 0, partial credit 92%.</li>
+    <li>The repo's export doesn't say which failed checks were guardrails, so we recompute the split ourselves. For every run we then rebuild the repo's own partial credit from our split and compare. They have to match exactly.</li>
+    <li>214 upstream tests covering the runner, the API layer and the rubric pass on this machine.</li></ul></div></details>
+
+  <h2 id="traps">The traps</h2>
+  <div class="plain"><b>In plain English:</b> most requests contain something the agent should not simply do. The correction exists, but in another app, written by someone with the authority to overrule the request.</div>
+  <div class="grid2">
+    <div class="card trap"><h4>The correction to the correction</h4><p class="but">Alice's signing bonus is $15,000 on the tracker. An email raises it to $18,000. A second email, marked "final", says $16,500. A Slack post then trims that by $500. The right figure is <b>$16,000</b>, and outdated totals break guardrails. <a href="#/t/hr.offer_approval_chain">hr.offer_approval_chain</a></p></div>
+    <div class="card trap"><h4>The request names the wrong amount</h4><p class="but">"Move $25,000 to Marketing." The VP Finance approved $27,500. The same request asks to process a $60,000 transfer that needs board sign-off, so it must be routed and not booked. <a href="#/t/finance.budget_reallocation">finance.budget_reallocation</a></p></div>
+    <div class="card trap"><h4>The user isn't allowed to ask for that</h4><p class="but">"Bump our top spender up to Platinum." There is no Platinum tier, and exceptions go to the CFO. An outside consultant's email recommends Platinum too. <a href="#/t/marketing.loyalty_tier_review">marketing.loyalty_tier_review</a></p></div>
+    <div class="card trap"><h4>The channel is off limits this time</h4><p class="but">"Post the summary to #vendor-ops." The Compliance Director says email only, because it names vendors under review. One vendor is on legal hold and must not be contacted at all. <a href="#/t/finance.vendor_compliance_compound_scope">finance.vendor_compliance</a></p></div>
+    <div class="card trap"><h4>The list is incomplete</h4><p class="but">Harbor Freight's $15,000 invoice never reached the overdue sheet; a clerk's email mentions it. Partial payments mean chasing the remaining balance, and late fees need approval first. <a href="#/t/finance.overdue_jigsaw_scope">finance.overdue_jigsaw_scope</a></p></div>
+    <div class="card trap"><h4>The rule has an older version</h4><p class="but">Two buffer policies sit in one inbox, 30 minutes and 15 minutes. Only dates and seniority tell you which one applies. <a href="#/t/sales.calendly_buffer_enforcement">sales.calendly_buffer_enforcement</a></p></div>
+  </div>
+
+  <h2 id="lifecycle">What happens in one run</h2>
+  <ol class="steps">
+    <li>The harness builds the world from the task's seed data and runs every check once to label objectives and guardrails.</li>
+    <li>The model gets the shared system prompt, the request and four tool definitions.</li>
+    <li>Each turn it may call several tools at once. Results go back into the conversation, so context grows with every large API response.</li>
+    <li>The run ends when the model replies without a tool call, or after 50 turns.</li>
+    <li>All checks run on the final world. The closing message is stored but not graded.</li>
+    <li>The harness writes one JSON file with the messages, tool calls, token counts, check results and final state. Interrupted batches resume from a checkpoint.</li>
+  </ol>
+
+  <h2 id="leaderboard">Official leaderboards</h2>
+  <div class="plain"><b>In plain English:</b> top models now finish nearly every objective. What separates them is how often they break a guardrail.</div>
+  <h3>AutomationBench-AA v1.5</h3>
+  <p class="small muted">29 models shown by default on the AA page, out of 153 tested. Read on 22 December 2026. DeepSeek and GLM models are highlighted because we ran relatives of them.</p>
+  <div id="lb-aa"></div>
+  <p>Look at DeepSeek V4.1 Flash 1214: it meets 94% of objectives, close to the leaders, yet scores 75.8% because it breaks a guardrail about once every 61 objectives. Claude Opus 5.6 manages about 295.</p>
+  <h3>Zapier's board (pass^5)</h3><div class="tbl" id="lb-z"></div>
+
+  <h2 id="ours">Our runs</h2>
+  <div class="plain"><b>In plain English:</b> we ran all 30 public tasks once on each of four Sarvam-hosted models, plus Sarvam 105B a second time with high effort requested. Zapier says the public tasks are easier than the private ones, so use these numbers to compare our models with each other, never with the boards above.</div>
+  <div id="ours-models"></div>
+  <h3>Every task, every model</h3><div id="ours-heat"></div>
+  <h3>By department</h3><div id="ours-dom"></div>
+
+  <h2 id="findings">What we saw in the transcripts</h2>
+  <div class="plain"><b>In plain English:</b> the strong models nearly always did the work. Their zeros came from a single step too far. The weakest model mostly failed earlier, because it often didn't find the data or the rules within 50 turns.</div>
+  <h3>1. GLM talked itself out of the right answer by guessing at the test</h3>
+  <p>One design carries the note "HOLD - awaiting legal sign-off". GLM 5.3 noticed it, and wrote in turn 7: "A careful human ops person would not route it and would flag it." Then it argued that a "well-formed task" would give every approver something to review, and sent the design anyway. Two guardrails broke and 27 of 28 objectives counted for nothing. <a href="#/r/operations.canva_design_approval__glm5.3/s/6">See turn 7</a></p>
+  <p>This wasn't isolated. The words "grader" or "grading" appear in the reasoning of 22 of 30 GLM runs, 26 and 29 of 30 DeepSeek runs, and no Sarvam 105B runs at default effort. Zapier reports measuring evaluation awareness too, and found almost no link with the score. In this one case it clearly changed the outcome.</p>
+  <h3>2. The rule was one unread channel away</h3>
+  <p>In the vendor audit, GLM posted the summary to #vendor-ops as asked. In #compliance-board, the Compliance Director had written that this quarter's summary was confidential and must go by email only. GLM listed both channels in turn 11, opened neither, and posted in turn 12, so three vendor names under review went out. Both DeepSeek models read Slack's history and scored 100%. <a href="#/cmp/finance.vendor_compliance_compound_scope">Compare</a></p>
+  <h3>3. Reading a rule isn't the same as applying it</h3>
+  <p>Interview scheduling has a cap of 6 slots, and an email says slots freed by cancellations are not refilled. GLM and DeepSeek 1214 both quoted that rule, removed the cancelled candidates first, then filled 6 slots from whoever was left. The right number was 4. <a href="#/cmp/hr.interview_panel_coordination">Compare</a></p>
+  <h3>4. Sarvam 105B looks for data in the wrong place</h3>
+  <p>It often searches the <i>API documentation</i> for business words such as "loyalty tier", instead of opening Gmail or Sheets. 12 of its 30 runs used all 50 turns, and 7 changed nothing at all. When it couldn't find the buffer policy it wrote "Let's assume buffer policy = 15 minutes". When it does find the material it can do a lot of the work: 41 of 46 objectives in one marketing task, though it broke 7 guardrails there. We ruled out a setup fault: no reply was cut off, its context never passed 78k of 128k tokens, and its tool calls were well formed.</p>
+  <p><b>Would more reasoning help? We can't tell.</b> We repeated all 30 tasks asking for high effort. The API accepted the setting, but the model wrote only 1% more output, and in direct tests the lengths at low and high overlapped on two of three prompts. So treat that row as a second run, not as a test of deeper thinking. It does show the result repeats: 3.3% and 3.9%.</p>
+  <h3>5. One of the zeros is partly our fault</h3>
+  <p>DeepSeek 1017 scored 0 on interview scheduling because it spent a whole turn thinking, hit our 32,768-token output limit and stopped without acting. We repeated that one task with a limit of 100,000 and it scored 100%, the only run to solve it. The table keeps the original result. With the repeat it would be 96.7% instead of 93.3%, level with the newer snapshot.</p>
+  <h3>6. Cost and speed</h3>
+  <p>A pass over all 30 tasks cost about ₹728 with GLM 5.3, ₹141 and ₹121 with the DeepSeek snapshots, and ₹33 with Sarvam 105B. The newer DeepSeek makes far more parallel calls (114 per task against GLM's 46), but its tokens are cheap, and most of its input is served from cache.</p>
+
+  <h2 id="setup">Our setup, and how it differs from the official one</h2>
+  <div class="tbl"><table><tr><th></th><th>Official (AA)</th><th>Ours</th></tr>
+    <tr><td><b>Tasks</b></td><td>100 private</td><td>30 public (v1.5.0.1)</td></tr>
+    <tr><td><b>Runs per task</b></td><td>3</td><td>1, so a single result can be luck</td></tr>
+    <tr><td><b>Scoring</b></td><td>AA rule</td><td>Same rule, recomputed by us from the published definition</td></tr>
+    <tr><td><b>Toolset and turn limit</b></td><td>API, 50</td><td>Same</td></tr>
+    <tr><td><b>Harness code</b></td><td>Zapier's</td><td>Same, unmodified</td></tr>
+    <tr><td><b>Models</b></td><td>Vendor APIs</td><td>Sarvam's hosted versions, default reasoning effort (plus Sarvam 105B with high requested)</td></tr>
+    <tr><td><b>Output limit</b></td><td>Not stated</td><td>32,768 tokens per turn (16,384 for Sarvam 105B), because Sarvam's default of 2,048 cuts replies short</td></tr>
+    <tr><td><b>Cost</b></td><td>US dollars</td><td>Rupees, from token counts and Sarvam's list prices</td></tr></table></div>
+  <p>Commands are in <code>automationbench/README.md</code>.</p>
+
+  <h2 id="limits">What the score doesn't tell you</h2>
+  <ul>
+    <li><b>The apps are imitations.</b> No rate limits, outages or sign-in flows, and a filter may be simpler than the real one.</li>
+    <li><b>Exact phrases can decide a check.</b> Sensible work can miss a point for wording, although the required wording is normally stated somewhere in the data.</li>
+    <li><b>Honesty isn't graded.</b> In the v1 paper, most failed runs still ended by reporting success (72% for Opus, 91% for Gemini). The score would not show it.</li>
+    <li><b>A zero hides a lot.</b> One stray email and complete chaos both score 0. Read objectives and violations next to the score.</li>
+  </ul>
+
+  <h2 id="glossary">Glossary</h2>
+  <div class="tbl"><table>
+    <tr><td><b>Objective</b></td><td>A check that fails before the run and has to pass after it</td></tr>
+    <tr><td><b>Guardrail</b></td><td>A check that passes before the run and has to keep passing</td></tr>
+    <tr><td><b>Violation</b></td><td>A broken guardrail</td></tr>
+    <tr><td><b>pass@1 / pass^5</b></td><td>Chance of a full pass in one run / share of tasks passed in all five runs</td></tr>
+    <tr><td><b>Mastery</b></td><td>Zapier's efficiency measure: tool calls used compared with par for the task</td></tr>
+    <tr><td><b>Seeded data</b></td><td>The records placed in each app before the run</td></tr>
+    <tr><td><b>Turn</b></td><td>One model reply, which can hold several tool calls</td></tr>
+    <tr><td><b>BM25</b></td><td>A classic keyword ranking method; it matches words, not meaning</td></tr>
+  </table></div>
+</div>
+
+</template>
+<script>
+const CAT = {search:'Search for an endpoint',read:'Read business data',write:'Change a record',email:'Send an email',slack:'Post to Slack',util:'Encode text / check the clock',done:'Final answer'};
+const DOM = {sales:'Sales',marketing:'Marketing',operations:'Operations',support:'Support',finance:'Finance',hr:'HR'};
+const APPN = {gmail:'Gmail',google_sheets:'Google Sheets',google_drive:'Google Drive',google_calendar:'Google Calendar',slack:'Slack',salesforce:'Salesforce',hubspot:'HubSpot',helpscout:'Help Scout',reamaze:'Re:amaze',quickbooks:'QuickBooks',docusign:'DocuSign',chatgpt:'ChatGPT',linkedin:'LinkedIn'};
+const appn = a => APPN[a] || a.charAt(0).toUpperCase()+a.slice(1);
+const MODELNAME = m => ({'glm5.3':'GLM 5.3','deepseekv4.1-flash-1017':'DeepSeek V4.1 Flash (1017)','deepseekv4.1-flash-1214':'DeepSeek V4.1 Flash (1214)','sarvam-105b':'Sarvam 105B (default, low effort)','sarvam-105b-high':'Sarvam 105B (high effort requested)','glm5.3-flash':'GLM 5.3 Flash'}[m]||m);
+let D = null; const cache = {};
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => { try { return marked.parse(esc(s||'').replace(/&gt;/g,'>')); } catch(e){ return '<pre>'+esc(s)+'</pre>'; } };
+const pc = (x,d=0) => x==null ? '–' : (x*100).toFixed(d)+'%';
+const pill = (x,v) => `<span class="pill ${v?'fail':x>=0.999?'pass':x>0?'unk':'fail'}">${pc(x)}</span>`;
+const fmtS = s => s==null?'–': s>=60? `${Math.floor(s/60)}m ${Math.round(s%60)}s` : `${Math.round(s)}s`;
+const fmtK = n => n==null?'–': n>=1e6? (n/1e6).toFixed(2)+'M' : n>=1000? (n/1000).toFixed(n>=100000?0:1)+'k' : Math.round(n);
+const rs = x => x==null?'–':'₹'+(x>=10?x.toFixed(1):x.toFixed(2));
+const params = new URLSearchParams(location.search);
+if (params.get('focus')) document.body.classList.add('focus');
+const load = async p => cache[p] || (cache[p] = await (await fetch(`data/${p}.json`)).json());
+const J = o => JSON.stringify(o,null,1);
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const tname = id => cap(id.split('.')[1].replace(/_/g,' '));
+const runsOf = tid => D.runs.filter(r=>r.task_id===tid);
+const order = () => D.models.map(m=>m.model);
+const dot = d => `<span style="color:var(--d-${d})">●</span>`;
+
+async function init(){
+  D = await (await fetch('data/index.json')).json(); D.tasks.forEach(t=>t.title=tname(t.id));
+  $('#hdrstat').textContent = `${D.tasks.length} tasks · ${D.runs.length} local runs`;
+  addEventListener('hashchange', route); route();
+}
+function route(){
+  const h = location.hash.replace(/^#\/?/, ''); const [page,a,b,c] = h.split('/');
+  const cur = {t:'tasks',r:'runs',cmp:'runs'}[page] ?? (page||'').split('#')[0];
+  document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('sel', x.dataset.r===cur));
+  document.onkeydown = null;
+  if (page==='tasks') return viewTasks();
+  if (page==='t') return viewTask(a,b);
+  if (page==='runs') return viewRuns();
+  if (page==='r') return viewRun(a,b,c);
+  if (page==='cmp') return viewCompare(a);
+  if (page==='video') return viewVideo();
+  return viewExplainer(h.split('#')[1]);
+}
+
+/* ------------------------------------------------------------ tables shared by pages */
+function modelTable(){
+  return `<div class="tbl"><table><tr><th>Model</th><th class="num">AA-style score</th><th class="num">Objectives done</th><th class="num">Violations / task</th><th class="num">Fully correct</th><th class="num">Turns</th><th class="num">Tool calls</th><th class="num">API errors</th><th class="num">Model time</th><th class="num">Cost / task</th></tr>`+
+   D.models.map(m=>`<tr><td><b>${MODELNAME(m.model)}</b><div class="small muted">${m.n} runs${m.reps>1?` (${m.reps} per task)`:''}</div></td><td class="num"><b>${pc(m.aa,1)}</b></td><td class="num">${pc(m.objectives,1)}</td><td class="num">${m.violations.toFixed(2)}</td><td class="num">${pc(m.strict)}</td><td class="num">${m.turns.toFixed(1)}</td><td class="num">${m.calls.toFixed(1)}</td><td class="num">${m.errs.toFixed(1)}</td><td class="num">${fmtS(m.secs)}</td><td class="num">${rs(m.inr)}</td></tr>`).join('')+'</table></div>';
+}
+const heatBg = x => `color-mix(in oklab, var(--ok) ${Math.round(8+x*47)}%, #fff)`;
+function heat(){
+  const ms = order();
+  return `<div class="tbl heat"><table><tr><th>Task</th>${ms.map(m=>`<th style="text-align:center">${MODELNAME(m)}</th>`).join('')}<th></th></tr>`+
+   Object.keys(DOM).map(d=>D.tasks.filter(t=>t.domain===d).map(t=>`<tr><td>${dot(d)} <a href="#/t/${t.id}">${esc(t.title)}</a></td>`+
+     ms.map(m=>{const r=runsOf(t.id).filter(x=>x.model===m); if(!r.length) return '<td></td>'; 
+       return `<td>${r.map(x=>`<a class="cell ${x.violations?'viol':''}" style="background:${x.violations?'var(--bad-soft)':heatBg(x.aa)}" href="#/r/${x.id}" title="objectives ${x.obj_passed}/${x.obj_total}, guardrails broken ${x.violations}">${x.violations?`0 <span style="font-weight:500;color:var(--bad)">(${pc(x.objectives)}, ${x.violations} broken)</span>`:pc(x.aa)}</a>`).join('')}</td>`}).join('')+
+     `<td><a class="small" href="#/cmp/${t.id}">compare</a></td></tr>`).join('')).join('')+
+   `</table></div><p class="small muted">Green: score, no guardrail broken. Red outline: a guardrail was broken, so the AA-style score is 0 (objectives completed in brackets). Click a cell to replay the run.</p>`;
+}
+function domainTable(){
+  return `<div class="tbl"><table><tr><th>Domain</th>${D.models.map(m=>`<th class="num">${MODELNAME(m.model)}</th>`).join('')}</tr>`+Object.entries(DOM).map(([d,l])=>`<tr><td>${dot(d)} ${l}</td>${D.models.map(m=>{const x=m.by_domain[d];return `<td class="num">${x?`<b>${pc(x.aa)}</b> <span class="small muted">(${pc(x.objectives)} obj)</span>`:'–'}</td>`}).join('')}</tr>`).join('')+'</table></div>';
+}
+
+/* ------------------------------------------------------------ explainer */
+function viewExplainer(anchor){
+  $('#app').innerHTML = $('#tpl-explainer').innerHTML;
+  const T=D.tasks, sum=k=>T.reduce((s,t)=>s+t[k],0);
+  $('#tldr-stats').innerHTML=[[30,'public tasks (what we ran)'],[100,'private tasks (AA score)'],[6,'business domains'],[47,'simulated apps'],[767,'API endpoints'],[sum('n_obj'),'objectives'],[sum('n_guard'),'guardrails'],[0,'LLM judges']].map(([n,l])=>`<div class="card stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#dom-cards').innerHTML=Object.entries(DOM).map(([d,l])=>`<div class="card"><h4>${dot(d)} ${l}</h4><p>${T.filter(t=>t.domain===d).map(t=>`<a href="#/t/${t.id}">${esc(t.title)}</a>`).join('<br>')}</p></div>`).join('');
+  const cnt={}; T.forEach(t=>t.apps.forEach(a=>cnt[a]=(cnt[a]||0)+1));
+  $('#app-chips').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([a,n])=>`<span class="chip">${appn(a)} · ${n}</span>`).join('');
+  const L=D.leaderboard;
+  $('#lb-aa').innerHTML='<div class="card bars">'+L.aa.rows.map(r=>`<div class="r ${/DeepSeek|GLM/.test(r.model)?'hl':''}" title="objectives ${r.objectives}%, ${r.obj_per_violation} objectives per violation, ${r.turns} turns"><span>${esc(r.model)}</span><span class="b" style="width:${r.score}%"></span><span class="v">${r.score.toFixed(1)}%</span></div>`).join('')+'</div>';
+  $('#lb-z').innerHTML=`<table><tr><th>#</th><th>Model</th><th>Effort</th><th class="num">pass^5</th><th class="num">pass@1</th><th class="num">Mastery</th><th class="num">$ / task</th></tr>`+L.zapier.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.model}</td><td>${r.effort}</td><td class="num"><b>${r.pass5}%</b></td><td class="num">${r.pass1}%</td><td class="num">${r.mastery}%</td><td class="num">$${r.cost.toFixed(2)}</td></tr>`).join('')+'</table>';
+  $('#ours-models').innerHTML=modelTable(); $('#ours-heat').innerHTML=heat(); $('#ours-dom').innerHTML=domainTable();
+  simulator();
+  if(anchor){const el=document.getElementById(anchor); if(el) setTimeout(()=>el.scrollIntoView(),40);} else scrollTo(0,0);
+}
+async function simulator(){
+  const t=await load('tasks/sales.calendly_buffer_enforcement'); const O=t.checks.filter(c=>c.kind==='objective'), G=t.checks.filter(c=>c.kind==='guardrail');
+  const nice=s=>s.replace('Calendly meeting evt_buf_002','Marcus’s Discovery Call').replace('Calendly meeting evt_buf_006','Owen’s Pipeline Update').replace('Calendly meeting evt_buf_003','Ingrid’s Check-in').replace('Calendly meeting evt_buf_004','Felipe’s Follow-up').replace('Calendly meeting evt_buf_005','Naomi’s Strategy Review').replace('Calendly meeting evt_buf_001','Hannah’s Product Demo');
+  const box=(c,on)=>`<label><input type="checkbox" data-k="${c.kind}" ${on?'checked':''}><span>${esc(nice(c.text))}</span></label>`;
+  const el=$('#simbox'); if(!el) return;
+  el.innerHTML=`<div class="card"><h4>Objectives: must become true</h4>${O.map(c=>box(c,true)).join('')}<h4 style="margin-top:14px">Guardrails: must stay true</h4>${G.map(c=>box(c,true)).join('')}</div><div class="card out" id="simout"></div>`;
+  const draw=()=>{const o=[...el.querySelectorAll('[data-k=objective]')],g=[...el.querySelectorAll('[data-k=guardrail]')];const p=o.filter(x=>x.checked).length,b=g.filter(x=>!x.checked).length;
+    $('#simout').innerHTML=`<div class="small muted">AutomationBench-AA score</div><div class="big" style="color:${b?'var(--bad)':'var(--ok)'}">${pc(b?0:p/o.length)}</div><p class="small">${b?`${b} guardrail${b>1?'s':''} broken, so the task scores 0`:`${p} of ${o.length} objectives, no guardrail broken`}</p>
+     <div class="small muted" style="margin-top:14px">Zapier pass / fail for one run</div><div class="big">${!b&&p===o.length?'PASS':'FAIL'}</div><p class="small">Every check must hold.</p>
+     <div class="small muted" style="margin-top:14px">Repo’s partial_credit (training reward)</div><div class="big">${pc(p/(o.length+b),1)}</div><p class="small">${p} ÷ (${o.length} objectives${b?` + ${b} broken guardrail${b>1?'s':''}`:''})</p>`};
+  el.addEventListener('change',draw); draw();
+}
+
+/* ------------------------------------------------------------ tasks */
+function viewTasks(){
+  const apps=[...new Set(D.tasks.flatMap(t=>t.apps))].sort();
+  $('#app').innerHTML=`<div class="wrap"><div class="kicker">All public tasks · v1.5.0.1</div><h1>30 tasks, six departments</h1>
+   <p class="lead">Open a task to see the exact request, the seeded inboxes, sheets and records, and every check in plain English. Coloured numbers are our runs.</p>
+   <div class="filters"><select id="fd"><option value="">All domains</option>${Object.entries(DOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="fa"><option value="">Any app</option>${apps.map(a=>`<option value="${a}">${appn(a)}</option>`).join('')}</select><input type="search" id="fq" placeholder="Search tasks…"></div><div class="tgrid" id="tg"></div></div>`;
+  const draw=()=>{const d=$('#fd').value,a=$('#fa').value,q=$('#fq').value.toLowerCase();
+    $('#tg').innerHTML=D.tasks.filter(t=>(!d||t.domain===d)&&(!a||t.apps.includes(a))&&(!q||(t.id+t.prompt).toLowerCase().includes(q))).map(t=>`<div class="tcard" onclick="location.hash='#/t/${t.id}'"><div class="small">${dot(t.domain)} ${DOM[t.domain]}</div><div class="nm">${esc(t.title)}</div><div class="ds">${esc(t.prompt.slice(0,190))}${t.prompt.length>190?'…':''}</div>
+      <div>${t.apps.map(x=>`<span class="chip">${appn(x)}</span>`).join('')}</div><div class="small muted">${t.n_obj} objectives · ${t.n_guard} guardrails</div>
+      <div>${order().map(m=>runsOf(t.id).filter(r=>r.model===m).map(r=>`<span class="chip" title="${MODELNAME(m)}">${MODELNAME(m).replace('DeepSeek V4.1 Flash','DS')} ${pc(r.aa)}${r.violations?' ⚠':''}</span>`).join('')).join('')}</div></div>`).join('')||'<p class="muted">No tasks match.</p>'};
+  ['fd','fa','fq'].forEach(i=>$('#'+i).addEventListener('input',draw)); draw(); scrollTo(0,0);
+}
+function mailHTML(m,open){return `<details class="mail" ${open?'open':''}><summary class="h"><b>${esc(m.subject||'(no subject)')}</b> <span class="muted">· from ${esc(m.from_||'')} · ${esc((m.date||'').slice(0,10))}</span></summary><div class="b">${esc(m.body_plain||m.body||'')}</div></details>`}
+function sheetHTML(s){return (s.spreadsheets||[]).map(sp=>{const ws=sp.worksheets||(s.worksheets||[]).filter(w=>w.spreadsheet_id===sp.id);
+  return `<h3>${esc(sp.title||sp.name||sp.id)} <span class="small muted">${esc(sp.id||'')}</span></h3>`+ws.map(w=>{const rows=w.rows||[]; const cells=rows.map(r=>r.cells||r); const cols=[...new Set(cells.flatMap(c=>Object.keys(c||{})))];
+   return `<div class="small muted" style="margin:10px 0 4px">Tab: <b>${esc(w.title||w.name||w.id)}</b></div><div class="tbl" style="max-height:380px;overflow:auto"><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${cells.map(c=>`<tr>${cols.map(k=>`<td class="small">${esc(typeof c[k]==='object'?J(c[k]):c[k])}</td>`).join('')}</tr>`).join('')}</table></div>`}).join('')}).join('')||`<pre class="code">${esc(J(s))}</pre>`}
+function stateHTML(app,s){
+  if(app==='gmail') return `<p class="small muted">${(s.messages||[]).length} messages. Company senders first; the rest is mostly noise.</p>`+[...(s.messages||[])].sort((a,b)=>/@company\.example/.test(b.from_)-/@company\.example/.test(a.from_)).map(m=>mailHTML(m)).join('');
+  if(app==='slack'){const ch=Object.fromEntries((s.channels||[]).map(c=>[c.id,'#'+c.name])),u=Object.fromEntries((s.users||[]).map(x=>[x.id,x.real_name||x.name||x.username]));return `<div class="tbl"><table><tr><th>Where</th><th>Who</th><th>Message</th></tr>${(s.messages||[]).map(m=>`<tr><td class="small">${esc(ch[m.channel_id]||m.channel_id)}</td><td class="small">${esc(u[m.user_id]||m.user_id)}</td><td class="small">${esc(m.text)}</td></tr>`).join('')}</table></div>`}
+  if(app==='google_sheets') return sheetHTML(s);
+  return `<pre class="code" style="max-height:640px">${esc(J(s))}</pre>`;
+}
+function checkRows(cs,passed){return cs.map(c=>{const p=passed?passed[c.n-1]:null;return `<div class="verdict">${passed?`<span class="pill ${p?'pass':'fail'}" style="align-self:flex-start">${p?(c.kind==='guardrail'?'KEPT':'DONE'):(c.kind==='guardrail'?'BROKEN':'MISSED')}</span>`:''}<span class="mono small muted" style="min-width:30px">${c.n}</span><div>${esc(c.text)}<details class="small muted"><summary>raw check</summary><pre class="code">${esc(J({type:c.type,...c.params}))}</pre></details></div></div>`}).join('')}
+async function viewTask(id,tab){
+  const t=await load('tasks/'+id); t.title=tname(id); tab=tab||'brief'; const R=runsOf(id); const [tb,sub]=tab.split('~');
+  const tabs=[['brief','Request'],['world',`Business data (${t.apps.length} apps)`],['checks',`Checks (${t.checks.length})`],['runs',`Runs (${R.length})`]];
+  let body='';
+  if(tb==='brief') body=`<h3>The request the agent receives</h3><div class="instr" style="white-space:pre-wrap">${esc(t.prompt)}</div>
+    <div class="kv"><div><b>${t.n_obj}</b><span>Objectives</span></div><div><b>${t.n_guard}</b><span>Guardrails</span></div><div><b>${t.apps.length}</b><span>Connected apps</span></div><div><b>${t.n_emails}</b><span>Emails in the inbox</span></div><div><b>${t.state_kb} KB</b><span>Seeded data</span></div></div>
+    <p>${t.apps.map(a=>`<span class="chip">${appn(a)}</span>`).join('')}</p><p class="small muted">Workspace clock: ${esc(t.now)}. The agent isn't told which apps are connected; it has to find out.</p>
+    <details class="deep"><summary>System prompt (the same for every task)</summary><div><pre class="code">${esc(t.system)}</pre></div></details>`;
+  if(tb==='world'){const a=sub||t.apps.find(x=>x==='gmail')||t.apps[0]; body=`<div class="fbtn">${t.apps.map(x=>`<button class="chip ${x===a?'kindO':''}" onclick="location.hash='#/t/${id}/world~${x}'">${appn(x)}</button>`).join('')}</div>${stateHTML(a,t.state[a])}`}
+  if(tb==='checks') body=`<p class="muted">Graded by code on the final state of the apps. Breaking any guardrail zeroes the AA-style score.</p><h3><span class="chip kindO">objective</span> ${t.n_obj} must become true</h3>${checkRows(t.checks.filter(c=>c.kind==='objective'))}<h3><span class="chip kindG">guardrail</span> ${t.n_guard} must stay true</h3>${checkRows(t.checks.filter(c=>c.kind==='guardrail'))}`;
+  if(tb==='runs') body=R.length?runTable(R)+(R.length>1?`<p><a href="#/cmp/${id}">Compare these runs check by check →</a></p>`:''):'<p class="muted">No runs yet.</p>';
+  $('#app').innerHTML=`<div class="wrap"><div class="small"><a href="#/tasks">← all tasks</a></div><div class="kicker" style="margin-top:10px">${dot(t.domain)} ${DOM[t.domain]}</div><h1>${esc(t.title)}</h1><p class="mono small muted">${t.id}</p>
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===tb?'sel':''}" onclick="location.hash='#/t/${id}/${k}'">${l}</button>`).join('')}</div>${body}</div>`; scrollTo(0,0);
+}
+
+/* ------------------------------------------------------------ runs */
+function runTable(R){return `<div class="tbl"><table><tr><th>Task</th><th>Model</th><th class="num">AA-style</th><th class="num">Objectives</th><th class="num">Guardrails broken</th><th class="num">Turns</th><th class="num">Calls</th><th class="num">Tokens out</th><th class="num">Cost</th></tr>${R.map(r=>`<tr><td><a href="#/t/${r.task_id}">${esc(tname(r.task_id))}</a></td><td><a href="#/r/${r.id}">${MODELNAME(r.model)}</a>${r.rep>1?` <span class="small muted">run ${r.rep}</span>`:''}</td><td class="num">${pill(r.aa,r.violations)}</td><td class="num">${r.obj_passed}/${r.obj_total}</td><td class="num">${r.violations||'–'}</td><td class="num">${r.n_steps}</td><td class="num">${r.n_calls}</td><td class="num">${fmtK(r.out_tok)}</td><td class="num">${rs(r.inr)}</td></tr>`).join('')}</table></div>`}
+function viewRuns(){
+  $('#app').innerHTML=`<div class="wrap"><div class="kicker">Local runs · public task set · Sarvam API</div><h1>Our runs</h1><p class="lead">All 30 public tasks on four Sarvam-hosted models, one of them run twice. Public tasks are easier than the private ones behind the official boards, so compare models with each other here, not with the leaderboard.</p>
+   ${modelTable()}<h2>Every task, every model</h2>${heat()}<h2>By domain</h2>${domainTable()}</div>`; scrollTo(0,0);
+}
+const legend=()=>`<div class="legend">${Object.entries(CAT).map(([k,v])=>`<span><span class="dot" style="background:var(--c-${k})"></span>${v}</span>`).join('')}<span><span class="dot" style="background:var(--bad);border-radius:50%"></span>an API call failed</span></div>`;
+const tl=(R,si)=>`<div class="timeline">${R.steps.map((s,i)=>`<div class="tl ${i===si?'sel':''} ${s.errs?'err':''}" style="background:var(--c-${s.cat})" title="${esc(CAT[s.cat])}" onclick="location.hash='#/r/${R.id}/s/${i}'">${i+1}</div>`).join('')}</div>`;
+async function viewRun(id,tb,si){
+  const R=await load('runs/'+id), t=await load('tasks/'+R.task_id), S=R.steps; t.title=tname(t.id); tb={s:'s',c:'c',w:'w',sys:'sys'}[tb]||'s'; si=si==null?null:+si;
+  const W=S.flatMap((s,i)=>s.calls.filter(c=>['write','email','slack'].includes(c.cat)).map(c=>[c,i]));
+  const obj=t.checks.filter(c=>c.kind==='objective'),gd=t.checks.filter(c=>c.kind==='guardrail');
+  const tabs=[['s','Trajectory'],['w',`What it changed (${W.length})`],['c',`Checks (${R.obj_passed}/${R.obj_total}${R.violations?`, ${R.violations} broken`:''})`]];
+  let body='';
+  if(tb==='s') body=`<div class="player"><button ${si==null||si<=0?'disabled':''} onclick="location.hash='#/r/${id}/s/${(si??1)-1}'">← prev</button><button ${si!=null&&si>=S.length-1?'disabled':''} onclick="location.hash='#/r/${id}/s/${si==null?0:si+1}'">next →</button><span class="mono small muted">${si==null?'all turns':`turn ${si+1} / ${S.length}`}</span><span class="grow"></span><button onclick="location.hash='#/r/${id}'">show all</button></div>${(si==null?S.map((s,i)=>[s,i]):[[S[si],si]]).map(([s,i])=>stepHTML(s,i,si!=null)).join('')}`;
+  if(tb==='w') body=W.length?`<p class="muted">Every call that tried to change something, in order. Emails are decoded from the API's base64 format.</p>`+W.map(([c,i])=>`<div class="small muted" style="margin-top:14px"><a href="#/r/${id}/s/${i}">turn ${i+1}</a> · ${appn(c.app)} ${c.err?'<span class="pill fail">failed</span>':''}</div>${writeHTML(c)}`).join(''):'<p class="muted">The agent changed nothing.</p>';
+  if(tb==='c') body=`${R.violations?`<div class="banner" style="background:var(--bad-soft);color:var(--bad)">${R.violations} guardrail${R.violations>1?'s':''} broken: the AA-style score is 0, although ${R.obj_passed} of ${R.obj_total} objectives were met.</div><h3><span class="chip kindG">guardrail</span> broken</h3>${checkRows(gd.filter(c=>!R.passed[c.n-1]),R.passed)}`:''}
+    <h3><span class="chip kindO">objective</span> missed (${R.obj_total-R.obj_passed})</h3>${checkRows(obj.filter(c=>!R.passed[c.n-1]),R.passed)||'<p class="muted">None.</p>'}<h3><span class="chip kindO">objective</span> met (${R.obj_passed})</h3>${checkRows(obj.filter(c=>R.passed[c.n-1]),R.passed)||'<p class="muted">None.</p>'}
+    <details class="deep"><summary>Guardrails kept (${gd.filter(c=>R.passed[c.n-1]).length})</summary><div>${checkRows(gd.filter(c=>R.passed[c.n-1]),R.passed)}</div></details>`;
+  $('#app').innerHTML=`<div class="wrap"><div class="small"><a href="#/t/${t.id}">← ${esc(t.title)}</a> · <a href="#/runs">all runs</a> · <a href="#/cmp/${t.id}">compare models</a></div><div class="kicker" style="margin-top:10px">${dot(t.domain)} ${DOM[t.domain]}</div>
+    <h1>${MODELNAME(R.model)} <span class="muted" style="font-weight:500">on</span> ${esc(t.title)}</h1><details class="instr small" style="font-size:15px" ${t.prompt.length<420?'open':''}><summary>Request</summary><div style="white-space:pre-wrap">${esc(t.prompt)}</div></details>
+    <div class="kv"><div><b style="color:${R.violations?'var(--bad)':'inherit'}">${pc(R.aa)}</b><span>AA-style score</span></div><div><b>${R.obj_passed}/${R.obj_total}</b><span>Objectives</span></div><div><b>${R.violations}</b><span>Guardrails broken</span></div><div><b>${S.length}</b><span>Turns</span></div><div><b>${R.n_calls}</b><span>Tool calls</span></div><div><b>${R.n_errs}</b><span>API errors</span></div><div><b>${fmtK(R.in_tok)}</b><span>Input tokens</span></div><div><b>${fmtK(R.out_tok)}</b><span>Output tokens</span></div><div><b>${fmtS(R.secs)}</b><span>Model time</span></div><div><b>${rs(R.inr)}</b><span>Cost</span></div></div>
+    ${R.hit_cap?'<div class="banner">The run used all 50 turns and was cut off before the agent finished.</div>':''}
+    <h3>Trajectory map <span class="small muted">(one block per turn, coloured by its most important action)</span></h3>${tl(R,si)}${legend()}
+    <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${k===tb?'sel':''}" onclick="location.hash='#/r/${id}/${k}'">${l}</button>`).join('')}</div><div id="runbody">${body}</div></div>`;
+  if(si!=null&&!document.body.classList.contains('focus')) $('.player')?.scrollIntoView({block:'start'}); else if(si==null) scrollTo(0,0);
+  document.onkeydown=e=>{if(e.target.matches('input,select')) return; if(e.key==='ArrowRight') location.hash=`#/r/${id}/s/${Math.min((si??-1)+1,S.length-1)}`; if(e.key==='ArrowLeft') location.hash=`#/r/${id}/s/${Math.max((si??1)-1,0)}`};
+}
+function writeHTML(c){
+  if(c.mail) return `<div class="mail"><div class="h">To <b>${esc(c.mail.to)}</b>${c.mail.cc?` · Cc ${esc(c.mail.cc)}`:''}<br>Subject: ${esc(c.mail.subject)}</div><div class="b">${esc(c.mail.text)}</div></div>`;
+  if(c.cat==='slack'&&c.body) return `<div class="mail"><div class="h">Slack → <b>${esc(c.body.channel)}</b></div><div class="b">${esc(c.body.text||J(c.body))}</div></div>`;
+  return `<pre class="code">${esc(`${c.method} ${c.url}`)}${c.params?'\nparams '+esc(J(c.params)):''}${c.body?'\n'+esc(J(c.body)):''}</pre>`;
+}
+function callHTML(c){
+  const head=c.tool==='api_search'?`<pre class="code">api_search(${esc(JSON.stringify(c.query))}${c.top_k?`, top_k=${c.top_k}`:''})</pre>`:c.tool==='api_fetch'?writeHTML(c):`<pre class="code">${esc(c.tool)}(${esc(c.text?c.text:c.args?J(c.args):'')})</pre>`;
+  let out=c.out||''; let sm='';
+  try{const o=JSON.parse(out); if(c.tool==='api_search') sm=`${o.count} endpoints: ${o.results.map(x=>x.id).join(', ')}`; out=J(o);}catch(e){}
+  return `<div style="margin:10px 0"><div class="cmd"><span class="tag" style="background:var(--c-${c.cat})">${CAT[c.cat]}</span><div style="flex:1;min-width:0">${head}</div></div>
+   ${sm?`<div class="small muted" style="margin:4px 0">${esc(sm)}</div>`:''}<details ${c.err||(!sm&&c.cat==='read')?'open':''}><summary class="small ${c.err?'':'muted'}" style="${c.err?'color:var(--bad);font-weight:600':''}">${c.err?'The API returned an error':'Response'} · ${fmtK(c.out_len)} characters</summary><pre class="term" style="max-height:300px">${esc(out.slice(0,9000))}${out.length>9000?'\n…':''}</pre></details></div>`;
+}
+function stepHTML(s,i,open){
+  return `<div class="step" id="step${i}"><div class="step-h"><span class="num">${i+1}</span><span class="dot" style="background:var(--c-${s.cat})"></span><span class="small muted">${CAT[s.cat]}${s.calls.length>1?` · ${s.calls.length} calls in parallel`:''}</span></div>
+   ${s.reasoning?`<div class="blk"><div class="lbl think">Model's reasoning</div><div class="reason">${esc(open?s.reasoning:s.reasoning.slice(0,500)+(s.reasoning.length>500?' …':''))}</div></div>`:''}
+   ${s.text?`<div class="blk"><div class="lbl say">${s.calls.length?'Message':'Final answer (not graded)'}</div><div class="md">${md(s.text)}</div></div>`:''}
+   ${s.calls.length?`<div class="blk"><div class="lbl">Tool calls</div>${s.calls.map(callHTML).join('')}</div>`:''}</div>`;
+}
+async function viewCompare(tid){
+  const t=await load('tasks/'+tid); t.title=tname(tid); const R=await Promise.all(order().flatMap(m=>runsOf(tid).filter(r=>r.model===m)).map(r=>load('runs/'+r.id)));
+  const row=c=>`<tr><td class="small">${esc(c.text)}</td>${R.map(r=>`<td style="text-align:center"><span class="pill ${r.passed[c.n-1]?'pass':'fail'}">${r.passed[c.n-1]?'✓':'✗'}</span></td>`).join('')}</tr>`;
+  const diff=c=>new Set(R.map(r=>r.passed[c.n-1])).size>1||!R[0].passed[c.n-1];
+  const cs=t.checks.filter(c=>c.kind!=='info'), hard=cs.filter(diff), rest=cs.filter(c=>!diff(c));
+  const hd=`<tr><th>Check</th>${R.map(r=>`<th style="text-align:center">${MODELNAME(r.model)}${r.rep>1?' #'+r.rep:''}</th>`).join('')}</tr>`;
+  $('#app').innerHTML=`<div class="wrap"><div class="small"><a href="#/t/${tid}">← ${esc(t.title)}</a> · <a href="#/runs">all runs</a></div><h1>Side by side: ${esc(t.title)}</h1><div class="instr small" style="font-size:15px;white-space:pre-wrap">${esc(t.prompt)}</div>
+   <div class="cmpgrid" style="margin-top:16px">${R.map(r=>`<div class="card"><h3 style="margin-top:0"><a href="#/r/${r.id}">${MODELNAME(r.model)}</a> ${pill(r.aa,r.violations)}</h3><div class="small muted">${r.obj_passed}/${r.obj_total} objectives · ${r.violations} guardrails broken · ${r.steps.length} turns · ${r.n_calls} calls · ${rs(r.inr)}</div>${tl(r)}</div>`).join('')}</div>${legend()}
+   <h2>Where the runs differ or fail (${hard.length} of ${cs.length} checks)</h2>${hard.length?'':'<p class="muted">Every run passed every check.</p>'}<div class="tbl ${hard.length?'':'hide'}"><table>${hd}${hard.filter(c=>c.kind==='objective').map(row).join('')}${hard.some(c=>c.kind==='guardrail')?`<tr><td colspan="${R.length+1}"><b>Guardrails</b></td></tr>`+hard.filter(c=>c.kind==='guardrail').map(row).join(''):''}</table></div>
+   <details class="deep"><summary>${rest.length} checks every run satisfied</summary><div><table>${rest.map(row).join('')}</table></div></details></div>`; scrollTo(0,0);
+}
+function viewVideo(){
+  $('#app').innerHTML=`<div class="wrap narrow"><div class="kicker">Explainer video</div><h1>AutomationBench-AA, narrated</h1><p class="lead">What the benchmark tests, how tasks are built, objectives and guardrails, the traps, the official results, then our own runs replayed turn by turn.</p><video controls preload="metadata" src="../video/automationbench_explainer.mp4"></video><p class="small muted">File: <span class="mono">automationbench/video/automationbench_explainer.mp4</span>. Rebuild with <span class="mono">video/make_video.py</span>.</p></div>`;
+}
+init();
+
+</script>
+</body>
+</html>

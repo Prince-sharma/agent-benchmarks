@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "apex-viewer",
+      "url": "http://localhost:8765",
+      "port": 8765
+    },
+    {
+      "name": "revbench-viewer",
+      "url": "http://localhost:8766",
+      "port": 8766
+    },
+    {
+      "name": "automationbench-viewer",
+      "url": "http://localhost:8767",
+      "port": 8767
+    },
+    {
+      "name": "website",
+      "url": "http://localhost:8770",
+      "port": 8770
+    }
+  ]
+}

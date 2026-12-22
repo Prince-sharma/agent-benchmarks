@@ -1,0 +1,30 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# upstream clones: ./setup.sh fetches them
+/apex-agents/archipelago/
+/revenuebench/RevBench/
+/automationbench/AutomationBench/
+
+# raw runs. The cleaned, replayable copies are in docs/<benchmark>/explorer/data/
+/apex-agents/runs/
+/revenuebench/jobs/
+/automationbench/runs/
+logs/
+
+# full explorer data holds rubrics their authors asked not to publish; site/build.py writes the public copy
+/*/viewer/data/
+
+# video builds. The published videos are in docs/<benchmark>/video/
+/*/video/build/
+/*/video/*.mp4
+# narration that discusses individual RevBench rubric items
+/revenuebench/video/scenes_traj.json
+
+# local
+.claude/settings.local.json
+.DS_Store
+__pycache__/
+.venv/

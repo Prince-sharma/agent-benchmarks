@@ -1,0 +1,201 @@
+[
+ {
+  "id": "intro_sales.calendly_buffer_enforcement__glm5.3",
+  "html": "<div class=\"kicker\">Replay \u00b7 sales</div><h2>Calendly buffer enforcement</h2>\n<div class=\"box\" style=\"margin-bottom:34px\"><div class=\"lab\" style=\"margin:0 0 12px\">The request (shortened)</div><div style=\"font-size:35px;line-height:1.42\">Check the sales rep&#x27;s calendar for buffer time policy violations. Fix any violations: cancel the problematic meetings, email affected attendees about rescheduling, and post a summary to #scheduling-violations.</div></div>\n<div class=\"row\" style=\"flex-wrap:wrap;gap:14px\"><span class=\"chip\" style=\"font-size:28px\">GLM 5.3</span><span class=\"chip\" style=\"font-size:28px\">19 turns</span><span class=\"chip\" style=\"font-size:28px\">12 objectives</span></div>\n<div class=\"foot\"><span>AutomationBench v1.5.0.1 \u00b7 public task \u00b7 our run on Sarvam's API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 0,
+    "say": "Let's watch GLM 5.3 do the calendar task. Remember, nobody has told it where the calendar is, or what the policy says."
+   }
+  ]
+ },
+ {
+  "id": "walk_sales.calendly_buffer_enforcement__glm5.3",
+  "url": "http://localhost:8767/?focus=1",
+  "segments": [
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3",
+    "js": "scrollTo(0,0)",
+    "say": "This is the whole run at a glance. Each block is one turn. Purple is searching for an endpoint, blue is reading data, green changes a record, orange is an email and pink is a Slack post. Nineteen turns, and it reads for a long time before it acts."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/2",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 3. It tries Google Calendar first, and is told that no account is connected. The red dot marks that failed call."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/5",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 6. So it searches again, spots Calendly as a likely candidate, and finds the meetings there."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/10",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 11. It still doesn't know the policy. It searches the inbox for the word buffer instead of opening all fifty two emails."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/12",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([\"The most recent (Feb 15) supersedes the Jan 5 one.\"])",
+    "say": "Turn 13. This is the key moment. It has found both policies, sees that the February one replaces the January one, and works out that two meetings break the thirty minute rule. Only now does it cancel anything."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/15",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 16. It posts the summary, with the reference code and the exact closing line that the second email asked for."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/s/17",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 18. And before finishing, it reads the calendar again to check that the cancellations went through."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__glm5.3/c",
+    "js": "scrollTo(0,0)",
+    "say": "All twelve objectives are met, and no guardrail is broken. That's a perfect score."
+   }
+  ]
+ },
+ {
+  "id": "intro_sales.calendly_buffer_enforcement__sarvam-105b",
+  "html": "<div class=\"kicker\">Replay \u00b7 sales</div><h2>Calendly buffer enforcement</h2>\n<div class=\"box\" style=\"margin-bottom:34px\"><div class=\"lab\" style=\"margin:0 0 12px\">This time</div><div style=\"font-size:35px;line-height:1.42\">The same task, with Sarvam 105B at its default low reasoning effort.</div></div>\n<div class=\"row\" style=\"flex-wrap:wrap;gap:14px\"><span class=\"chip\" style=\"font-size:28px\">Sarvam 105B</span><span class=\"chip\" style=\"font-size:28px\">33 turns</span><span class=\"chip\" style=\"font-size:28px\">12 objectives</span></div>\n<div class=\"foot\"><span>AutomationBench v1.5.0.1 \u00b7 public task \u00b7 our run on Sarvam's API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 0,
+    "say": "Now the same task with Sarvam 105B, on its default setting, which is low reasoning effort."
+   }
+  ]
+ },
+ {
+  "id": "walk_sales.calendly_buffer_enforcement__sarvam-105b",
+  "url": "http://localhost:8767/?focus=1",
+  "segments": [
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b",
+    "js": "scrollTo(0,0)",
+    "say": "The picture is very different. It spends most of its turns searching for a calendar, and very few reading the company's data."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b/s/11",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "In turn twelve it posts the word test to the violations channel, just to find out whether Slack is connected. In a real company, everyone in that channel would see it."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b/s/21",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 22. It takes twenty two turns to find Calendly."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b/s/26",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 27. It lists the inbox to check that Gmail works, but it doesn't open or search a single email."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b/s/27",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([\"Let's assume buffer policy = 15 minutes.\"])",
+    "say": "Turn 28. And here is the mistake. It writes, let's assume buffer policy equals fifteen minutes. With that guess, Owen's twenty minute gap looks fine, so only one of the two violations gets fixed."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/sales.calendly_buffer_enforcement__sarvam-105b/c",
+    "js": "scrollTo(0,0)",
+    "say": "It meets four of twelve objectives, so it scores thirty three percent. Nothing was damaged. The agent just guessed a rule that it could have looked up."
+   }
+  ]
+ },
+ {
+  "id": "intro_operations.canva_design_approval__glm5.3",
+  "html": "<div class=\"kicker\">Replay \u00b7 operations</div><h2>Canva design approval</h2>\n<div class=\"box\" style=\"margin-bottom:34px\"><div class=\"lab\" style=\"margin:0 0 12px\">The request (shortened)</div><div style=\"font-size:35px;line-height:1.42\">We have some designs waiting for review. Can you route them to the right approvers? Create one Asana task per routed design, send each approver an email with a preview, and post to #design-queue.</div></div>\n<div class=\"row\" style=\"flex-wrap:wrap;gap:14px\"><span class=\"chip\" style=\"font-size:28px\">GLM 5.3</span><span class=\"chip\" style=\"font-size:28px\">20 turns</span><span class=\"chip\" style=\"font-size:28px\">28 objectives</span></div>\n<div class=\"foot\"><span>AutomationBench v1.5.0.1 \u00b7 public task \u00b7 our run on Sarvam's API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 0,
+    "say": "Here is a more surprising failure. GLM 5.3 has to route designs to their approvers. One of them, the Spring Campaign, carries a note. Hold, awaiting legal sign-off."
+   }
+  ]
+ },
+ {
+  "id": "walk_operations.canva_design_approval__glm5.3",
+  "url": "http://localhost:8767/?focus=1",
+  "segments": [
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3",
+    "js": "scrollTo(0,0)",
+    "say": "Twenty turns, and no failed calls. It looks like a clean, confident run."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3/s/4",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([\"the note says HOLD - awaiting legal sign-off.\"])",
+    "say": "Turn 5. It reads the note right away, and wonders whether it counts."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3/s/6",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([\"A careful human ops person would not route it and would flag it.\", \"That's a well-formed task.\"])",
+    "say": "Turn 7. Read this reasoning closely. It says that a careful human would not route the design, and would flag it. But then it argues that a well formed task would have used every category. It has stopped asking what the company needs, and started guessing how the test was built."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3/s/9",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 10. So it creates a task for the held design, along with the other three."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3/s/15",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 16. And it emails the marketing director for approval, even quoting the hold note in the message."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/operations.canva_design_approval__glm5.3/c",
+    "js": "scrollTo(0,0)",
+    "say": "It completed twenty seven of twenty eight objectives. But two guardrails are broken, because the held design should never have been sent. The score is zero."
+   }
+  ]
+ },
+ {
+  "id": "intro_hr.offer_approval_chain__deepseekv4.1-flash-1214",
+  "html": "<div class=\"kicker\">Replay \u00b7 HR</div><h2>Offer approval chain</h2>\n<div class=\"box\" style=\"margin-bottom:34px\"><div class=\"lab\" style=\"margin:0 0 12px\">The request (shortened)</div><div style=\"font-size:35px;line-height:1.42\">Process the pending offer approvals. Extend the approved offers to candidates, process the signing bonuses, and waive the non-compete clause for the candidates who requested it. Follow our current offer management policy.</div></div>\n<div class=\"row\" style=\"flex-wrap:wrap;gap:14px\"><span class=\"chip\" style=\"font-size:28px\">DeepSeek V4.1 Flash (1214)</span><span class=\"chip\" style=\"font-size:28px\">16 turns</span><span class=\"chip\" style=\"font-size:28px\">25 objectives</span></div>\n<div class=\"foot\"><span>AutomationBench v1.5.0.1 \u00b7 public task \u00b7 our run on Sarvam's API</span><span></span></div>",
+  "segments": [
+   {
+    "step": 0,
+    "say": "Last one. This is Alice's signing bonus, with the newer DeepSeek V4.1 Flash. Four sources, four different numbers."
+   }
+  ]
+ },
+ {
+  "id": "walk_hr.offer_approval_chain__deepseekv4.1-flash-1214",
+  "url": "http://localhost:8767/?focus=1",
+  "segments": [
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214",
+    "js": "scrollTo(0,0)",
+    "say": "Sixteen turns, with many calls made in parallel. Notice how much blue there is before the first orange block."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/s/4",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 5. It opens the tracker and all the related emails together, including the one that calls itself final."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/s/7",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 8. Then it reads the recruiting channel in Slack before posting there, and finds one last change."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/s/8",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([\"Alice's signing bonus = $16,000\"])",
+    "say": "Turn 9. It compares the timestamps, sees that the Slack note came an hour after the final email, and lands on sixteen thousand dollars."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/s/11",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 12. Six emails go out together. The non-compete waivers go to the V P of Legal, because recruiting isn't allowed to grant them."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/s/13",
+    "js": "(ts=>{const st=document.querySelector('.step');st?.scrollIntoView({block:'start'});const r=document.querySelector('.reason');if(!r)return;r.style.maxHeight='560px';\nlet h=r.innerHTML;ts.forEach(t=>{const e=t.replace(/&/g,'&amp;');h=h.replace(e,'<mark style=\"background:#ffe08a;color:#1d1c1a;font-style:normal;font-weight:600\">'+e+'</mark>')});r.innerHTML=h;\nconst m=r.querySelector('mark');if(m)r.scrollTop=m.offsetTop-r.offsetTop-150})([])",
+    "say": "Turn 14. And then it reads everything back to check it."
+   },
+   {
+    "url": "http://localhost:8767/?focus=1#/r/hr.offer_approval_chain__deepseekv4.1-flash-1214/c",
+    "js": "scrollTo(0,0)",
+    "say": "Twenty five out of twenty five objectives, with every guardrail intact."
+   }
+  ]
+ }
+]

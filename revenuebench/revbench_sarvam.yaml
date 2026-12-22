@@ -1,0 +1,11 @@
+# Harbor job settings for running RevBench with Sarvam-hosted models (see run.sh).
+# Same as RevBench/revbench.yaml, but the judge is reached at api.sarvam.ai.
+environment:
+  extra_allowed_hosts:
+    - deb.debian.org
+    - security.debian.org
+verifier:
+  extra_allowed_hosts:
+    - api.sarvam.ai
+    - host.lima.internal   # tools/judge_proxy.py on the Mac host (Colima)
+    - 192.168.5.2

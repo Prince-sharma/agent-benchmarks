@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Open every page of the built site in Chrome; report script errors, failed requests, sideways overflow and links that don't render.
+    cd apex-agents/archipelago/grading && uv run python ../../../site/check_pages.py <out dir> [base url]"""
+import asyncio, re, sys
+from pathlib import Path
+from playwright.async_api import async_playwright
+out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+B = sys.argv[2] if len(sys.argv) > 2 else "http://localhost:8770/"
+D = Path(__file__).resolve().parent.parent / "docs"
+pages = ["", "guide/"] + [f"{p.parent.name}/" for p in sorted(D.glob("*/index.html")) if p.parent.name != "guide"]
+deep = sorted({B + re.sub(r"^(\.\./)+", "", u) if u.startswith("../") or pg == D / "index.html" else B + f"{pg.parent.name}/" + u
+               for pg in [D / "index.html", *D.glob("*/index.html")] for u in re.findall(r'href="([^"]*explorer/[^"]*)"', pg.read_text())})
+explorer_views = [B + f"revenuebench/explorer/#/{x}" for x in ("", "tasks", "t/size-pipeline-coverage/rubric", "t/assess-new-hire-ramp/live", "r/settle-account-ownership__glm5.3/g", "cmp/run-discovery-and-demo", "video")] \
+    + [B + f"automationbench/explorer/#/{x}" for x in ("tasks", "runs", "video")] + [B + "apex-agents/explorer/#/t/task_0b9134a634c14f24a6c256d034a6c130"]
+bad = []
+
+
+async def visit(b, gate, w, u):
+    async with gate:
+        pg = await b.new_page(viewport={"width": w, "height": 860}, reduced_motion="reduce")
+        pg.on("pageerror", lambda e: bad.append((w, u, str(e)[:200])))
+        pg.on("response", lambda r: bad.append((w, u, f"{r.status} {r.url}")) if r.status >= 400 else None)
+        await pg.goto(u, wait_until="load"); await pg.wait_for_timeout(700)
+        t = await pg.inner_text("body")
+        for x in ("undefined", "NaN", "[object Object]", "{{"):
+            if x in t and "explorer" not in u: bad.append((w, u, f"text contains {x}"))
+        if len(t) < 300: bad.append((w, u, "nearly empty"))
+        o = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
+        if o > 1: bad.append((w, u, f"overflows by {o}px"))
+        n = re.sub(r"[^a-z0-9]+", "_", u[len(B):].lower()).strip("_") or "home"
+        await pg.screenshot(path=out / f"{n}_{w}.png", full_page="explorer" not in u)
+        await pg.close()
+
+
+async def main():
+    async with async_playwright() as p:
+        b, gate = await p.chromium.launch(channel="chrome"), asyncio.Semaphore(6)
+        await asyncio.gather(*(visit(b, gate, w, u) for w in (1280, 390)
+                               for u in [B + x for x in pages] + (deep + explorer_views if w == 1280 else explorer_views)))
+        await b.close()
+
+asyncio.run(main())
+print(f"{len(deep)} explorer links checked"); print(*bad or ["no problems"], sep="\n")
