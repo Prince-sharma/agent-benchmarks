@@ -85,6 +85,19 @@ def finder(files):
     return find
 
 
+SAVES = re.compile(r"\.save\(|to_excel|write_text|SaveAs")
+LOADS = re.compile(r"load_workbook|read_csv|read_excel|read_text|open\(|Document\(|Presentation\(|ZipFile|PdfReader|pdftotext|^\s*(cd [^&]*&&\s*)?(python\S*|cat|head|sed|grep)\s|^\s*\w+\s*=\s*r?['\"][^'\"]*['\"]\s*$", re.M)
+
+
+def only_cited(name, args, p):
+    """Code that builds a document often names files as its sources. That isn't reading them, unless a line also loads the file."""
+    a = args.get("request") if isinstance(args.get("request"), dict) else args
+    src = a.get("code") or a.get("command") or ""
+    if not name.startswith("code_") or not isinstance(src, str) or not SAVES.search(src): return False
+    n = p.rsplit("/", 1)[-1]
+    return not any(n in l and LOADS.search(l) for l in src.split("\n"))
+
+
 def verdicts(d):
     """{criterion id: (value, reasoning)} from RewardKit's details."""
     out = {}
@@ -124,10 +137,11 @@ def run(job, w):
             listing = bool(re.search(r"list_files|list_directory|search_files|get_directory_tree", name))
             named = find(blob)
             shown = [p for p in find(result) if p not in named]
-            opened = [] if listing else named
+            cited = [] if listing else [p for p in named if only_cited(name, args, p)]
+            opened = [] if listing else [p for p in named if p not in cited]
             for p in opened: first.setdefault(p, len(steps))
             for p in shown + (named if listing else []): seen_named.setdefault(p, len(steps))
-            calls.append({"name": name, "args": args, "result": result[:KEEP], "cut": max(0, len(result) - KEEP), "opened": opened, "named": shown})
+            calls.append({"name": name, "args": args, "result": result[:KEEP], "cut": max(0, len(result) - KEEP), "opened": opened, "cited": cited, "named": shown})
         steps.append({"think": s.get("reasoning_content") or "", "say": s.get("message") or "", "calls": calls})
     if len(steps) > 1 and not steps[-1]["calls"] and any(c["name"] == "final_answer" for c in steps[-2]["calls"]):
         steps[-2]["say"] = steps[-2]["say"] or steps[-1]["say"]; steps.pop()  # the adapter repeats the final answer as its own step

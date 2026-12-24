@@ -122,31 +122,53 @@ function turn(s){
 const opts = {details:false, ev:false, pick:null};
 function stop(){ clearInterval(playing); playing=null; }
 const runbar = (r,w,tab) => `<div class="runbar"><h1><a href="#/w/${w.id}" style="color:inherit">${esc(w.title)}</a></h1><label class="small"${runsOf(w.id).length<2?' hidden':''}>Model <select id="msel">${runsOf(w.id).map(x=>`<option value="${x.id}"${x.id===r.id?' selected':''}>${esc(model(x.model).name)}, ${pc(x.reward)}</option>`).join('')}</select></label><span class="grow"></span><div class="seg"><a href="#/w/${w.id}">World</a><a class="${tab==='replay'?'sel':''}" href="#/r/${r.id}/0">Replay</a><a class="${tab==='result'?'sel':''}" href="#/r/${r.id}/result">Result</a>${runsOf(w.id).length>1?`<a href="#/c/${w.id}">Compare</a>`:''}</div></div>`;
+// which turns read each file by name
+const usesOf = r => r._uses || (r._uses = r.steps.reduce((m,s,n)=>{ new Set(s.calls.flatMap(c=>c.opened)).forEach(p=>(m[p] ||= []).push(n)); return m; }, {}));
+function filePanel(r, w, i, s, ev, redraw){
+  const uses = usesOf(r), now = [...new Set(s.calls.flatMap(c=>c.opened))], cited = [...new Set(s.calls.flatMap(c=>c.cited||[]))].filter(p=>!now.includes(p));
+  const last = p => (uses[p]||[]).filter(n=>n<i).pop();
+  const before = w.files.map(f=>f.path).filter(p=>last(p)!=null && !now.includes(p)).sort((a,b)=>last(b)-last(a));
+  const unopened = w.files.map(f=>f.path).filter(p=>last(p)==null && !now.includes(p));
+  const row = (p, cls, side, folder) => `<button class="frow ${cls}${opts.pick===p?' sel':''}" data-p="${esc(p)}"><i></i><span><b>${esc(base(p)).replace(/_/g,'_<wbr>')}</b>${folder?`<small>${esc(p.split('/').slice(0,-1).join(' / '))}</small>`:''}${opts.ev&&ev.has(p)?'<em>Grading rests on this</em>':''}</span>${side?`<small class="when">${side}</small>`:''}</button>`;
+  const kinds = [...new Set(s.calls.filter(c=>!/^(toolbelt|todo|final|code_execution|filesystem|pdfs)/.test(c.name)).map(c=>APP[Object.keys(APP).sort((x,y)=>y.length-x.length).find(k=>c.name.startsWith(k+'_'))]).filter(Boolean))];
+  const seen = new Set(s.calls.flatMap(c=>c.named)).size;
+  const none = kinds.length ? `No files. It was working in ${kinds.join(' and ')}.` : seen ? `No single file. The output mentions ${seen} file${seen>1?'s':''}, for example in a folder listing or a bulk search.` : cited.length ? 'It read no files.' : 'No files.';
+  const group = (id, title, rows, open) => `<details class="fgroup" id="${id}"${(opts[id]??open)?' open':''}><summary>${title}</summary>${rows}</details>`;
+  const folds = {}; unopened.forEach(p=>(folds[p.split('/').slice(0,-1).join(' / ')||'Top folder'] ||= []).push(p));
+  const cap = opts.allBefore ? 1e9 : 8;
+  $('#map').innerHTML = `<h2>Files</h2>
+   <div class="fnow${now.length?' has':''}"><h3>${now.length?`Reading in this turn (${now.length})`:'In this turn'}</h3>${now.length?now.map(p=>row(p,'now','',true)).join(''):`<p>${none}</p>`}
+    ${cited.length?`<h3 class="cite">Named as a source in what it wrote (${cited.length})</h3>${cited.map(p=>row(p,uses[p]&&uses[p][0]<i?'open':'')).join('')}`:''}</div>
+   ${group('fBefore',`Opened earlier (${before.length})`, before.length?before.slice(0,cap).map(p=>row(p,'open',`turn ${last(p)+1}`)).join('')+(before.length>cap?`<button class="linkbtn" id="allb">Show all ${before.length}</button>`:''):'<p class="small soft">None yet.</p>', innerWidth>760)}
+   ${group('fNot',`Not opened yet (${unopened.length})`, Object.entries(folds).map(([d,ps])=>`<div class="ffold"><span>${esc(d)}</span>${ps.map(p=>row(p,'')).join('')}</div>`).join(''), false)}
+   <label><input type="checkbox" id="ev"${opts.ev?' checked':''}> <span>Mark the ${ev.size} files the grading rests on</span></label>
+   <p class="small soft">Based on the file names in its commands. Pick a file to read it and see every turn that used it.</p>`;
+  $$('#map .frow').forEach(b=>b.onclick=()=>{opts.pick=b.dataset.p;redraw();});
+  $$('#map summary').forEach(b=>b.onclick=()=>{const d=b.parentNode;opts[d.id]=!d.open;});
+  $('#ev').onchange=e=>{opts.ev=e.target.checked;redraw();}; const all=$('#allb'); if(all) all.onclick=()=>{opts.allBefore=true;redraw();};
+}
 async function viewReplay(id, i, mine){
   const r = await load('runs/'+id), w = await load('worlds/'+r.world); if (mine!==seq) return;
   i = Math.max(0, Math.min(r.steps.length-1, i||0)); const go = n => { opts.pick=null; location.hash = `#/r/${id}/${Math.max(0,Math.min(r.steps.length-1,n))}`; };
   const T = r._t || (r._t = r.steps.map(turn)); const ev = new Set(w.rubric.flatMap(c=>c.refs));
   if (!$('#rep') || $('#rep').dataset.id!==id) {
-    const folds = {}; w.files.forEach(f=>(folds[f.path.split('/').slice(0,f.path.split('/').length>2?2:1).join(' / ')] ||= []).push(f));
     app().innerHTML = `<div id="rep" data-id="${id}">${runbar(r,w,'replay')}
      <div class="time"><div class="strip" role="group" aria-label="Every turn">${T.map((t,n)=>`<button class="k-${t.k}" data-n="${n}" title="Turn ${n+1}: ${esc(t.t)}" aria-label="Turn ${n+1}: ${esc(t.t)}"></button>`).join('')}</div>
       <div class="ctl"><button class="btn quiet" id="prev">Back</button><button class="btn" id="play">Play</button><button class="btn quiet" id="next">Next</button><b id="where"></b><label class="small"><input type="checkbox" id="det"${opts.details?' checked':''}> Show full details</label><span class="key">${RANK.filter(k=>T.some(t=>t.k===k)).map(k=>`<span><i class="k-${k}"></i>${KIND[k]}</span>`).join('')}</span></div></div>
-     <div class="stage"><div class="map" id="map"><h2>The files</h2>${Object.entries(folds).map(([d,fs])=>`<div class="fold"><span>${esc(d)}</span><div class="sheets">${fs.map(f=>`<button data-p="${esc(f.path)}" class="${ev.has(f.path)?'gold':''}" title="${esc(base(f.path))}" aria-label="${esc(base(f.path))}"></button>`).join('')}</div></div>`).join('')}
-       <p class="small soft" id="cov"></p><label><input type="checkbox" id="ev"${opts.ev?' checked':''}> <span>Outline the ${ev.size} files the grading rests on</span></label></div>
+     <div class="stage"><div class="map" id="map"></div>
       <div class="desk" id="desk"></div><div class="note" id="note"></div></div></div>`;
     $('#msel').onchange = e => { stop(); location.hash = `#/r/${e.target.value}/0`; };
     $$('.strip button').forEach(b=>b.onclick=()=>{stop();$('#play').textContent='Play';go(+b.dataset.n);});
     $('#prev').onclick=()=>go(cur()-1); $('#next').onclick=()=>go(cur()+1);
     $('#play').onclick=e=>{ if(playing){stop();e.target.textContent='Play';} else {e.target.textContent='Pause'; if(cur()>=r.steps.length-1) go(0); playing=setInterval(()=>{ if(cur()>=r.steps.length-1){stop();const p=$('#play'); if(p)p.textContent='Play';} else go(cur()+1); },2600);} };
-    $('#det').onchange=e=>{opts.details=e.target.checked;route();}; $('#ev').onchange=e=>{opts.ev=e.target.checked;$('#map').classList.toggle('ev',opts.ev);}; $('#map').classList.toggle('ev',opts.ev);
-    $$('#map button').forEach(b=>b.onclick=()=>{stop();$('#play').textContent='Play';opts.pick=b.dataset.p;route();});
+    $('#det').onchange=e=>{opts.details=e.target.checked;route();};
   }
   const cur = () => +(location.hash.split('/')[3]||0);
   keys = e => { if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1);} if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1);} };
   const s = r.steps[i], t = T[i], now = new Set(s.calls.flatMap(c=>c.opened));
-  $$('.strip button').forEach((b,n)=>{b.classList.toggle('on',n===i);b.classList.toggle('past',n<i);}); $('#where').textContent = `Turn ${i+1} of ${r.steps.length}`; $('#prev').disabled=!i; $('#next').disabled=i===r.steps.length-1;
-  let opened=0; $$('#map .sheets button').forEach(b=>{const p=b.dataset.p, o=r.first[p]!=null&&r.first[p]<=i, l=r.listed[p]!=null&&r.listed[p]<=i; opened+=o; b.classList.toggle('open',o);b.classList.toggle('listed',!o&&l);b.classList.toggle('now',now.has(p));});
-  $('#cov').textContent = `${opened} of ${w.files.length} opened so far. Blue is opened, black is in use this turn. Pick a sheet to read it.`;
+  const used = opts.pick ? usesOf(r)[opts.pick]||[] : [];
+  $$('.strip button').forEach((b,n)=>{b.classList.toggle('on',n===i);b.classList.toggle('past',n<i);b.classList.toggle('uses',used.includes(n));}); $('#where').textContent = `Turn ${i+1} of ${r.steps.length}`; $('#prev').disabled=!i; $('#next').disabled=i===r.steps.length-1;
+  filePanel(r, w, i, s, ev, () => { stop(); $('#play').textContent='Play'; route(); });
   // the note: what it did and what it was thinking
   const th = s.think.trim(), short = th.length>620 && !opts.details;
   $('#note').innerHTML = `<p class="did">${esc(t.t)}</p>${th?`<h2>What it was thinking</h2><div class="think">${esc(short?cut(th,560):th)}</div>${short?'<p style="margin-top:8px"><button class="linkbtn" id="more">Read all of it</button></p>':''}`:'<p class="soft">It gave no reasoning for this turn.</p>'}${s.say&&s.calls.length?`<h2 style="margin-top:18px">What it said</h2><div class="think">${esc(s.say)}</div>`:''}${opts.details&&s.out?`<p class="small soft" style="margin-top:14px">${s.out.toLocaleString()} tokens written this turn</p>`:''}`;
@@ -154,7 +176,7 @@ async function viewReplay(id, i, mine){
   // the desk: the thing it was looking at
   const desk = $('#desk'); desk.innerHTML='';
   const show = p => { const f=w.files.find(f=>f.path===p); const el=document.createElement('div'); el.className='doc'; desk.append(el); showDoc(el, base(p), f.sha, r.first[p]!=null?`First used in turn ${r.first[p]+1}`:'No turn opened this file'); };
-  if (opts.pick) { desk.innerHTML='<p><button class="linkbtn" id="unpick">Back to the turn</button></p>'; $('#unpick').onclick=()=>{opts.pick=null;route();}; return show(opts.pick); }
+  if (opts.pick) { desk.innerHTML=`<p class="useline"><button class="linkbtn" id="unpick">Back to turn ${i+1}</button><span>${used.length?`Read in ${used.length>1?'turns':'turn'} ${used.map(n=>`<a href="#/r/${id}/${n}" data-n="${n}">${n+1}</a>`).join(', ')}`:'The agent never opened this file by name'}</span></p>`; $('#unpick').onclick=()=>{opts.pick=null;route();}; $$('.useline a').forEach(a=>a.onclick=()=>{opts.pick=null;if(+a.dataset.n===i)route();}); return show(opts.pick); }
   const last = i===r.steps.length-1, fin = s.calls.find(c=>c.name==='final_answer');
   if (!s.calls.length || fin) {
     const txt = fin ? (fin.args.answer||fin.args.final_answer||fin.args.text||s.say||JSON.stringify(fin.args,null,1)) : s.say;
