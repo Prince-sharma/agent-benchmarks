@@ -5,17 +5,20 @@
 
 # upstream clones: ./setup.sh fetches them
 /apex-agents/archipelago/
+/apex-agents-pro/dataset/
 /revenuebench/RevBench/
 /automationbench/AutomationBench/
 
 # raw runs. The cleaned, replayable copies are in docs/<benchmark>/explorer/data/
 /apex-agents/runs/
+/apex-agents-pro/jobs/
 /revenuebench/jobs/
 /automationbench/runs/
 logs/
 
 # full explorer data holds rubrics their authors asked not to publish; site/build.py writes the public copy
 /*/viewer/data/
+/apex-agents-pro/viewer/cache/
 
 # video builds. The published videos are in docs/<benchmark>/video/
 /*/video/build/

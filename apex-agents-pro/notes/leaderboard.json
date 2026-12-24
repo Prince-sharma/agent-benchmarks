@@ -1,0 +1,31 @@
+{
+ "source": "https://futurumgroup.com/insights/mercors-apex-agents-pro-exposes-a-critical-gap-in-enterprise-ai-agents/",
+ "read": "2026-12-24",
+ "second_hand": true,
+ "rows": [
+  {
+   "model": "GPT-6.3 Astra",
+   "strict": 73.1,
+   "mean": 85.0,
+   "cost": 7.1
+  },
+  {
+   "model": "GPT-6.2 Astra",
+   "strict": 65.0,
+   "mean": 82.2,
+   "cost": 4.12
+  },
+  {
+   "model": "Opus 5.5",
+   "strict": 45.8,
+   "mean": null,
+   "cost": null
+  },
+  {
+   "model": "DeepSeek V4.1 Flash",
+   "strict": 29.0,
+   "mean": null,
+   "cost": 0.88
+  }
+ ]
+}

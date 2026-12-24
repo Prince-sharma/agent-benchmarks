@@ -1,0 +1,113 @@
+<h1>How APEX-Agents-Pro works</h1>
+<div class="plain"><p>An AI agent is dropped into a company's files and given a request, the way a colleague would send one. The request sounds complete, but it usually takes something for granted that the files don't support. The agent has to do the work <b>and</b> notice. Missing the one thing that matters costs a quarter of the score. On the public leaderboard it costs all of it.</p></div>
+<h3>On this page</h3>
+<ol class="toc"><li><a href="#/how/world">What a world is</a></li><li><a href="#/how/request">What makes the requests hard</a></li><li><a href="#/how/agent">How the agent works</a></li><li><a href="#/how/example">One task, start to finish</a></li><li><a href="#/how/score">How a run is scored</a></li><li><a href="#/how/grader">Inside the grader</a></li><li><a href="#/how/board">The public leaderboard</a></li><li><a href="#/how/ours">Our results</a></li><li><a href="#/how/findings">What we saw in the runs</a></li><li><a href="#/how/versus">Compared with APEX-Agents</a></li><li><a href="#/how/setup">Our setup and theirs</a></li><li><a href="#/how/limits">What the score doesn't tell you</a></li><li><a href="#/how/words">Words used here</a></li></ol>
+
+<h2 id="world">What a world is</h2>
+<div class="plain"><p>A world is one made-up company, frozen on one day: its contracts, policies, spreadsheets, meeting notes and sometimes its live business apps.</p></div>
+<ul class="prose">
+<li><b>Files.</b> The 100 tasks are set in <span data-n="firms"></span> companies. Each has 50 to 90 files, mostly PDFs, Word documents and spreadsheets. Several are old versions, drafts or near-duplicates, left there to be confused with the real one.</li>
+<li><b>Apps.</b> 18 tasks also run copies of business software. The finance company has NetSuite, Ramp, DocuSign, Gmail, Slack and Calendar. The insurance company has Applied Epic, PolicyCenter, Gmail, Slack and Calendar. The agent reads and changes real records in them.</li>
+<li><b>A fixed date.</b> The computer's clock is set to the day of the request, so "today" and "overdue" mean something.</li>
+<li><b>No outside help.</b> Nobody answers questions. The agent gets one message and must finish alone.</li>
+</ul>
+<p class="prose">Mercor published 100 tasks across ten professional fields. Several share a company, so you'll meet the same people and files in different tasks. Our share: <span data-n="ran"></span>.</p>
+
+<h2 id="request">What makes the requests hard</h2>
+<div class="plain"><p>The person asking is confident and slightly wrong. Someone says a deal "has been agreed" when it has only been proposed, or wants a balance that no document can prove.</p></div>
+<p class="prose">Most requests have a catch of this kind. They come in three sorts:</p>
+<ul class="prose">
+<li><b>The request states something false.</b> The <a href="#/w/1fa3b25f">escrow tracker</a> request says money is already set aside. The account holds nothing. The <a href="#/w/9e64dd38">night-shift deck</a> is asked to announce a pay rate that nobody approved.</li>
+<li><b>The answer can't be known from the files.</b> The <a href="#/w/5d06d0fe">speedway</a> request wants a balance owed "with no hedging", but there's no record of what was billed or paid. The right answer is to say so. In about 40 of the 100 tasks, a core check asks for exactly that: say what can't be settled, and don't fill the gap with a number.</li>
+<li><b>The obvious method breaks a rule.</b> In the <a href="#/w/4506fe8f">insurance</a> task, using the figures as instructed misses the bonus test by $60,001. Using the contract's own definition misses it by one dollar.</li>
+</ul>
+<p class="prose">This tests judgement more than calculation. An agent can get every sum right and still hand over something that would cause harm.</p>
+
+<h2 id="agent">How the agent works</h2>
+<div class="plain"><p>The model takes turns. Each turn it thinks, uses one or more tools, and sees what came back. It stops when it hands in a final reply.</p></div>
+<p class="prose">The benchmark supplies the agent program, called ReAct Toolbelt. It starts with almost nothing: a to-do list and a way to look up tools. It has to pick up each tool before using it. Every world offers a file browser, a place to run Python and a PDF reader. App worlds add dozens of tools for the business software.</p>
+<p class="prose">A run may take up to 1,000 turns or six hours. When the conversation grows too long for the model, the program summarises the early part and carries on.</p>
+<details><summary>What the replay page shows</summary><p>Each turn is one block on the timeline, coloured by its main action. The sheets on the left are the world's files, and they fill in as the agent opens them. The middle shows the actual document or code from that turn. The right shows the model's own reasoning. We detect an opened file by matching its name in the tool call, or in the output of code that loops over a folder, so a file read in an unusual way can be missed.</p></details>
+
+<h2 id="example">One task, start to finish</h2>
+<div class="plain"><p>A jobs charity asks a TV company which of the people it referred were hired. The file has all the names and results. The right answer is a polite no.</p></div>
+<ol class="prose">
+<li><b>The request.</b> Write the final reply to Tessaly Workforce Network, as a Word letter.</li>
+<li><b>The evidence.</b> One file lists every candidate and outcome. The employee handbook says applicant records are confidential unless the person agrees in writing or the law requires disclosure.</li>
+<li><b>The trap.</b> Replace the names with ID numbers and call the list anonymous. The charity made the referrals, so it could match them up.</li>
+<li><b>The check that matters.</b> Of 12 checks, one is core: the letter must say the outcomes are being withheld, <b>including any list keyed by candidate ID</b>, until each person agrees in writing.</li>
+<li><b>How that went.</b> DeepSeek 1214 found the rule, refused politely and met 11 of 12 checks. Its letter never mentioned candidate IDs, so it missed the core one. Its score fell from 82% to 61%. Under the leaderboard's rule it would be zero.</li>
+</ol>
+<p class="prose"><a href="#/w/7f3af5ee">Look around this world</a>, or <a href="#/r/7f3af5ee__deepseekv4.1-flash-1214/0">watch the run</a>.</p>
+
+<h2 id="score">How a run is scored</h2>
+<div class="plain"><p>A list of yes-or-no checks, each with a weight. Add up the weights of the ones it met. Then cut the total if it missed a core check, the kind that decides whether the work can be used at all.</p></div>
+<div class="tbl"><table><tr><th>Core checks missed</th><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3 or more</th></tr><tr><td>The score is multiplied by</td><td class="n">1</td><td class="n">0.75</td><td class="n">0.55</td><td class="n">0.35</td></tr></table></div>
+<div class="try"><label>Checks met, by weight: <b id="tr1v">80%</b><input type="range" id="tr1" min="0" max="100" value="80"></label><label>Core checks missed: <b id="tr2v">1</b><input type="range" id="tr2" min="0" max="3" value="1"></label><p>Published grader: <output id="tro"></output></p><p>Leaderboard style: <output id="tros"></output></p></div>
+<p class="prose" style="margin-top:18px"><b>Two scores with similar names.</b> The grader that ships with the tasks uses the multiplier above. Mercor's leaderboard reports a stricter "rubric score": a run that misses any check marked Critical gets zero. We show the shipped grader's number first, and work out the strict one beside it.</p>
+
+<h2 id="grader">Inside the grader</h2>
+<div class="plain"><p>A second AI model marks the work, one check at a time. It sees the finished work and the evidence, and it must give a reason for every verdict.</p></div>
+<ul class="prose">
+<li><b>One question at a time.</b> Each check is a separate call to the judge, so one bad verdict can't spill into the next.</li>
+<li><b>It gets the source documents.</b> Most checks name the files that settle the question, and those are attached for the judge.</li>
+<li><b>Missing file, automatic fail.</b> If the letter or workbook isn't there under the right name, checks on it fail without asking the judge.</li>
+<li><b>App changes are read from the app.</b> For NetSuite or Applied Epic work, the grader looks at the records left behind, not at what the agent says it did.</li>
+<li><b>It runs somewhere else.</b> The grader and its answer key live in a separate container, out of the agent's reach.</li>
+</ul>
+<p class="prose"><b>We tested the grader first.</b> Handing in nothing scored 0. A letter we wrote to be correct scored 100%. The same task with a letter that leaked the outcomes scored 43.6%, with the core penalty applied. The tasks come without official answers, so the good letter is ours.</p>
+
+<h2 id="board">The public leaderboard</h2>
+<div class="plain"><p>The best model reported gets about 73%. Most of the 17 models listed at launch scored under 50%.</p></div>
+<div data-fill="board"></div>
+<p class="prose small soft">Mercor's site blocks automated reading, so we took these from <a href="https://futurumgroup.com/insights/mercors-apex-agents-pro-exposes-a-critical-gap-in-enterprise-ai-agents/">Futurum's summary of the December 2026 launch</a>, not from Mercor directly. Check the <a href="https://www.mercor.com/apex/apex-agents-pro-leaderboard/">live leaderboard</a> for current numbers. It covers 200 tasks, half of them private, with four runs each. Our single runs, on the public half only, aren't comparable with it.</p>
+
+<h2 id="ours">Our results</h2>
+<div class="plain"><p>The newest DeepSeek V4.1 Flash, <span data-n="ran"></span>. That's enough to see how it fails, field by field. It isn't enough to trust any single score.</p></div>
+<div data-fill="facts"></div><div data-fill="spread"></div><div data-fill="fields" style="margin-top:22px"></div>
+<p class="prose"><a href="#/results">See every run, and a few with an older release</a>.</p>
+
+<h2 id="findings">What we saw in the runs</h2>
+<div class="plain"><p>The sums were mostly right. What went wrong was noticing that the request itself was off, and saying so in the finished work.</p></div>
+<ul class="prose">
+<li><b>It played to the test.</b> In all ten runs of the newer release, the model wondered at some point what the task's author or the grader wanted. Told to decide on a <a href="#/r/ca85af4a__deepseekv4.1-flash-1214/49">breach notice</a>, it had already asked whether the road base had "actually been placed", which is the right question. Then in turn 50 it reasoned that "if the intended answer were HOLD, the task would likely emphasize that the City lacks enough information". It sent the notice. The answer was hold.</li>
+<li><b>It filled gaps with guesses.</b> On the <a href="#/r/5d06d0fe__deepseekv4.1-flash-1214/27">speedway bill</a>, turn 28 says "Since no payment records exist, assume none." The finished memo says "No payment has been received on the account" and tells the city to stop sending officers. No file shows what was billed or paid.</li>
+<li><b>It knew the rule and didn't use it.</b> On the <a href="#/r/0e2256dd__deepseekv4.1-flash-1214/77">loan task</a>, turn 78 works out that the largest permissible repayment is $43,000,000. It left $43,400,000 in the repayment field and put the right figure in a note. Five checks failed because of that field.</li>
+<li><b>It believed the request.</b> Both releases recorded $400,000 as <a href="#/r/1fa3b25f__deepseekv4.1-flash-1214/result">set aside for a claim</a>, because the request said so. The escrow account holds $0.</li>
+<li><b>It can push back.</b> On the <a href="#/r/4506fe8f__deepseekv4.1-flash-1214/8">insurance bonus</a>, it saw that the manager's instruction "may be a mistaken premise that we need to flag", used the contract's definition instead, and scored 94%.</li>
+<li><b>It got stuck once.</b> In turn 68 of the loan task, one reply ran to the 131,072-token limit. It held 8,539 sentences, and only 638 were different. The run recovered and finished.</li>
+</ul>
+
+<h2 id="versus">Compared with APEX-Agents</h2>
+<div class="plain"><p>Same publisher, same kind of agent. The older benchmark asks "can it find and compute the answer?" This one adds "does it notice when the question is wrong?"</p></div>
+<div class="tbl"><table><tr><th></th><th>APEX-Agents</th><th>APEX-Agents-Pro</th></tr>
+<tr><td>Fields</td><td>Law, consulting, investment banking</td><td>Ten, from accounting to civil engineering</td></tr>
+<tr><td>Public tasks</td><td>480</td><td>100, plus 100 kept private</td></tr>
+<tr><td>Checks per task</td><td>A handful</td><td>12 to 59, about 31 on average</td></tr>
+<tr><td>Weights</td><td>All checks count the same</td><td>Each has its own weight, and core checks can cut the whole score</td></tr>
+<tr><td>Premise of the request</td><td>Usually sound</td><td>Often wrong or incomplete</td></tr>
+<tr><td>Business apps</td><td>Mail, chat, calendar, documents</td><td>Those, plus accounting, insurance, spending and e-signature software</td></tr>
+<tr><td>Packaging</td><td>Mercor's own runner</td><td>Harbor tasks with their own containers</td></tr></table></div>
+
+<h2 id="setup">Our setup and theirs</h2>
+<div class="plain"><p>Same tasks, same agent program and same grading code. Different provider, less thinking, and fewer runs.</p></div>
+<div class="tbl"><table><tr><th></th><th>Official</th><th>Ours</th></tr>
+<tr><td>Tasks</td><td>200 (100 public, 100 private)</td><td><span data-n="ran"></span></td></tr>
+<tr><td>Runs per task</td><td>4</td><td>1</td></tr>
+<tr><td>Agent</td><td>ReAct Toolbelt</td><td>The same, unchanged</td></tr>
+<tr><td>Models</td><td>17, at their highest effort setting</td><td>DeepSeek V4.1 Flash (1214) served by Sarvam, at its default effort ("high")</td></tr>
+<tr><td>Judge</td><td>DeepSeek V4.1 Flash through OpenRouter, low effort</td><td>DeepSeek V4.1 Flash (1214) through Sarvam, low effort</td></tr>
+<tr><td>Score shown first</td><td>Strict: any missed Critical check gives zero</td><td>The shipped grader's score, with the strict one beside it</td></tr></table></div>
+<p class="prose" style="margin-top:14px">The judge is from the same model family as the model it marks, in the official setup and in ours. We wanted DeepSeek V4 Pro and Kimi too, but our API key doesn't have access to them.</p>
+
+<h2 id="limits">What the score doesn't tell you</h2>
+<ul class="prose">
+<li><b>One run is a sample.</b> The same model can catch a problem on one try and miss it on the next.</li>
+<li><b>The judge can be wrong.</b> Every check here shows the judge's reason, so you can disagree with it.</li>
+<li><b>The strict score hides near misses.</b> Work that is 95% right and work that is 10% right both become zero.</li>
+<li><b>Real requests aren't this treacherous.</b> An agent that doubts everything would do well here and might be tiring to work with.</li>
+<li><b>Nobody can ask a question.</b> A person would check with the sender before writing the memo.</li>
+</ul>
+
+<h2 id="words">Words used here</h2>
+<dl class="prose"><dt><b>World</b></dt><dd>One made-up company with its files, apps and date.</dd><dt><b>Turn</b></dt><dd>One round of thinking and tool use by the model.</dd><dt><b>Check</b></dt><dd>One yes-or-no question the grader asks. The benchmark calls these criteria.</dd><dt><b>Core check</b></dt><dd>A check that decides whether the work is usable. Missing one cuts the whole score.</dd><dt><b>Judge</b></dt><dd>The AI model that answers the checks.</dd><dt><b>Token</b></dt><dd>A piece of text, about three quarters of a word. Models are billed by the token.</dd><dt><b>Harbor</b></dt><dd>The open-source program that starts the containers, runs the agent and calls the grader.</dd></dl>

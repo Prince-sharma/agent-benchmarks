@@ -17,6 +17,11 @@
       "port": 8767
     },
     {
+      "name": "apex-pro-viewer",
+      "url": "http://localhost:8768",
+      "port": 8768
+    },
+    {
       "name": "website",
       "url": "http://localhost:8770",
       "port": 8770

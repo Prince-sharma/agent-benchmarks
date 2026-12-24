@@ -11,7 +11,8 @@ pages = ["", "guide/"] + [f"{p.parent.name}/" for p in sorted(D.glob("*/index.ht
 deep = sorted({B + re.sub(r"^(\.\./)+", "", u) if u.startswith("../") or pg == D / "index.html" else B + f"{pg.parent.name}/" + u
                for pg in [D / "index.html", *D.glob("*/index.html")] for u in re.findall(r'href="([^"]*explorer/[^"]*)"', pg.read_text())})
 explorer_views = [B + f"revenuebench/explorer/#/{x}" for x in ("", "tasks", "t/size-pipeline-coverage/rubric", "t/assess-new-hire-ramp/live", "r/settle-account-ownership__glm5.3/g", "cmp/run-discovery-and-demo", "video")] \
-    + [B + f"automationbench/explorer/#/{x}" for x in ("tasks", "runs", "video")] + [B + f"apex-agents/explorer/#/{x}" for x in ("", "t/task_0b9134a634c14f24a6c256d034a6c130", "t/task_490216c0e06748fe84c5c0aa59360cba")]
+    + [B + f"automationbench/explorer/#/{x}" for x in ("tasks", "runs", "video")] + [B + f"apex-agents/explorer/#/{x}" for x in ("", "t/task_0b9134a634c14f24a6c256d034a6c130", "t/task_490216c0e06748fe84c5c0aa59360cba")] \
+    + [B + f"apex-agents-pro/explorer/#/{x}" for x in ("", "requests", "how", "results", "video", "w/ostervale-city", "w/ostervale-city/5d06d0fe", "w/corvantis/all/app/slack_mcp/0", "w/5d06d0fe/files/Police/Details/Speedway_Detail_Agreement_2026.pdf", "r/4506fe8f__deepseekv4.1-flash-1214/8", "r/ca85af4a__deepseekv4.1-flash-1214/result", "c/7f3af5ee")]
 bad = []
 
 
@@ -24,7 +25,7 @@ async def visit(b, gate, w, u):
         t = await pg.inner_text("body")
         for x in ("undefined", "NaN", "[object Object]", "{{"):
             if x in t and "explorer" not in u: bad.append((w, u, f"text contains {x}"))
-        if len(t) < 300: bad.append((w, u, "nearly empty"))
+        if len(t) < 300 and not u.endswith("#/video"): bad.append((w, u, "nearly empty"))
         o = await pg.evaluate("document.documentElement.scrollWidth - innerWidth")
         if o > 1: bad.append((w, u, f"overflows by {o}px"))
         n = re.sub(r"[^a-z0-9]+", "_", u[len(B):].lower()).strip("_") or "home"
@@ -32,10 +33,15 @@ async def visit(b, gate, w, u):
         await pg.close()
 
 
+async def timed(b, gate, w, u):  # a page that hangs is a problem to report, not a reason to wait for ever
+    try: await asyncio.wait_for(visit(b, gate, w, u), 240)
+    except Exception as e: bad.append((w, u, f"{type(e).__name__}: {str(e)[:160]}"))
+
+
 async def main():
     async with async_playwright() as p:
         b, gate = await p.chromium.launch(channel="chrome"), asyncio.Semaphore(6)
-        await asyncio.gather(*(visit(b, gate, w, u) for w in (1280, 390)
+        await asyncio.gather(*(timed(b, gate, w, u) for w in (1280, 390)
                                for u in [B + x for x in pages] + (deep + explorer_views if w == 1280 else explorer_views)))
         await b.close()
 

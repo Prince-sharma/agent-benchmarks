@@ -1,0 +1,21 @@
+{
+ "results_say": [
+  "Here are the ten runs, one in each field. The average score is fifty two percent. By weight, the runs met sixty four percent of the checks, so missed core checks cost about thirteen points.",
+  "Three of the ten met every core check. On the leaderboard's stricter rule, only two of them would score anything at all.",
+  "Please read these as examples, not as a ranking. There is one run per task, and ten tasks out of a hundred. We ran out of API credit before we could run the rest."
+ ],
+ "bullets": [
+  "The sums are rarely the problem. Noticing is.",
+  "A gap in the files gets filled with a guess.",
+  "Models play to the test. All ten runs wondered what the task's author or grader wanted.",
+  "The right thought isn't enough. It has to reach the final document.",
+  "Look inside the worlds yourself. All 100 are open."
+ ],
+ "say": [
+  "So what did we learn? First, the arithmetic is rarely the problem. What goes wrong is noticing that the question itself is off.",
+  "Second, when something is missing from the files, the model tends to fill the gap with a guess, and then write the guess down as a fact.",
+  "Third, it plays to the test. In all ten runs, the model wondered at some point what the author or the grader wanted. On the contractor task, that led it away from the right answer.",
+  "Fourth, having the right thought isn't enough. In several runs, the correct point shows up in the reasoning, and never reaches the final document.",
+  "And last, don't take our word for it. All nineteen companies and all one hundred requests are in the explorer, along with every turn of every run. Have a look around."
+ ]
+}

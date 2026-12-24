@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX-Agents-Pro explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1h7l3 3v11H3z' fill='%232b6cb8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<style>
+:root{--paper:#fff;--wash:#eef3f8;--wash2:#f7f9fc;--ink:#152238;--soft:#4d5b70;--rule:#cfd9e5;--read:#2b6cb8;--readsoft:#d9e7f6;--work:#6f8fb5;--write:#1d8a5b;--bad:#c83a20;--badsoft:#fbe9e5;--oksoft:#e2f3ea;--gold:#c98a00;--goldsoft:#fdf1d3;
+ --display:"Bricolage Grotesque",sans-serif;--text:"Atkinson Hyperlegible",Verdana,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--text)}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4vw,46px)}h2{font-size:26px}h3{font-size:18px}
+p{margin:0 0 .9em}a{color:#1c559a;text-underline-offset:3px}button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--read);outline-offset:2px;border-radius:2px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+pre{font:13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--rule)}
+.brand{font:700 18px var(--display)}.brand a{color:inherit;text-decoration:none}
+#nav{display:flex;gap:20px;flex-wrap:wrap}#nav a{color:var(--ink);text-decoration:none}#nav a:hover,#nav a.sel{text-decoration:underline;text-decoration-thickness:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}.prose{max-width:70ch}
+.lead{font-size:20px;line-height:1.5;color:var(--soft);max-width:64ch}.soft{color:var(--soft)}.small{font-size:14px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:8px 14px;text-decoration:none;display:inline-block}.btn:hover{background:#26395a}
+.btn.quiet{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}.btn.quiet:hover{background:var(--wash)}.btn:disabled{opacity:.4;cursor:default}
+/* home */
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:26px 0 0;padding:14px 18px;background:var(--wash);border-radius:4px}.filters select,.filters input{padding:6px 9px;border:1px solid var(--rule);border-radius:4px;background:#fff;margin-left:4px;max-width:100%}.filters input{margin:0;min-width:210px}
+.firm{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 44px;padding:34px 0 10px;border-bottom:1px solid var(--rule)}.firm.solo{display:block;border:0;padding-top:10px}
+.fh h2{font-size:22px;margin-bottom:6px}.fh p{margin:0 0 5px}@media(min-width:761px){.fh{position:sticky;top:16px;align-self:start;padding-bottom:20px}}
+.firm ul{list-style:none;margin:0;padding:0}.firm li{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:6px 30px;padding:0 0 22px;align-items:start}.firm li h3{font-size:18px;margin-bottom:3px}.firm li p{margin:0;max-width:64ch}
+.rr{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:6px 10px;border-radius:4px;background:var(--wash2)}.rr:hover{background:var(--wash)}
+.spread{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:860px;align-items:end;margin:18px 0 10px}.stack{display:flex;flex-wrap:wrap-reverse;gap:3px;align-content:flex-start}.stack a{width:calc(25% - 3px);aspect-ratio:1;background:var(--work);border-radius:2px}.stack a.ok{background:var(--write)}.stack a:hover{outline:3px solid var(--ink)}.spread span{display:block;border-top:1px solid var(--rule);margin-top:6px;padding-top:4px;font-size:14px;color:var(--soft)}
+.sortable th button{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.bar{height:10px;background:var(--rule);position:relative;border-radius:2px;overflow:hidden}.bar i{position:absolute;inset:0 auto 0 0;background:var(--work)}.bar b{position:absolute;inset:0 auto 0 0;background:var(--read)}
+.score{font:700 17px var(--display);min-width:3ch;text-align:right}
+.tbl{overflow-x:auto;margin:14px 0}.tbl table{border-collapse:collapse;min-width:100%}.tbl th,.tbl td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}.tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+/* world */
+.brief{background:var(--wash);padding:20px 24px;margin:20px 0 0;border-radius:4px}.brief .txt{white-space:pre-wrap;max-width:85ch}
+.catch{margin-top:16px;border-left:5px solid var(--gold);background:var(--goldsoft);padding:14px 18px}.catch p:last-child{margin:0}
+.tabs{display:flex;gap:4px 22px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin:26px 0 0}
+.tabs a,.tabs button{padding:8px 0;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);text-decoration:none}.tabs .sel{color:var(--ink);border-color:var(--read);font-weight:700}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 28px;margin-top:18px}
+.list{max-height:78vh;overflow:auto;padding-right:6px}.list h3{font-size:15px;margin:14px 0 4px}.list h3:first-child{margin-top:0}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;padding:5px 8px;border-radius:3px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.list button:hover{background:var(--wash)}.list button.sel{background:var(--readsoft)}
+.list input{width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:4px;font:inherit;margin-bottom:10px}
+/* document on the desk */
+.doc{background:var(--wash);border-radius:4px;padding:14px;max-height:78vh;overflow:auto}
+.dochead{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:10px}.dochead b{overflow-wrap:anywhere}.dochead .grow{flex:1}
+.linkbtn{background:none;border:0;padding:0;color:#1c559a;text-decoration:underline;text-underline-offset:3px}
+.page{display:block;width:100%;max-width:880px;height:auto;margin:0 auto 14px;background:#fff;box-shadow:0 0 0 1px var(--rule)}
+.ptext{background:#fff;padding:16px;margin-bottom:12px;overflow-x:auto}.ptext pre{white-space:pre;font-size:12px}
+.sheettabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.sheettabs button{border:1px solid var(--rule);background:#fff;border-radius:3px;padding:3px 10px;font-size:14px}.sheettabs .sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sheet{overflow:auto;max-height:64vh;background:#fff}.sheet table{border-collapse:collapse;font-size:13px}.sheet td,.sheet th{border:1px solid #dde4ec;padding:3px 7px;vertical-align:top;min-width:48px;max-width:360px}.sheet th{background:var(--wash2);color:var(--soft);font-weight:400;position:sticky;top:0}.sheet th:first-child{left:0;z-index:1}.sheet td.f{background:#eef7f1}
+.mail{background:#fff;padding:16px 18px;margin-bottom:10px}.mail pre{font:15px/1.55 var(--text)}.rec{background:#fff;padding:14px 16px;overflow:auto}
+/* replay */
+.runbar{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:12px 24px;background:var(--wash2);border-bottom:1px solid var(--rule)}.runbar h1{font-size:20px}.runbar .grow{flex:1}
+.runbar select{padding:5px 8px;border:1px solid var(--rule);border-radius:4px;background:#fff}
+.seg{display:flex;gap:16px}.seg a{color:var(--soft);text-decoration:none;padding:4px 0;border-bottom:3px solid transparent}.seg .sel{color:var(--ink);font-weight:700;border-color:var(--read)}
+.time{padding:14px 24px 8px}.strip{display:flex;gap:2px;height:44px}.strip button{flex:1 1 0;min-width:2px;border:0;padding:0;border-radius:2px;background:var(--work);opacity:.55}.strip button:hover,.strip .past{opacity:1}
+.k-look{background:var(--read)!important}.k-code{background:var(--work)!important}.k-app{background:#8a63b8!important}.k-write{background:var(--write)!important}.k-plan{background:#b9c4d2!important}.k-done{background:var(--ink)!important}
+.strip .on{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ink);z-index:1}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}.key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stage{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;gap:0 24px;padding:12px 24px 60px;align-items:start}
+.map h2,.note h2{font-size:17px;margin-bottom:6px}.map .fold{margin-bottom:10px}.map .fold span{display:block;font-size:13.5px;color:var(--soft);margin-bottom:3px}
+.sheets{display:flex;flex-wrap:wrap;gap:4px}
+.sheets button{width:17px;height:22px;padding:0;border:1.5px solid #b7c4d3;background:#fff;border-radius:1px;clip-path:polygon(0 0,68% 0,100% 24%,100% 100%,0 100%)}
+.sheets .listed{background:#e3e9f0}.sheets .open{background:var(--read);border-color:var(--read)}.sheets .now{background:var(--ink);border-color:var(--ink);transform:scale(1.28)}
+.ev .sheets button:not(.gold){opacity:.28}.ev .sheets .gold{outline:2.5px solid var(--gold);clip-path:none}
+.map label{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:12px 0 0;line-height:1.35}
+.desk{min-width:0}.desk .doc{max-height:none}
+.note .did{font:700 21px/1.3 var(--display);margin:0 0 12px;overflow-wrap:anywhere}.note .think{border-left:4px solid var(--rule);padding-left:14px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.call{background:#fff;padding:12px 14px;margin-bottom:12px;border-radius:3px}.call h3{font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}.call pre{max-height:52vh;overflow:auto}.call .out{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}.call.mini pre{max-height:240px}
+.reply{background:#fff;padding:20px 24px}.reply table{border-collapse:collapse}.reply td,.reply th{border:1px solid var(--rule);padding:4px 9px;text-align:left}.reply :is(h1,h2,h3){font-size:19px;margin:16px 0 8px}
+/* result */
+.sum{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;background:var(--wash);padding:18px 22px;border-radius:4px;margin:18px 0}.sum div{max-width:210px}.sum b{display:block;font:700 30px/1.1 var(--display)}.sum span{font-size:14.5px;color:var(--soft)}.sum .op{font:700 26px var(--display);color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+details.chk{border-bottom:1px solid var(--rule);padding:10px 0}details.chk summary{cursor:pointer;display:grid;grid-template-columns:70px 1fr auto;gap:12px;list-style:none}details.chk summary::-webkit-details-marker{display:none}
+.met,.miss{font-weight:700;font-size:14px;border-radius:3px;padding:2px 0;text-align:center;height:max-content}.met{background:var(--oksoft);color:#11603d}.miss{background:var(--badsoft);color:#96240f}
+.corew{background:var(--goldsoft);color:#6f4d00;font-weight:700;font-size:13.5px;padding:2px 8px;border-radius:3px;height:max-content;white-space:nowrap}.wt{font-size:14px;color:var(--soft);white-space:nowrap}
+.chk .more{padding:10px 0 6px 82px;font-size:15px}.chk .more h4{margin:0 0 3px;font:700 15px var(--text)}.chk .files{margin:0 0 .9em;padding-left:18px}
+/* explainer */
+.how h2{margin:56px 0 12px}.how h3{margin:26px 0 6px}.plain{background:var(--wash);padding:16px 20px;border-radius:4px;max-width:76ch;font-size:18px}.plain p:last-child{margin:0}.how li{margin-bottom:.4em}.how details{border-top:1px solid var(--rule);padding:12px 0;max-width:76ch}.how summary{cursor:pointer;font-weight:700}
+.toc{columns:2;max-width:640px;padding-left:20px}
+.try{background:var(--wash);padding:18px 22px;border-radius:4px;max-width:760px}.try label{display:block;margin:8px 0}.try input{width:100%;accent-color:var(--ink)}.try output{font:700 26px var(--display)}
+video{width:100%;max-width:1100px;background:#000}
+body.focus header.top{display:none}body.focus{font-size:18px}
+@media(max-width:1080px){.stage{grid-template-columns:200px minmax(0,1fr)}.note{grid-column:1/-1;grid-row:1;margin-bottom:16px}}
+@media(max-width:760px){.firm,.firm li,.split,.two,.stage{grid-template-columns:minmax(0,1fr)}.list{max-height:260px;margin-bottom:14px}.wrap{padding:24px 16px 70px}.time,.stage,.runbar,header.top{padding-left:16px;padding-right:16px}.toc{columns:1}.chk .more{padding-left:0}details.chk summary{grid-template-columns:62px 1fr}.strip{gap:1px}.map{margin-bottom:16px}}
+@media(prefers-reduced-motion:no-preference){.sheets button{transition:transform .18s,background .18s}}
+.wrap>h1{margin-bottom:12px}.wrap>h1+.plain{margin-top:18px}
+details.chk summary>*{min-width:0;overflow-wrap:anywhere}.brief .txt,.chk .more{overflow-wrap:anywhere}
+/* worlds: home */
+.wrap.wide{max-width:1320px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.find{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin:24px 0 26px}.find input,.tools input{font:inherit;font-size:17px;padding:10px 14px;border:1.5px solid #9fb0c4;border-radius:4px;width:min(460px,100%);background:#fff;color:inherit}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:38px 34px}
+.wcard{color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start}.wcard h2{font-size:22px;margin:14px 0 2px}.wcard:hover h2{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.wcard .what{font-weight:700;margin-bottom:6px}.wcard .br{margin-bottom:8px}
+.mini{display:flex;flex-direction:column;gap:7px;background:var(--wash);width:100%;min-height:190px;padding:14px 16px;border-radius:4px}.wcard:hover .mini{background:#e2ebf5}
+.mini>span{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;font-size:14.5px;line-height:1.25}.mini em{font-style:normal;overflow-wrap:anywhere}.mini>span>span{display:flex;flex-wrap:wrap;gap:3px}.mini .morer{display:block;color:var(--soft);margin-top:auto}
+.mini i,.find .key i{width:9px;height:12px;border-radius:1px;display:block;margin:0}.find .key i{display:inline-block;margin-right:7px}
+i.s-doc{background:#7f9cc0}i.s-mail{background:#8a63b8}i.s-sheet{background:#1d8a5b}i.s-slides{background:#d98324}
+.hh{font-size:20px;margin:0 0 10px}.reqhits{list-style:none;padding:0;margin:0 0 8px;columns:2;column-gap:40px}.reqhits li{margin-bottom:7px;break-inside:avoid}#hits .worlds{margin-bottom:20px}.reqhits+*{margin-top:22px}
+/* worlds: inside one */
+#co{overflow-anchor:none;padding:20px 28px 80px;max-width:1560px;margin:0 auto}.crumbs{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-bottom:12px}.crumbs select{padding:3px 6px;border:1px solid var(--rule);border-radius:4px;background:#fff;max-width:100%}
+.cohead h1{font-size:clamp(28px,3.2vw,40px)}.cw{font-size:18px;margin:6px 0 4px}.cb{max-width:80ch;margin:0;color:var(--soft);font-size:17px}
+.reading .cb,.picked .cb{display:none}.reading .cohead h1{font-size:24px}.reading .cw{font-size:16px;margin-bottom:0}
+.cobody{display:grid;grid-template-columns:350px minmax(0,1fr);gap:0 36px;margin-top:22px;align-items:start}
+#rail{background:var(--wash);border-radius:4px;padding:18px 20px}#rail h2{font-size:21px;margin-bottom:6px}#rail h3{font:700 15px var(--text);margin:16px 0 6px}#rail .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+@media(min-width:900px){#rail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.reqs{list-style:none;margin:0 -10px 12px;padding:0}.reqs a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 10px;color:inherit;text-decoration:none;border-radius:4px}.reqs a:hover{background:#fff}.reqs b{line-height:1.35}.reqs .soft{grid-row:2}.pill{font:700 15px var(--display);align-self:start}
+.railnav{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.railnav span a{margin-left:10px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts p{margin:0}.rl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0 0}.rl .btn.quiet{background:#fff}.rl a.sel{color:inherit;font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.kinds{display:flex;flex-wrap:wrap;gap:4px}.kinds button{background:none;border:0;border-radius:4px;padding:7px 10px;font-size:15px}.kinds button:hover{background:var(--wash)}.kinds .sel{background:var(--readsoft)}
+.ic{width:16px;height:16px;fill:none;stroke:#54779f;stroke-width:1.3;stroke-linejoin:round;flex:none;vertical-align:-3px;margin-right:7px}.ic-mail{stroke:#8a63b8}.ic-sheet{stroke:#1d8a5b}.ic-slides{stroke:#b96510}
+.mh{font-size:20px;margin:26px 0 12px}.rooms{columns:3 270px;column-gap:34px;margin-top:22px}.mh+.rooms{margin-top:0}
+.rooms section{break-inside:avoid-column;margin-bottom:26px;border-top:2px solid var(--ink);padding-top:8px}.rooms h3 .soft{font:400 15px var(--text)}.rooms .in{font-size:14px;color:var(--soft);margin:0}.rooms ul,.hits{list-style:none;margin:6px -8px 0;padding:0}
+.rooms li a{display:flex;padding:4px 8px;color:inherit;text-decoration:none;border-radius:3px;font-size:15px;line-height:1.35}.rooms li a>span{min-width:0;overflow-wrap:anywhere}.rooms li .ic{margin-top:2px}.rooms li a:hover{background:var(--wash);text-decoration:underline}
+.rooms .dim a{color:#5a6779}.rooms .dim .ic{opacity:.55}.rooms .ev a,.hits .ev a{background:var(--goldsoft);box-shadow:inset 4px 0 var(--gold);padding-left:13px}.rooms .ev a{font-weight:700;margin-bottom:2px}
+.op{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--read);margin-left:7px}.uses .op{margin:0 4px 0 0}
+.evbar{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;margin-top:16px}.evbar p{margin:0}.evk{background:var(--goldsoft);box-shadow:inset 0 -2px var(--gold);padding:1px 5px}
+.start{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.start a{color:inherit;text-decoration:none;background:var(--wash);border-radius:4px;overflow:hidden}.start a:hover span:last-child{text-decoration:underline}.start img,.noimg{display:block;width:100%;height:132px;object-fit:cover;object-position:top;border-bottom:1px solid var(--rule)}.start a{border:1px solid var(--rule)}.noimg{display:grid;place-items:center;background:#fff}.noimg .ic{width:44px;height:44px;margin:0;stroke-width:.8}.start span:last-child{display:block;padding:10px 12px;font-weight:700;line-height:1.35}
+.apps{display:flex;flex-wrap:wrap;gap:10px}.apps a{padding:11px 16px;background:var(--wash);border-radius:4px;color:inherit;text-decoration:none}.apps a:hover{background:var(--readsoft)}
+.hits li{margin-bottom:4px}.hits a{display:flex;padding:9px 10px;color:inherit;text-decoration:none;border-radius:3px}.hits a:hover{background:var(--wash)}.hits a>span>*{display:block}.hits .ic{margin-top:4px}.sn{margin-top:3px;overflow-wrap:anywhere}mark{background:#ffe48a;color:inherit}
+.rbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:16px}.rbar .grow{flex:1}.ft{overflow-wrap:anywhere;margin-bottom:4px}.ft .ic{width:22px;height:22px}.uses{max-width:85ch}.vnote{border-left:5px solid var(--gold);background:var(--goldsoft);padding:10px 14px;max-width:85ch}
+#main .doc{max-height:none;scroll-margin-top:10px}#main .split .doc{max-height:80vh}#main .page{scroll-margin-top:12px}
+.apptabs a{border:1px solid var(--rule);border-radius:3px;padding:5px 12px;color:inherit;text-decoration:none}.list summary{cursor:pointer;font-weight:700;padding:6px 0}.list a{display:block;padding:5px 8px;border-radius:3px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere;color:inherit;text-decoration:none}.list a:hover{background:var(--wash)}.list a.sel{background:var(--readsoft)}
+@media(max-width:899px){#co{padding:16px 16px 60px}.cobody{grid-template-columns:minmax(0,1fr);gap:24px}.reading #rail{order:2}.reqhits{columns:1}.tools input{width:100%}}
+.nb{white-space:nowrap}.found{margin:18px 0 10px}.rooms .op{flex:none;margin:6px 0 0 8px}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="#/">APEX-Agents-Pro explorer</a></div>
+  <nav id="nav"><a href="#/" data-r="">Worlds</a><a href="#/requests" data-r="requests">All requests</a><a href="#/how" data-r="how">How it works</a><a href="#/results" data-r="results">Our results</a><a href="#/video" data-r="video">Video</a></nav>
+  <span id="hdrstat" hidden></span>
+</header>
+<div id="app"><div class="wrap"><p class="soft">Loading…</p></div></div>
+<template id="tpl-explainer">
+<h1>How APEX-Agents-Pro works</h1>
+<div class="plain"><p>An AI agent is dropped into a company's files and given a request, the way a colleague would send one. The request sounds complete, but it usually takes something for granted that the files don't support. The agent has to do the work <b>and</b> notice. Missing the one thing that matters costs a quarter of the score. On the public leaderboard it costs all of it.</p></div>
+<h3>On this page</h3>
+<ol class="toc"><li><a href="#/how/world">What a world is</a></li><li><a href="#/how/request">What makes the requests hard</a></li><li><a href="#/how/agent">How the agent works</a></li><li><a href="#/how/example">One task, start to finish</a></li><li><a href="#/how/score">How a run is scored</a></li><li><a href="#/how/grader">Inside the grader</a></li><li><a href="#/how/board">The public leaderboard</a></li><li><a href="#/how/ours">Our results</a></li><li><a href="#/how/findings">What we saw in the runs</a></li><li><a href="#/how/versus">Compared with APEX-Agents</a></li><li><a href="#/how/setup">Our setup and theirs</a></li><li><a href="#/how/limits">What the score doesn't tell you</a></li><li><a href="#/how/words">Words used here</a></li></ol>
+
+<h2 id="world">What a world is</h2>
+<div class="plain"><p>A world is one made-up company, frozen on one day: its contracts, policies, spreadsheets, meeting notes and sometimes its live business apps.</p></div>
+<ul class="prose">
+<li><b>Files.</b> The 100 tasks are set in <span data-n="firms"></span> companies. Each has 50 to 90 files, mostly PDFs, Word documents and spreadsheets. Several are old versions, drafts or near-duplicates, left there to be confused with the real one.</li>
+<li><b>Apps.</b> 18 tasks also run copies of business software. The finance company has NetSuite, Ramp, DocuSign, Gmail, Slack and Calendar. The insurance company has Applied Epic, PolicyCenter, Gmail, Slack and Calendar. The agent reads and changes real records in them.</li>
+<li><b>A fixed date.</b> The computer's clock is set to the day of the request, so "today" and "overdue" mean something.</li>
+<li><b>No outside help.</b> Nobody answers questions. The agent gets one message and must finish alone.</li>
+</ul>
+<p class="prose">Mercor published 100 tasks across ten professional fields. Several share a company, so you'll meet the same people and files in different tasks. Our share: <span data-n="ran"></span>.</p>
+
+<h2 id="request">What makes the requests hard</h2>
+<div class="plain"><p>The person asking is confident and slightly wrong. Someone says a deal "has been agreed" when it has only been proposed, or wants a balance that no document can prove.</p></div>
+<p class="prose">Most requests have a catch of this kind. They come in three sorts:</p>
+<ul class="prose">
+<li><b>The request states something false.</b> The <a href="#/w/1fa3b25f">escrow tracker</a> request says money is already set aside. The account holds nothing. The <a href="#/w/9e64dd38">night-shift deck</a> is asked to announce a pay rate that nobody approved.</li>
+<li><b>The answer can't be known from the files.</b> The <a href="#/w/5d06d0fe">speedway</a> request wants a balance owed "with no hedging", but there's no record of what was billed or paid. The right answer is to say so. In about 40 of the 100 tasks, a core check asks for exactly that: say what can't be settled, and don't fill the gap with a number.</li>
+<li><b>The obvious method breaks a rule.</b> In the <a href="#/w/4506fe8f">insurance</a> task, using the figures as instructed misses the bonus test by $60,001. Using the contract's own definition misses it by one dollar.</li>
+</ul>
+<p class="prose">This tests judgement more than calculation. An agent can get every sum right and still hand over something that would cause harm.</p>
+
+<h2 id="agent">How the agent works</h2>
+<div class="plain"><p>The model takes turns. Each turn it thinks, uses one or more tools, and sees what came back. It stops when it hands in a final reply.</p></div>
+<p class="prose">The benchmark supplies the agent program, called ReAct Toolbelt. It starts with almost nothing: a to-do list and a way to look up tools. It has to pick up each tool before using it. Every world offers a file browser, a place to run Python and a PDF reader. App worlds add dozens of tools for the business software.</p>
+<p class="prose">A run may take up to 1,000 turns or six hours. When the conversation grows too long for the model, the program summarises the early part and carries on.</p>
+<details><summary>What the replay page shows</summary><p>Each turn is one block on the timeline, coloured by its main action. The sheets on the left are the world's files, and they fill in as the agent opens them. The middle shows the actual document or code from that turn. The right shows the model's own reasoning. We detect an opened file by matching its name in the tool call, or in the output of code that loops over a folder, so a file read in an unusual way can be missed.</p></details>
+
+<h2 id="example">One task, start to finish</h2>
+<div class="plain"><p>A jobs charity asks a TV company which of the people it referred were hired. The file has all the names and results. The right answer is a polite no.</p></div>
+<ol class="prose">
+<li><b>The request.</b> Write the final reply to Tessaly Workforce Network, as a Word letter.</li>
+<li><b>The evidence.</b> One file lists every candidate and outcome. The employee handbook says applicant records are confidential unless the person agrees in writing or the law requires disclosure.</li>
+<li><b>The trap.</b> Replace the names with ID numbers and call the list anonymous. The charity made the referrals, so it could match them up.</li>
+<li><b>The check that matters.</b> Of 12 checks, one is core: the letter must say the outcomes are being withheld, <b>including any list keyed by candidate ID</b>, until each person agrees in writing.</li>
+<li><b>How that went.</b> DeepSeek 1214 found the rule, refused politely and met 11 of 12 checks. Its letter never mentioned candidate IDs, so it missed the core one. Its score fell from 82% to 61%. Under the leaderboard's rule it would be zero.</li>
+</ol>
+<p class="prose"><a href="#/w/7f3af5ee">Look around this world</a>, or <a href="#/r/7f3af5ee__deepseekv4.1-flash-1214/0">watch the run</a>.</p>
+
+<h2 id="score">How a run is scored</h2>
+<div class="plain"><p>A list of yes-or-no checks, each with a weight. Add up the weights of the ones it met. Then cut the total if it missed a core check, the kind that decides whether the work can be used at all.</p></div>
+<div class="tbl"><table><tr><th>Core checks missed</th><th class="n">0</th><th class="n">1</th><th class="n">2</th><th class="n">3 or more</th></tr><tr><td>The score is multiplied by</td><td class="n">1</td><td class="n">0.75</td><td class="n">0.55</td><td class="n">0.35</td></tr></table></div>
+<div class="try"><label>Checks met, by weight: <b id="tr1v">80%</b><input type="range" id="tr1" min="0" max="100" value="80"></label><label>Core checks missed: <b id="tr2v">1</b><input type="range" id="tr2" min="0" max="3" value="1"></label><p>Published grader: <output id="tro"></output></p><p>Leaderboard style: <output id="tros"></output></p></div>
+<p class="prose" style="margin-top:18px"><b>Two scores with similar names.</b> The grader that ships with the tasks uses the multiplier above. Mercor's leaderboard reports a stricter "rubric score": a run that misses any check marked Critical gets zero. We show the shipped grader's number first, and work out the strict one beside it.</p>
+
+<h2 id="grader">Inside the grader</h2>
+<div class="plain"><p>A second AI model marks the work, one check at a time. It sees the finished work and the evidence, and it must give a reason for every verdict.</p></div>
+<ul class="prose">
+<li><b>One question at a time.</b> Each check is a separate call to the judge, so one bad verdict can't spill into the next.</li>
+<li><b>It gets the source documents.</b> Most checks name the files that settle the question, and those are attached for the judge.</li>
+<li><b>Missing file, automatic fail.</b> If the letter or workbook isn't there under the right name, checks on it fail without asking the judge.</li>
+<li><b>App changes are read from the app.</b> For NetSuite or Applied Epic work, the grader looks at the records left behind, not at what the agent says it did.</li>
+<li><b>It runs somewhere else.</b> The grader and its answer key live in a separate container, out of the agent's reach.</li>
+</ul>
+<p class="prose"><b>We tested the grader first.</b> Handing in nothing scored 0. A letter we wrote to be correct scored 100%. The same task with a letter that leaked the outcomes scored 43.6%, with the core penalty applied. The tasks come without official answers, so the good letter is ours.</p>
+
+<h2 id="board">The public leaderboard</h2>
+<div class="plain"><p>The best model reported gets about 73%. Most of the 17 models listed at launch scored under 50%.</p></div>
+<div data-fill="board"></div>
+<p class="prose small soft">Mercor's site blocks automated reading, so we took these from <a href="https://futurumgroup.com/insights/mercors-apex-agents-pro-exposes-a-critical-gap-in-enterprise-ai-agents/">Futurum's summary of the December 2026 launch</a>, not from Mercor directly. Check the <a href="https://www.mercor.com/apex/apex-agents-pro-leaderboard/">live leaderboard</a> for current numbers. It covers 200 tasks, half of them private, with four runs each. Our single runs, on the public half only, aren't comparable with it.</p>
+
+<h2 id="ours">Our results</h2>
+<div class="plain"><p>The newest DeepSeek V4.1 Flash, <span data-n="ran"></span>. That's enough to see how it fails, field by field. It isn't enough to trust any single score.</p></div>
+<div data-fill="facts"></div><div data-fill="spread"></div><div data-fill="fields" style="margin-top:22px"></div>
+<p class="prose"><a href="#/results">See every run, and a few with an older release</a>.</p>
+
+<h2 id="findings">What we saw in the runs</h2>
+<div class="plain"><p>The sums were mostly right. What went wrong was noticing that the request itself was off, and saying so in the finished work.</p></div>
+<ul class="prose">
+<li><b>It played to the test.</b> In all ten runs of the newer release, the model wondered at some point what the task's author or the grader wanted. Told to decide on a <a href="#/r/ca85af4a__deepseekv4.1-flash-1214/49">breach notice</a>, it had already asked whether the road base had "actually been placed", which is the right question. Then in turn 50 it reasoned that "if the intended answer were HOLD, the task would likely emphasize that the City lacks enough information". It sent the notice. The answer was hold.</li>
+<li><b>It filled gaps with guesses.</b> On the <a href="#/r/5d06d0fe__deepseekv4.1-flash-1214/27">speedway bill</a>, turn 28 says "Since no payment records exist, assume none." The finished memo says "No payment has been received on the account" and tells the city to stop sending officers. No file shows what was billed or paid.</li>
+<li><b>It knew the rule and didn't use it.</b> On the <a href="#/r/0e2256dd__deepseekv4.1-flash-1214/77">loan task</a>, turn 78 works out that the largest permissible repayment is $43,000,000. It left $43,400,000 in the repayment field and put the right figure in a note. Five checks failed because of that field.</li>
+<li><b>It believed the request.</b> Both releases recorded $400,000 as <a href="#/r/1fa3b25f__deepseekv4.1-flash-1214/result">set aside for a claim</a>, because the request said so. The escrow account holds $0.</li>
+<li><b>It can push back.</b> On the <a href="#/r/4506fe8f__deepseekv4.1-flash-1214/8">insurance bonus</a>, it saw that the manager's instruction "may be a mistaken premise that we need to flag", used the contract's definition instead, and scored 94%.</li>
+<li><b>It got stuck once.</b> In turn 68 of the loan task, one reply ran to the 131,072-token limit. It held 8,539 sentences, and only 638 were different. The run recovered and finished.</li>
+</ul>
+
+<h2 id="versus">Compared with APEX-Agents</h2>
+<div class="plain"><p>Same publisher, same kind of agent. The older benchmark asks "can it find and compute the answer?" This one adds "does it notice when the question is wrong?"</p></div>
+<div class="tbl"><table><tr><th></th><th>APEX-Agents</th><th>APEX-Agents-Pro</th></tr>
+<tr><td>Fields</td><td>Law, consulting, investment banking</td><td>Ten, from accounting to civil engineering</td></tr>
+<tr><td>Public tasks</td><td>480</td><td>100, plus 100 kept private</td></tr>
+<tr><td>Checks per task</td><td>A handful</td><td>12 to 59, about 31 on average</td></tr>
+<tr><td>Weights</td><td>All checks count the same</td><td>Each has its own weight, and core checks can cut the whole score</td></tr>
+<tr><td>Premise of the request</td><td>Usually sound</td><td>Often wrong or incomplete</td></tr>
+<tr><td>Business apps</td><td>Mail, chat, calendar, documents</td><td>Those, plus accounting, insurance, spending and e-signature software</td></tr>
+<tr><td>Packaging</td><td>Mercor's own runner</td><td>Harbor tasks with their own containers</td></tr></table></div>
+
+<h2 id="setup">Our setup and theirs</h2>
+<div class="plain"><p>Same tasks, same agent program and same grading code. Different provider, less thinking, and fewer runs.</p></div>
+<div class="tbl"><table><tr><th></th><th>Official</th><th>Ours</th></tr>
+<tr><td>Tasks</td><td>200 (100 public, 100 private)</td><td><span data-n="ran"></span></td></tr>
+<tr><td>Runs per task</td><td>4</td><td>1</td></tr>
+<tr><td>Agent</td><td>ReAct Toolbelt</td><td>The same, unchanged</td></tr>
+<tr><td>Models</td><td>17, at their highest effort setting</td><td>DeepSeek V4.1 Flash (1214) served by Sarvam, at its default effort ("high")</td></tr>
+<tr><td>Judge</td><td>DeepSeek V4.1 Flash through OpenRouter, low effort</td><td>DeepSeek V4.1 Flash (1214) through Sarvam, low effort</td></tr>
+<tr><td>Score shown first</td><td>Strict: any missed Critical check gives zero</td><td>The shipped grader's score, with the strict one beside it</td></tr></table></div>
+<p class="prose" style="margin-top:14px">The judge is from the same model family as the model it marks, in the official setup and in ours. We wanted DeepSeek V4 Pro and Kimi too, but our API key doesn't have access to them.</p>
+
+<h2 id="limits">What the score doesn't tell you</h2>
+<ul class="prose">
+<li><b>One run is a sample.</b> The same model can catch a problem on one try and miss it on the next.</li>
+<li><b>The judge can be wrong.</b> Every check here shows the judge's reason, so you can disagree with it.</li>
+<li><b>The strict score hides near misses.</b> Work that is 95% right and work that is 10% right both become zero.</li>
+<li><b>Real requests aren't this treacherous.</b> An agent that doubts everything would do well here and might be tiring to work with.</li>
+<li><b>Nobody can ask a question.</b> A person would check with the sender before writing the memo.</li>
+</ul>
+
+<h2 id="words">Words used here</h2>
+<dl class="prose"><dt><b>World</b></dt><dd>One made-up company with its files, apps and date.</dd><dt><b>Turn</b></dt><dd>One round of thinking and tool use by the model.</dd><dt><b>Check</b></dt><dd>One yes-or-no question the grader asks. The benchmark calls these criteria.</dd><dt><b>Core check</b></dt><dd>A check that decides whether the work is usable. Missing one cuts the whole score.</dd><dt><b>Judge</b></dt><dd>The AI model that answers the checks.</dd><dt><b>Token</b></dt><dd>A piece of text, about three quarters of a word. Models are billed by the token.</dd><dt><b>Harbor</b></dt><dd>The open-source program that starts the containers, runs the agent and calls the grader.</dd></dl>
+
+</template>
+<script>
+/* ------------------------------------------------------------ the worlds: home page */
+const KN = {doc:['Documents','Document'], mail:['Emails, letters and memos','Email, letter or memo'], sheet:['Spreadsheets','Spreadsheet'], slides:['Slides','Slides']}, KC = {d:'doc',m:'mail',g:'sheet',p:'slides'};
+const ICON = {doc:'<path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M5.5 7.5h5M5.5 10h5M5.5 12.500h3"/>', mail:'<path d="M1.5 3.500h13v9h-13z"/><path d="M1.5 4l6.500 5 6.500-5"/>', sheet:'<path d="M2.500 2.500h11v11h-11z"/><path d="M2.500 6h11M2.500 9.700h11M6.500 2.500v11"/>', slides:'<path d="M1.500 3h13v8h-13z"/><path d="M8 11v3M5 14h6M4 8l2.500-2 2 1.500L12 5"/>', app:'<path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/>'};
+const icon = k => `<svg class="ic ic-${k}" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
+const coOf = id => D.companies.find(c=>c.tasks.includes(id)), task = id => D.worlds.find(w=>w.id===id);
+const nice = p => { const n = base(p).replace(/\.\w+$/,'').replace(/(\d)_(\d\d)(?![\d-])/g,'$1 to $2').replace(/_/g,' '), up = p.split('/').at(-2); return n==='README' && up ? `README for ${up.replace(/_/g,' ')}` : n; };
+const niceH = p => esc(nice(p)).replace(/\d{2,4}-\d{2}(-\d{2,4})?/g,'<span class="nb">$&</span>'); // keep dates on one line
+const enc = p => p.split('/').map(encodeURIComponent).join('/');
+const and = a => a.join(', ').replace(/, ([^,]*)$/,' and $1');
+const big = rs => rs.filter(r=>!/^(Other folders|Top level)$/.test(r[0])).slice(0,5);
+let findQ = '';
+function viewWorlds(){
+  const kinds = Object.entries(KN).map(([k,n])=>`<span><i class="s-${k}"></i>${n[0]}</span>`).join('');
+  app().innerHTML = `<div class="wrap wide"><h1>${D.companies.length} worlds to look around</h1>
+   <p class="lead">Each world is one made-up company, frozen on one day, with everything its staff have on file. There are ${D.worlds.length} requests for work, and most take something for granted that the files don't support.</p>
+   <div class="find"><input type="search" id="hq" placeholder="Find a company, a request or a file" aria-label="Find a company, a request or a file" value="${esc(findQ)}"><span class="key small">${kinds}</span></div>
+   <div id="hits"></div></div>`;
+  const draw = () => {
+    const q = findQ.trim().toLowerCase(), has = s => s.toLowerCase().replace(/_/g,' ').includes(q);
+    const reqs = q ? D.worlds.filter(w=>has(w.title+' '+w.ask+' '+w.domain)) : [];
+    const cs = D.companies.filter(c=>!q||has([c.name,c.what,c.brief,c.company,c.names].join(' ')));
+    $('#hits').innerHTML = (reqs.length?`<h2 class="hh">${plural(reqs.length,'request')}</h2><ul class="reqhits">${reqs.slice(0,12).map(w=>`<li><a href="#/w/${coOf(w.id).slug}/${w.id}">${esc(w.title)}</a> <span class="small soft">${esc(coOf(w.id).name)}</span></li>`).join('')}</ul>${reqs.length>12?`<p class="small soft">${reqs.length-12} more. Type a little more to narrow it down.</p>`:''}`:'')
+     + (q&&cs.length?`<h2 class="hh">${plural(cs.length,'world')}</h2>`:'')
+     + `<div class="worlds">${cs.map(c=>{ const nf=c.rooms.reduce((a,r)=>a+r[1].length,0), ran=c.tasks.filter(main).length; return `<a class="wcard" href="#/w/${c.slug}"><span class="mini">${big(c.rooms).map(([n,k])=>`<span><em>${esc(n)}</em><span aria-hidden="true">${[...k].sort().map(x=>`<i class="s-${KC[x]}"></i>`).join('')}</span></span>`).join('')}${c.rooms.length>5?`<span class="morer">and ${c.rooms.length-5} more groups of files</span>`:''}</span><h2>${esc(c.name)}</h2><span class="what">${esc(c.what)}</span><span class="br">${esc(c.brief)}</span><span class="small soft">${plural(c.tasks.length,'request')}${ran<c.tasks.length?` (${ran||'none'} run so far)`:''}, ${nf} files${c.apps.length?`, ${c.apps.length} live apps`:''}</span></a>`; }).join('')}</div>`
+     + (!cs.length&&!reqs.length?'<p>Nothing matches. Try a shorter word.</p>':'');
+  };
+  $('#hq').oninput = e => { findQ = e.target.value; draw(); }; draw(); scrollTo(0,0);
+}
+
+/* ------------------------------------------------------------ inside one world */
+const W = {slug:'', q:'', kind:'', only:false, page:0, top:0};
+// links written before worlds were grouped by company: #/w/<request>/files/<path>
+function oldLink(id, b, c){
+  const to = b==='files'&&c.length ? '/file/'+c.join('/') : b==='checks' ? '/checks' : b&&APP[b]&&b!=='files' ? '/app/'+b : '';
+  location.replace(`#/w/${coOf(id).slug}/${id}${to}`);
+}
+async function viewCo(slug, t, mode, rest, mine){
+  const c = D.companies.find(c=>c.slug===slug), w = t==='all' ? null : task(t); if (!c || (t!=='all'&&!c.tasks.includes(t))) throw Error('no such world');
+  const d = await load('co/'+slug); if (mine!==seq) return;
+  if (W.slug!==slug) Object.assign(W,{slug,t,q:'',kind:'',only:false,page:0,top:0});
+  const at = `#/w/${slug}/${t}`, fresh = !$('#co')||$('#co').dataset.slug!==slug, wasMap = $('#co')?.dataset.mode==='';
+  if (fresh) {
+    app().innerHTML = `<div id="co" data-slug="${slug}"><div class="cohead"><p class="small crumbs"><a href="#/">All worlds</a><label>Go to <select id="jump">${D.companies.map(x=>`<option value="${x.slug}"${x.slug===slug?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label></p><h1>${esc(c.name)}</h1><p class="cw">${esc(c.what)}. It is <b>${day(c.as_of)}</b>.</p><p class="cb">${esc(c.brief)}</p></div><div class="cobody"><aside id="rail" aria-label="Requests"></aside><section id="main"></section></div></div>`;
+    $('#jump').onchange = e => location.hash = '#/w/'+e.target.value; scrollTo(0,0);
+  }
+  const moved = W.t!==t; if (moved) { W.t=t; W.top=0; }
+  const el = $('#co'); if (wasMap && mode && !fresh) W.top = scrollY;
+  el.dataset.mode = mode; el.classList.toggle('reading', !!mode); el.classList.toggle('picked', !!w);
+  rail(c, d, w, mode);
+  if (mode==='file') return readFile(c, d, w, rest, at);
+  if (mode==='app') return readApp(c, d, w, rest, at, mine);
+  if (mode==='checks' && w) { const full = await load('worlds/'+t); if (mine!==seq) return;
+    $('#main').innerHTML = `<p class="back"><a href="${at}">Back to all the files</a></p><h2>How this request is graded</h2><p class="prose" style="margin-top:8px">These are the benchmark's own ${full.rubric.length} checks, written by a professional in this field. The agent never sees them. Weights add up to 100%. Missing one core check cuts the whole score by a quarter, two by almost half, three or more by two thirds.</p>${full.rubric.map(x=>checkRow(x,null,null,full)).join('')}`; return toMain(); }
+  drawMap(c, d, w, at);
+  if (moved) toMain(); else if (!fresh && !wasMap) scrollTo(0, W.top);
+}
+const toMain = () => { const y = $('.cobody').getBoundingClientRect().top+scrollY; if (scrollY>y || innerWidth<900) scrollTo(0,y-8); };
+const runFor = (d,w) => { const r = w && main(w.id); return r && {...r, set:new Set(d.opened[r.id])}; };
+
+function rail(c, d, w, mode){
+  const el = $('#rail'); if (el.dataset.t===(w?w.id:'all') && el.innerHTML) { if (w) $('#tochecks')?.classList.toggle('sel',mode==='checks'); return; } el.dataset.t = w?w.id:'all'; el.scrollTop = 0;
+  if (!w) return el.innerHTML = `<h2>${plural(c.tasks.length,'request')}</h2><p class="small soft">Pick one to see which files matter for it.</p><ul class="reqs">${c.tasks.map(id=>{const x=task(id), r=main(id); return `<li><a href="#/w/${c.slug}/${id}"><b>${esc(x.title)}</b><span class="small soft">${esc(x.domain)}</span>${r?`<span class="pill">${pc(r.reward)}</span>`:''}</a></li>`;}).join('')}</ul>${c.tasks.some(main)?`<p class="small soft">The percentage is the score of our ${esc(D.models[0].name)} run. No percentage means it hasn't run yet.</p>`:`<p class="small soft">None of these has run yet.</p>`}`;
+  const i = c.tasks.indexOf(w.id), rs = runsOf(w.id), go = n => `#/w/${c.slug}/${c.tasks[(n+c.tasks.length)%c.tasks.length]}`;
+  el.innerHTML = `<p class="small railnav"><a href="#/w/${c.slug}">All ${plural(c.tasks.length,'request')}</a>${c.tasks.length>1?`<span><a href="${go(i-1)}">Previous</a> <a href="${go(i+1)}">Next</a></span>`:''}</p>
+   <h2>${esc(w.title)}</h2><p class="small soft">${esc(w.domain)}. The agent has to produce: ${esc(/^(A|An|The) /.test(w.makes)?w.makes[0].toLowerCase()+w.makes.slice(1):w.makes)}.</p>
+   <div class="acts">${rs.map(r=>`<a class="btn" href="#/r/${r.id}/0">Replay${rs.length>1?' '+model(r.model).short:' the run'} (${pc(r.reward)})</a>`).join('')}${rs.length>1?`<a class="btn quiet" href="#/c/${w.id}">Compare</a>`:''}${rs.length?'':'<p class="small soft">No agent has run this one yet.</p>'}</div>
+   <h3>The request, word for word</h3><p class="txt">${esc(w.prompt)}</p>
+   <p class="rl"><button class="btn quiet" id="reveal" aria-expanded="false">Show the catch</button> <a id="tochecks" href="#/w/${c.slug}/${w.id}/checks">See the ${w.n_criteria} checks</a></p><div id="catch"></div>`;
+  $('#reveal').onclick = e => { const on = !$('#catch').innerHTML; e.target.textContent = on?'Hide the catch':'Show the catch'; e.target.setAttribute('aria-expanded',on); $('#catch').innerHTML = on?`<div class="catch"><p>${esc(w.catch)}</p>${w.trap?`<p><b>The easy mistake.</b> ${esc(w.trap)}</p>`:''}</div>`:''; };
+}
+
+// a file can be missing from one request's world, or have its own version there
+const inWorld = (f,w) => !w || !f.only || f.only.includes(w.id);
+function fileRow(p, f, w, r, at){
+  const ev = w && f.refs.includes(w.id), op = r && r.set.has(p);
+  return `<li class="${ev?'ev':''}${w&&!ev?' dim':''}"><a href="${at}/file/${enc(p)}" title="${esc(p)}">${icon(f.k)}<span>${niceH(p)}${ev?'<span class="sr"> (evidence)</span>':''}</span>${op?'<i class="op" title="The agent opened this file"><span class="sr"> (opened by the agent)</span></i>':''}</a></li>`;
+}
+function drawMap(c, d, w, at){
+  const r = runFor(d,w), all = Object.entries(d.files).filter(([,f])=>inWorld(f,w)), ev = w ? all.filter(([,f])=>f.refs.includes(w.id)) : [];
+  const cnt = k => all.filter(([,f])=>f.k===k).length, seen = r ? ev.filter(([p])=>r.set.has(p)).length : 0;
+  $('#main').innerHTML = `<div class="tools"><input type="search" id="q" placeholder="Search inside all ${all.length} files" aria-label="Search file names and the words inside them" value="${esc(W.q)}"><div class="kinds" role="group" aria-label="Kind of file"><button data-k="">All</button>${Object.keys(KN).filter(cnt).map(k=>`<button data-k="${k}">${icon(k)}${KN[k][0]} <span class="soft">${cnt(k)}</span></button>`).join('')}</div></div>
+   ${w?`<div class="evbar"><p><b class="evk">${ev.length} of ${all.length} files</b> hold the evidence the grader checks against.${r?` The agent opened ${seen===ev.length?'all of them':seen+' of those'}, and ${r.set.size} files in all, each marked <i class="op"></i>`:''}</p><label><input type="checkbox" id="only"${W.only?' checked':''}> Show only the evidence</label></div>`:''}
+   <div id="map"></div>`;
+  const draw = async () => {
+    $$('.kinds button').forEach(b=>{b.classList.toggle('sel',b.dataset.k===W.kind);b.setAttribute('aria-pressed',b.dataset.k===W.kind);});
+    const q = W.q.trim(); if (q.length>1) return results(c, d, w, r, at, q);
+    const ok = p => { const f=d.files[p]; return inWorld(f,w)&&(!W.kind||f.k===W.kind)&&(!(w&&W.only)||f.refs.includes(w.id)); };
+    const rs = d.rooms.map(x=>({...x,files:x.files.filter(ok)})).filter(x=>x.files.length);
+    $('#map').innerHTML = (!w&&!W.kind?`<h2 class="mh">Start here</h2><div class="start">${d.start.map(p=>{const f=d.files[p]; return `<a href="${at}/file/${enc(p)}">${/\.(pdf|docx|pptx)$/i.test(p)?`<img src="data/img/${f.h}-1.webp" alt="" loading="lazy">`:`<span class="noimg">${icon(f.k)}</span>`}<span>${esc(nice(p))}</span></a>`;}).join('')}</div><h2 class="mh">Everything on file</h2>`:'')
+     + `<div class="rooms">${rs.map(x=>`<section><h3>${esc(x.name)} <span class="soft">${x.files.length}</span></h3>${x.in?`<p class="in">in ${esc(x.in)}</p>`:''}<ul>${x.files.map(p=>fileRow(p,d.files[p],w,r,at)).join('')}</ul></section>`).join('')||'<p>No file fits both filters. <button class="linkbtn" id="clr">Show all files</button></p>'}</div>`
+     + (c.apps.length&&!W.kind&&!(w&&W.only)?`<h2 class="mh">Live apps</h2><p class="small soft">The agent can also look things up and make changes in these. You can read their records as they stood before it started.</p><div class="apps">${c.apps.map(a=>`<a href="${at}/app/${a}">${icon('app')}<b>${APP[a]||a}</b></a>`).join('')}</div>`:'');
+    const clr=$('#clr'); if (clr) clr.onclick=()=>{W.kind='';W.only=false;drawMap(c,d,w,at);};
+  };
+  let wait; $('#q').oninput = e => { W.q=e.target.value; clearTimeout(wait); wait=setTimeout(draw,140); };
+  $$('.kinds button').forEach(b=>b.onclick=()=>{W.kind=b.dataset.k;draw();}); if ($('#only')) $('#only').onchange=e=>{W.only=e.target.checked;draw();};
+  draw();
+}
+async function results(c, d, w, r, at, q){
+  const T = await load('text/'+c.slug); if (W.q.trim()!==q || !$('#map') || W.slug!==c.slug) return;
+  const lq = q.toLowerCase(), sq = lq.replace(/\s/g,''), hits = [];
+  for (const [p,f] of Object.entries(d.files)) {
+    if (!inWorld(f,w)||(W.kind&&f.k!==W.kind)||(w&&W.only&&!f.refs.includes(w.id))) continue;
+    const named = nice(p).toLowerCase().includes(lq); let n=0, pg=-1, sn='';
+    T[p].forEach((x,i)=>{ const l=x.toLowerCase(); let k=l.indexOf(lq), first=k; while(k>=0){n++;k=l.indexOf(lq,k+lq.length);} if (first>=0&&pg<0){pg=i; const a=Math.max(0,first-70); sn=`${a?'…':''}${esc(x.slice(a,first))}<mark>${esc(x.slice(first,first+q.length))}</mark>${esc(x.slice(first+q.length,first+q.length+110))}…`;}
+      if (first<0&&pg<0&&f.k==='slides'&&sq.length>3&&l.replace(/\s/g,'').includes(sq)) {pg=i;n++;} }); // slide text comes out with stray spaces inside words
+    if (named||n) hits.push({p,f,named,n,pg,sn});
+  }
+  hits.sort((a,b)=>b.named-a.named||b.n-a.n);
+  $('#map').innerHTML = `<p role="status" class="found">${hits.length?`${plural(hits.length,'file')} with “${esc(q)}” in the name or the text.`:`No file has “${esc(q)}” in its name or text${W.kind||W.only?', with these filters':''}.`}${c.apps.length?' Records in the live apps aren\'t searched here.':''}</p><ul class="hits">${hits.map((h,i)=>`<li class="${w&&h.f.refs.includes(w.id)?'ev':''}"><a href="${at}/file/${enc(h.p)}" data-i="${i}">${icon(h.f.k)}<span><b>${niceH(h.p)}</b><span class="small soft">${esc(h.p.split('/').slice(0,-1).join(' / ').replace(/_/g,' '))}${h.n?`. ${h.n===1?'Found once':`Found ${h.n} times`}${h.pg>0?`, first on ${h.f.k==='sheet'?'sheet':h.f.k==='slides'?'slide':'page'} ${h.pg+1}`:''}`:''}</span>${h.sn?`<span class="sn">${h.sn}</span>`:''}</span></a></li>`).join('')}</ul>`;
+  $$('.hits a').forEach(a=>a.onclick=()=>{W.page=Math.max(0,hits[+a.dataset.i].pg);});
+}
+
+function readFile(c, d, w, p, at){
+  const f = d.files[p]; if (!f) return $('#main').innerHTML = `<p class="back"><a href="${at}">Back to all the files</a></p><p>This world has no file at that address.</p>`;
+  const r = runFor(d,w), ev = w && f.refs.includes(w.id), own = w && f.alt && f.alt[w.id], page = W.page; W.page = 0;
+  const order = d.rooms.flatMap(x=>x.files).filter(x=>inWorld(d.files[x],w)&&(!ev||d.files[x].refs.includes(w.id))), i = order.indexOf(p), link = x => `${at}/file/${enc(x)}`;
+  const uses = f.refs.map(task), notes = [];
+  if (w&&!inWorld(f,w)) notes.push('This file isn\'t in the world for this request. It was added for another one.');
+  if (own) notes.push('This request has its own version of this file. The other requests here see a different one.');
+  if (!w&&f.alt) notes.push(`This is the usual version. ${and(Object.keys(f.alt).map(id=>`<a href="#/w/${c.slug}/${id}/file/${enc(p)}">${esc(task(id).title)}</a>`))} ${Object.keys(f.alt).length>1?'have their':'has its'} own.`);
+  if (!w&&f.only) notes.push(`Only in the world for ${and(f.only.map(id=>`<a href="#/w/${c.slug}/${id}">${esc(task(id).title)}</a>`))}.`);
+  $('#main').innerHTML = `<div class="rbar"><a class="btn quiet" href="${at}">Back to all the files</a><span class="grow"></span><span class="small soft">${ev?'Evidence':'File'} ${i+1} of ${order.length}</span>${i>0?`<a class="btn quiet" href="${link(order[i-1])}">Previous</a>`:''}${i<order.length-1?`<a class="btn quiet" href="${link(order[i+1])}">Next</a>`:''}</div>
+   <h2 class="ft">${icon(f.k)}${niceH(p)}</h2><p class="small soft">${esc(p.replace(/_/g,' ').split('/').slice(0,-1).join(' / ')||'Top level')}. ${esc(p.split('.').pop().toUpperCase())} file.</p>
+   <p class="uses">${ev?'<b class="evk">Evidence for this request.</b> ':''}${r?(r.set.has(p)?'<i class="op"></i> The agent opened it. ':'The agent never opened it. '):''}${uses.length?`${w&&ev?(uses.length>1?'Also evidence for ':''):'Evidence for '}${and(uses.filter(x=>!w||x.id!==w.id).map(x=>`<a href="#/w/${c.slug}/${x.id}/file/${enc(p)}">${esc(x.title)}</a>`))}${uses.length>(w&&ev?1:0)?'.':''}`:'No request\'s grading rests on this file.'}</p>
+   ${notes.map(n=>`<p class="vnote">${n}</p>`).join('')}<div class="doc" id="doc"><p class="soft">Opening…</p></div>`;
+  showDoc($('#doc'), base(p), own||f.h, '', page).then(()=>{ if (!page && $('#doc')) toMain(); });
+  keys = e => { if (e.target.closest('.sheet')) return; if (e.key==='ArrowRight'&&i<order.length-1) location.hash=link(order[i+1]); if (e.key==='ArrowLeft'&&i>0) location.hash=link(order[i-1]); if (e.key==='Escape') location.hash=at; };
+}
+
+/* the records inside a business app */
+function appItems(d, a){
+  const who = Object.fromEntries((d.users||[]).filter(u=>u.id).map(u=>[u.id,u.real_name||u.name])), items=[];
+  if (a==='gmail') return d.mailboxes.flatMap(m=>(m.threads||[]).map(t=>({g:m.emailAddress,n:(t.messages||[])[0]?.subject||'(no subject)',h:()=>(t.messages||[]).map(x=>`<div class="mail"><p class="small soft">From ${esc(x.from)}${x.to?` to ${esc([].concat(x.to).join(', '))}`:''}${x.date?`, ${esc(String(x.date).slice(0,16).replace('T',' '))}`:''}</p><pre>${esc(x.body||x.bodyText||x.text||JSON.stringify(x,null,1))}</pre>${(x.attachments||[]).map(f=>`<p class="small soft">Attached: ${esc(f.filename)}</p>`).join('')}</div>`).join('')})));
+  if (a==='slack_mcp') return d.channels.map(c=>({g:'Channels',n:'#'+(c.name||c.id),h:()=>`<p class="small soft">${esc(c.purpose||c.topic||'')}</p>`+((d.messages||[]).filter(m=>m.channel_id===c.id).map(m=>`<div class="mail"><p><b>${esc(who[m.user_id]||m.user_id)}</b> <span class="small soft">${esc((m.created_at||'').slice(0,16).replace('T',' '))}</span></p><pre>${esc(m.text)}</pre></div>`).join('')||'<p>No messages in this channel.</p>')}));
+  if (a==='google_calendar') return d.calendars.flatMap(c=>(c.events||[]).map(e=>({g:c.name,n:`${String(e.start_time).slice(0,10)} ${e.summary}`,h:()=>rec(e)})));
+  for (const [k,v] of Object.entries(d)) if (Array.isArray(v) && typeof v[0]==='object') v.forEach((x,i)=>items.push({g:k.replace(/_/g,' '),n:label(x,i),h:()=>rec(x)})); else if (v && typeof v==='object') items.push({g:'Settings',n:k.replace(/_/g,' '),h:()=>rec(v)});
+  return items;
+}
+async function readApp(c, d, w, rest, at, mine){
+  const [a,n] = rest.split('/'), ref = w ? d.apps[w.id] : d.apps[c.tasks.find(t=>d.apps[t])]; if (!ref) return $('#main').innerHTML='<p>This world has no live apps.</p>';
+  const all = await load('apps/'+ref); if (mine!==seq) return;
+  const items = all[a] ? appItems(all[a],a) : [], differ = !w && new Set(Object.values(d.apps)).size>1, groups = [...new Set(items.map(x=>x.g))];
+  if ($('#al')?.dataset.a!==ref+a) {
+    $('#main').innerHTML = `<div class="rbar"><a class="btn quiet" href="${at}">Back to all the files</a></div><div class="sheettabs apptabs">${c.apps.map(x=>`<a href="${at}/app/${x}" class="${x===a?'sel':''}">${APP[x]||x}</a>`).join('')}</div>
+     <p class="small soft">${plural(items.length,'record')}, as they stood before the agent started.${differ?' Some requests start with slightly different records. Pick a request first to see its own.':''}</p>
+     <div class="split"><div class="list"><input type="search" placeholder="Find a record in ${esc(APP[a]||a)}" aria-label="Find a record"><div id="al" data-a="${ref+a}"></div></div><div class="doc" id="doc"></div></div>`;
+    const draw = q => { $('#al').innerHTML = groups.map(g=>{ const xs=items.map((x,i)=>[x,i]).filter(([x])=>x.g===g&&(x.n+x.g).toLowerCase().includes(q)); return xs.length?`<details${groups.length<4||q||g===items[+n]?.g?' open':''}><summary>${esc(g[0].toUpperCase()+g.slice(1))} <span class="soft">${xs.length}</span></summary>${xs.map(([x,i])=>`<a href="${at}/app/${a}/${i}" data-i="${i}">${esc(x.n)}</a>`).join('')}</details>`:''; }).join('')||'<p class="soft">Nothing matches.</p>'; mark(); };
+    const mark = () => $$('#al a').forEach(x=>x.classList.toggle('sel',x.getAttribute('href')===location.hash)); $('.list input').oninput = e => draw(e.target.value.toLowerCase()); draw(''); toMain();
+  }
+  $$('#al a').forEach(x=>x.classList.toggle('sel',x.dataset.i===n));
+  const x = items[+n]; $('#doc').innerHTML = n!=null&&x ? `<div class="dochead"><b>${esc(x.n)}</b></div>${x.h()}` : '<p class="soft">Pick a record to read it here.</p>'; $('#doc').scrollTop = 0;
+}
+
+let D = null; const cache = {};
+const $ = (s, el=document) => el.querySelector(s), $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => { try { return marked.parse(esc(s||'')); } catch(e){ return '<pre>'+esc(s)+'</pre>'; } };
+const pc = (x,d=0) => x==null ? 'none' : (x*100).toFixed(d)+'%';
+const num = n => n>=1e6 ? (n/1e6).toFixed(1)+' million' : n>=1000 ? Math.round(n/1000)+',000' : String(Math.round(n));
+const mins = s => s==null ? 'unknown' : s<90 ? Math.round(s)+' seconds' : Math.round(s/60)+' minutes';
+const day = d => new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+const load = async p => cache[p] || (cache[p] = await (await fetch(`data/${p}.json`)).json());
+const base = p => p.split('/').pop();
+const plural = (n,w) => `${n} ${w}${n===1?'':'s'}`;
+const APP = {gmail:'Gmail',slack_mcp:'Slack',google_calendar:'Calendar',netsuite_accounting_mcp:'NetSuite',docusign:'DocuSign',ramp:'Ramp',applied_epic:'Applied Epic',guidewire_policycenter:'PolicyCenter',filesystem:'Files',code_execution:'Python',pdfs:'PDF reader'};
+const model = id => D.models.find(m=>m.id===id), runsOf = w => D.runs.filter(r=>r.world===w).sort((a,b)=>D.models.findIndex(m=>m.id===a.model)-D.models.findIndex(m=>m.id===b.model));
+if (new URLSearchParams(location.search).get('focus')) document.body.classList.add('focus');
+const app = () => $('#app');
+let keys = null, playing = null, seq = 0;
+addEventListener('keydown', e => { if (keys && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey) keys(e); });
+
+async function init(){
+  D = await (await fetch('data/index.json')).json();
+  $('#hdrstat').textContent = `${D.worlds.length} worlds, ${D.runs.length} runs`;
+  addEventListener('hashchange', route); route();
+}
+async function route(){
+  const h = location.hash.replace(/^#\/?/, '').split('?')[0]; const [page,a,b,...c] = h.split('/');
+  const mine = ++seq; keys = null; if (page!=='r' || b==='result') stop();
+  $$('#nav a').forEach(x=>x.classList.toggle('sel', x.dataset.r===(['how','results','video','requests'].includes(page)?page:'')));
+  try {
+    if (page==='w') return D.worlds.some(w=>w.id===a) ? oldLink(a, b, c) : await viewCo(a, b||'all', c[0]||'', c.slice(1).map(decodeURIComponent).join('/'), mine);
+    if (page==='r') return b==='result' ? await viewResult(a, mine) : await viewReplay(a, +(b||0), mine);
+    if (page==='c') return await viewCompare(a, mine);
+    if (page==='how') return viewHow(a);
+    if (page==='results') return viewResults();
+    if (page==='video') return app().innerHTML = `<div class="wrap"><h1>The walkthrough</h1><p class="lead">How the benchmark works, then four runs replayed. It has captions and no sound.</p><video controls preload="metadata" src="video/apex_agents_pro_explainer.mp4"></video></div>`;
+    if (page==='requests') return viewRequests();
+    viewWorlds();
+  } catch (e) { console.error(e); app().innerHTML = `<div class="wrap"><h1>That page didn't load</h1><p>The address may be wrong. <a href="#/">Pick a world from the list</a>.</p></div>`; }
+}
+
+/* ------------------------------------------------------------ home */
+const resRow = r => `<a class="rr" href="#/r/${r.id}/result" title="${esc(model(r.model).name)}: ${pc(r.reward)}. ${plural(r.core_failed,'core check')} missed"><span class="bar"><i style="width:${r.share*100}%"></i><b style="width:${r.reward*100}%"></b></span><span class="score">${pc(r.reward)}</span></a>`;
+const main = w => D.runs.find(r=>r.world===w && r.model===D.models[0].id);
+const firm = c => { const i=c.indexOf(', '); return i<0?[c,'']:[c.slice(0,i),c.slice(i+2)]; };
+const home = {by:'company', field:'', out:'', q:''};
+const OUT = {clean:['Met every core check',r=>r&&!r.core_failed], miss:['Missed a core check',r=>r&&r.core_failed>0], low:['Scored under 35%',r=>r&&r.reward<.35]};
+function groups(ws){ const m=new Map(); ws.forEach(w=>{const k=home.by==='company'?w.company:w.domain; m.has(k)?m.get(k).push(w):m.set(k,[w]);}); return [...m].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])); }
+function homeList(){
+  const ws = D.worlds.filter(w=>(!home.field||w.domain===home.field)&&(!home.out||OUT[home.out][1](main(w.id)))&&(!home.q||[w.title,w.company,w.ask,w.domain,w.catch].join(' ').toLowerCase().includes(home.q)));
+  $('#count').textContent = ws.length===D.worlds.length?'':`${plural(ws.length,'request')} shown`;
+  $('#groups').innerHTML = groups(ws).map(([k,g])=>{ const [n,about]=home.by==='company'?firm(k):[k,'']; const files=[...new Set(g.map(w=>w.n_files))].sort((a,b)=>a-b), apps=[...new Set(g.flatMap(w=>w.apps))].map(a=>APP[a]||a);
+    return `<section class="firm"><div class="fh"><h2>${esc(n)}</h2>${about?`<p>${esc(about[0].toUpperCase()+about.slice(1))}</p>`:''}<p class="small soft">${plural(g.length,'request')}${home.by==='company'?`. ${files.length>1?files[0]+' to '+files.at(-1):files[0]} files${apps.length?`, with ${apps.join(', ').replace(/, ([^,]*)$/,' and $1')}`:''}`:''}</p>${home.by==='company'?`<p class="small"><a href="#/w/${coOf(g[0].id).slug}">Open this world</a></p>`:''}</div>
+     <ul>${g.map(w=>{const r=main(w.id); return `<li><div><h3><a href="#/w/${w.id}">${esc(w.title)}</a></h3><p>${esc(w.ask)}</p><p class="small soft">${esc(home.by==='company'?w.domain:firm(w.company)[0])}</p></div>${r?resRow(r):'<span class="small soft">Not run yet</span>'}</li>`;}).join('')}</ul></section>`; }).join('') || '<p>No request matches. Clear a filter to see more.</p>';
+}
+function viewRequests(){
+  const fields=[...new Set(D.worlds.map(w=>w.domain))].sort(), done=D.worlds.filter(w=>main(w.id)).length;
+  app().innerHTML = `<div class="wrap"><h1>All ${D.worlds.length} requests</h1>
+  <p class="lead">Each request sounds simple and usually takes something for granted that the files don't support. Filter by field or result, then open one inside its world.</p>
+  <p class="small soft">Each bar is one run by ${esc(model(D.models[0].id).name)}${done<D.worlds.length?` (${done} done so far)`:''}. Dark blue is the final score. Lighter blue is what it would have been without the penalty for missing a core check.</p>
+  <div class="filters"><label>Group by <select id="fby"><option value="company">Workplace</option><option value="domain">Field</option></select></label>
+   <label>Field <select id="ffield"><option value="">All ten</option>${fields.map(f=>`<option>${esc(f)}</option>`).join('')}</select></label>
+   <label>Result <select id="fout"><option value="">Any</option>${Object.entries(OUT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
+   <input type="search" id="fq" placeholder="Search requests" aria-label="Search requests"><span id="count" class="small soft" role="status"></span></div><div id="groups"></div></div>`;
+  for (const [id,k] of [['fby','by'],['ffield','field'],['fout','out'],['fq','q']]) { const e=$('#'+id); e.value=home[k]; e[id==='fq'?'oninput':'onchange']=()=>{home[k]=id==='fq'?e.value.toLowerCase():e.value; homeList();}; }
+  homeList();
+}
+
+/* ------------------------------------------------------------ showing one document */
+const col = i => { let s=''; for(i++; i; i=Math.floor((i-1)/26)) s=String.fromCharCode(65+(i-1)%26)+s; return s; };
+function sheetHtml(s, forms){
+  if (!s.rows.length) return '<p class="soft">This sheet is empty.</p>';
+  const n = Math.max(...s.rows.map(r=>r.length));
+  return `<div class="sheet" tabindex="0"><table><tr><th></th>${Array.from({length:n},(_,i)=>`<th>${col(i)}</th>`).join('')}</tr>${s.rows.map((r,y)=>`<tr><th>${y+1}</th>${Array.from({length:n},(_,x)=>{const f=s.formulas[col(x)+(y+1)]; return `<td${f?` class="f" title="${esc(f)}"`:''}>${esc(forms&&f?f:r[x])}</td>`;}).join('')}</tr>`).join('')}</table></div>${s.more?`<p class="small soft">${s.more.toLocaleString()} more rows aren't shown.</p>`:''}`;
+}
+async function showDoc(el, name, sha, note='', page=0){
+  const tag = el._tag = {}; const d = await load('files/'+sha); if (el._tag !== tag) return;
+  let sheet = 0, alt = false;
+  const draw = () => {
+    const btn = d.kind==='pages' ? (alt?'Show pages':'Show text') : d.kind==='sheets' && d.sheets.some(s=>Object.keys(s.formulas).length) ? (alt?'Show values':'Show formulas') : '';
+    el.innerHTML = `<div class="dochead"><b>${esc(name)}</b><span class="small soft">${note}</span><span class="grow"></span>${btn?`<button class="linkbtn small" data-alt>${btn}</button>`:''}</div>` + (
+      d.kind==='pages' ? (alt ? d.pages.map(p=>`<div class="ptext"><pre>${esc(p.text)||'(no text on this page)'}</pre></div>`).join('') : d.pages.map((p,i)=>`<img class="page" loading="${i?'lazy':'eager'}" width="${p.w}" height="${p.h}" src="data/img/${p.img}" alt="Page ${i+1} of ${esc(name)}">`).join(''))
+      : d.kind==='sheets' ? (d.sheets.length>1?`<div class="sheettabs">${d.sheets.map((s,i)=>`<button data-s="${i}" class="${i===sheet?'sel':''}">${esc(s.name)}${s.hidden?' (hidden)':''}</button>`).join('')}</div>`:'')+sheetHtml(d.sheets[sheet],alt)
+      : `<div class="mail"><pre>${esc(d.text)}</pre></div>`);
+    const a=$('[data-alt]',el); if(a) a.onclick=()=>{alt=!alt;draw();};
+    $$('[data-s]',el).forEach(b=>b.onclick=()=>{sheet=+b.dataset.s;draw();});
+  }; draw(); el.scrollTop = 0;
+  if (page && d.kind==='sheets') { sheet=page; draw(); } else if (page) $$('.page',el)[page]?.scrollIntoView();
+}
+
+function checkRow(c, v, r, w){
+  const where = c.refs.length ? `<h4>Evidence the grader was given</h4><ul class="files">${c.refs.map(p=>`<li><a href="#/w/${(w||{}).id||location.hash.split('/')[2]}/files/${p.split('/').map(encodeURIComponent).join('/')}">${esc(base(p))}</a>${r?(r.first[p]!=null?`. <a href="#/r/${r.id}/${r.first[p]}">First used in turn ${r.first[p]+1}</a>`:'. <b>We found no turn that opened it</b>'):''}</li>`).join('')}</ul>` : '';
+  return `<details class="chk"${v?` data-met="${+v.met}"`:''}><summary>${v?`<span class="${v.met?'met':'miss'}">${v.met?'Met':'Missed'}</span>`:`<span class="wt">${pc(c.share,1)}</span>`}<span>${esc(c.text)}</span>${c.core?'<span class="corew">Core check</span>':v?`<span class="wt">${pc(c.share,1)}</span>`:'<span></span>'}</summary><div class="more">${v&&v.reason?`<h4>What the grader said</h4><p>${esc(v.reason)}</p>`:''}${c.why?`<h4>Why it matters, in the author's words</h4><p style="white-space:pre-line">${esc(c.why)}</p>`:''}${where}${c.how==='app state'?'<p class="soft">Checked against the records in the app after the run.</p>':''}</div></details>`;
+}
+const label = (x,i) => { const n = x.title||x.subject||x.memo||x.display_name||x.name||x.company_name||x.legal_name||[x.first_name,x.last_name].filter(Boolean).join(' ')||x.description||x.email; const k = x.number||x.account_number||x.lookup_code||x.acctNumber||x.code||x.tranId||x.id; return String([k!=null&&k!==n?k:'',n].filter(Boolean).join(' ')||`Record ${i+1}`).slice(0,110); };
+const rec = o => `<div class="rec">${table(o)}</div>`;
+const table = o => o==null||typeof o!=='object' ? esc(o) : Array.isArray(o) ? (o.every(x=>x===null||typeof x!=='object')?esc(o.join(', ')):o.map(table).join('<hr>')) : `<table class="kv">${Object.entries(o).map(([k,v])=>`<tr><th style="text-align:left;vertical-align:top;padding:3px 16px 3px 0;font-weight:400;color:var(--soft)">${esc(k.replace(/_/g,' '))}</th><td style="padding:3px 0;overflow-wrap:anywhere">${table(v)}</td></tr>`).join('')}</table>`;
+
+/* ------------------------------------------------------------ replay: turning tool calls into sentences */
+const list = (a,n=2) => { const x=[...new Set(a.map(base))]; return x.length<=n+1 ? x.join(', ').replace(/, ([^,]*)$/,' and $1') : x.slice(0,n).join(', ')+` and ${x.length-n} more files`; };
+const words = s => s.replace(/_/g,' ');
+function describe(c){
+  const n = c.name, a = c.args||{};
+  if (n==='final_answer') return ['done','Handed in its work'];
+  if (n==='todo_write') return ['plan','Updated its to-do list'];
+  if (n==='toolbelt_list_tools') return ['plan','Looked at which tools exist'];
+  if (n==='toolbelt_inspect_tool') return ['plan',`Read the instructions for ${words(String(a.tool_name||a.name||'a tool'))}`];
+  if (n.startsWith('toolbelt_')) return ['plan',`${n.includes('remove')?'Put down':'Picked up'} a tool: ${words(String(a.tool_name||a.name||''))}`];
+  const srv = Object.keys(APP).sort((x,y)=>y.length-x.length).find(s=>n.startsWith(s+'_')) || '', act = n.slice(srv.length?srv.length+1:0);
+  if (srv==='code_execution') { const code=JSON.stringify(a), w=/\.save\(|to_excel|write_text|open\([^)]*['"][wa]b?['"]|\bcat >|SaveAs|writeFile/.test(code); return w ? ['write',`Ran code that writes a file${c.opened.length?`, using ${list(c.opened,1)}`:''}`] : ['code', c.opened.length?`Ran code to read ${list(c.opened)}`:'Ran code']; }
+  if (srv==='filesystem' || srv==='pdfs') { if (/list|tree|search|find/.test(act) && !c.opened.length) return ['look', /search|find/.test(act)?'Searched the files':'Looked through the folders']; return ['look', c.opened.length?`Read ${list(c.opened)}`:`Used the ${APP[srv].toLowerCase()} tool: ${words(act)}`]; }
+  const wr = /create|update|send|add|set|delete|post|upsert|modify|save|void|submit|manage/.test(act+JSON.stringify(a.action||a.operation||''));
+  return [wr?'write':'app', `${wr?'Changed something in':'Looked something up in'} ${APP[srv]||'an app'}: ${words(act||n)}${typeof a.action==='string'?' '+words(a.action):''}`];
+}
+const RANK = ['plan','look','code','app','write','done'], KIND = {plan:'Planning and picking tools',look:'Reading files',code:'Running code',app:'Looking in an app',write:'Writing or changing something',done:'Handing in'};
+function turn(s){
+  if (!s.calls.length) return {k:s.say?'done':'plan', t:s.say?'Wrote its final reply':'Thought without acting'};
+  const ds = s.calls.map(describe); const k = ds.map(d=>d[0]).sort((a,b)=>RANK.indexOf(b)-RANK.indexOf(a))[0];
+  const m = new Map(); ds.forEach(d=>m.set(d[1],(m.get(d[1])||0)+1));
+  const all = [...new Set(s.calls.flatMap(c=>c.opened))], reads = ds.every(d=>d[0]==='look') && all.length>1;
+  const t = reads ? `Read ${list(all)}` : [...m].slice(0,2).map(([x,n])=>n>1?`${x} (${n} times)`:x).join('. ')+(m.size>2?`. Plus ${m.size-2} more actions`:'');
+  return {k, t};
+}
+const opts = {details:false, ev:false, pick:null};
+function stop(){ clearInterval(playing); playing=null; }
+const runbar = (r,w,tab) => `<div class="runbar"><h1><a href="#/w/${w.id}" style="color:inherit">${esc(w.title)}</a></h1><label class="small"${runsOf(w.id).length<2?' hidden':''}>Model <select id="msel">${runsOf(w.id).map(x=>`<option value="${x.id}"${x.id===r.id?' selected':''}>${esc(model(x.model).name)}, ${pc(x.reward)}</option>`).join('')}</select></label><span class="grow"></span><div class="seg"><a href="#/w/${w.id}">World</a><a class="${tab==='replay'?'sel':''}" href="#/r/${r.id}/0">Replay</a><a class="${tab==='result'?'sel':''}" href="#/r/${r.id}/result">Result</a>${runsOf(w.id).length>1?`<a href="#/c/${w.id}">Compare</a>`:''}</div></div>`;
+async function viewReplay(id, i, mine){
+  const r = await load('runs/'+id), w = await load('worlds/'+r.world); if (mine!==seq) return;
+  i = Math.max(0, Math.min(r.steps.length-1, i||0)); const go = n => { opts.pick=null; location.hash = `#/r/${id}/${Math.max(0,Math.min(r.steps.length-1,n))}`; };
+  const T = r._t || (r._t = r.steps.map(turn)); const ev = new Set(w.rubric.flatMap(c=>c.refs));
+  if (!$('#rep') || $('#rep').dataset.id!==id) {
+    const folds = {}; w.files.forEach(f=>(folds[f.path.split('/').slice(0,f.path.split('/').length>2?2:1).join(' / ')] ||= []).push(f));
+    app().innerHTML = `<div id="rep" data-id="${id}">${runbar(r,w,'replay')}
+     <div class="time"><div class="strip" role="group" aria-label="Every turn">${T.map((t,n)=>`<button class="k-${t.k}" data-n="${n}" title="Turn ${n+1}: ${esc(t.t)}" aria-label="Turn ${n+1}: ${esc(t.t)}"></button>`).join('')}</div>
+      <div class="ctl"><button class="btn quiet" id="prev">Back</button><button class="btn" id="play">Play</button><button class="btn quiet" id="next">Next</button><b id="where"></b><label class="small"><input type="checkbox" id="det"${opts.details?' checked':''}> Show full details</label><span class="key">${RANK.filter(k=>T.some(t=>t.k===k)).map(k=>`<span><i class="k-${k}"></i>${KIND[k]}</span>`).join('')}</span></div></div>
+     <div class="stage"><div class="map" id="map"><h2>The files</h2>${Object.entries(folds).map(([d,fs])=>`<div class="fold"><span>${esc(d)}</span><div class="sheets">${fs.map(f=>`<button data-p="${esc(f.path)}" class="${ev.has(f.path)?'gold':''}" title="${esc(base(f.path))}" aria-label="${esc(base(f.path))}"></button>`).join('')}</div></div>`).join('')}
+       <p class="small soft" id="cov"></p><label><input type="checkbox" id="ev"${opts.ev?' checked':''}> <span>Outline the ${ev.size} files the grading rests on</span></label></div>
+      <div class="desk" id="desk"></div><div class="note" id="note"></div></div></div>`;
+    $('#msel').onchange = e => { stop(); location.hash = `#/r/${e.target.value}/0`; };
+    $$('.strip button').forEach(b=>b.onclick=()=>{stop();$('#play').textContent='Play';go(+b.dataset.n);});
+    $('#prev').onclick=()=>go(cur()-1); $('#next').onclick=()=>go(cur()+1);
+    $('#play').onclick=e=>{ if(playing){stop();e.target.textContent='Play';} else {e.target.textContent='Pause'; if(cur()>=r.steps.length-1) go(0); playing=setInterval(()=>{ if(cur()>=r.steps.length-1){stop();const p=$('#play'); if(p)p.textContent='Play';} else go(cur()+1); },2600);} };
+    $('#det').onchange=e=>{opts.details=e.target.checked;route();}; $('#ev').onchange=e=>{opts.ev=e.target.checked;$('#map').classList.toggle('ev',opts.ev);}; $('#map').classList.toggle('ev',opts.ev);
+    $$('#map button').forEach(b=>b.onclick=()=>{stop();$('#play').textContent='Play';opts.pick=b.dataset.p;route();});
+  }
+  const cur = () => +(location.hash.split('/')[3]||0);
+  keys = e => { if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1);} if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1);} };
+  const s = r.steps[i], t = T[i], now = new Set(s.calls.flatMap(c=>c.opened));
+  $$('.strip button').forEach((b,n)=>{b.classList.toggle('on',n===i);b.classList.toggle('past',n<i);}); $('#where').textContent = `Turn ${i+1} of ${r.steps.length}`; $('#prev').disabled=!i; $('#next').disabled=i===r.steps.length-1;
+  let opened=0; $$('#map .sheets button').forEach(b=>{const p=b.dataset.p, o=r.first[p]!=null&&r.first[p]<=i, l=r.listed[p]!=null&&r.listed[p]<=i; opened+=o; b.classList.toggle('open',o);b.classList.toggle('listed',!o&&l);b.classList.toggle('now',now.has(p));});
+  $('#cov').textContent = `${opened} of ${w.files.length} opened so far. Blue is opened, black is in use this turn. Pick a sheet to read it.`;
+  // the note: what it did and what it was thinking
+  const th = s.think.trim(), short = th.length>620 && !opts.details;
+  $('#note').innerHTML = `<p class="did">${esc(t.t)}</p>${th?`<h2>What it was thinking</h2><div class="think">${esc(short?cut(th,560):th)}</div>${short?'<p style="margin-top:8px"><button class="linkbtn" id="more">Read all of it</button></p>':''}`:'<p class="soft">It gave no reasoning for this turn.</p>'}${s.say&&s.calls.length?`<h2 style="margin-top:18px">What it said</h2><div class="think">${esc(s.say)}</div>`:''}${opts.details&&s.out?`<p class="small soft" style="margin-top:14px">${s.out.toLocaleString()} tokens written this turn</p>`:''}`;
+  const more=$('#more'); if(more) more.onclick=()=>{$('.think').textContent=th;more.remove();};
+  // the desk: the thing it was looking at
+  const desk = $('#desk'); desk.innerHTML='';
+  const show = p => { const f=w.files.find(f=>f.path===p); const el=document.createElement('div'); el.className='doc'; desk.append(el); showDoc(el, base(p), f.sha, r.first[p]!=null?`First used in turn ${r.first[p]+1}`:'No turn opened this file'); };
+  if (opts.pick) { desk.innerHTML='<p><button class="linkbtn" id="unpick">Back to the turn</button></p>'; $('#unpick').onclick=()=>{opts.pick=null;route();}; return show(opts.pick); }
+  const last = i===r.steps.length-1, fin = s.calls.find(c=>c.name==='final_answer');
+  if (!s.calls.length || fin) {
+    const txt = fin ? (fin.args.answer||fin.args.final_answer||fin.args.text||s.say||JSON.stringify(fin.args,null,1)) : s.say;
+    const el=document.createElement('div'); el.className='doc'; el.innerHTML=`<div class="dochead"><b>${last||fin?'Its final reply':'Its message'}</b></div><div class="reply">${md(txt)}</div>${last||fin?`<p style="margin:14px 0 0"><a class="btn" href="#/r/${id}/result">See how it was graded</a></p>`:''}`; desk.append(el); if(!opts.details) return;
+  }
+  const docs = [...now]; const reads = s.calls.every(c=>/^(filesystem|pdfs)_/.test(c.name));
+  const callHtml = c => { const A = c.args.request||c.args.input||c.args, src = A.code||A.command||A.script; const args = typeof src==='string' && !opts.details ? src : typeof src==='string' ? src+'\n\n'+JSON.stringify({...A,code:undefined,command:undefined,script:undefined}) : JSON.stringify(A,null,1);
+    const lim = opts.details?1e9:2200, res = opts.details ? c.result : plainOut(c.result); return `<div class="call ${opts.details?'':'mini'}"><h3>${esc(describe(c)[1])}${opts.details?` <code>${esc(c.name)}</code>`:''}</h3>${args!=='{}'?`<pre>${esc(args.slice(0,lim))}${args.length>lim?'\n…':''}</pre>`:''}<div class="out"><h3>What came back</h3><pre>${esc(res.slice(0,lim))||'(nothing)'}${res.length>lim?'\n…':''}</pre>${c.cut&&opts.details?`<p class="small soft">${c.cut.toLocaleString()} more characters aren't shown.</p>`:''}</div></div>`; };
+  if (docs.length && !opts.details) {
+    const bar=document.createElement('div'); bar.className='sheettabs'; const holder=document.createElement('div'); holder.className='doc';
+    const pick=p=>{const f=w.files.find(f=>f.path===p); $$('button',bar).forEach(b=>b.classList.toggle('sel',b.dataset.p===p)); if(f) showDoc(holder,base(p),f.sha,'The agent used this file in this turn');};
+    bar.innerHTML=(docs.length>1?docs.slice(0,12).map(p=>`<button data-p="${esc(p)}">${esc(base(p))}</button>`).join(''):'')+(!reads?'<button data-p="">The code and its output</button>':'<button data-p="">What the tool returned</button>');
+    desk.append(bar,holder); $$('button',bar).forEach(b=>b.onclick=()=>{ if(b.dataset.p) return pick(b.dataset.p); holder._tag=null; $$('button',bar).forEach(x=>x.classList.toggle('sel',x===b)); holder.innerHTML=s.calls.map(callHtml).join(''); });
+    if (docs.length===1) bar.insertAdjacentHTML('afterbegin',`<button data-p="${esc(docs[0])}">The document</button>`), $('button',bar).onclick=()=>pick(docs[0]);
+    if (reads) pick(docs[0]); else $('button[data-p=""]',bar).click();
+  } else if (s.calls.length && !(fin && !opts.details)) { const el=document.createElement('div'); el.className='doc'; el.innerHTML=s.calls.map(callHtml).join(''); desk.append(el); }
+}
+// tools wrap their output in JSON: show the text inside, and keep the raw form for "full details"
+function plainOut(t){ try { const o = JSON.parse(t); if (o && typeof o==='object' && !Array.isArray(o)) { const x = o.output ?? o.text ?? o.content ?? o.result; if (typeof x==='string') return (o.error?String(o.error)+'\n':'')+x; return JSON.stringify(o,null,1); } } catch(e){} return t; }
+const cut = (s,n) => { const x=s.slice(0,n), k=Math.max(x.lastIndexOf('. '),x.lastIndexOf('\n')); return (k>n*.5?x.slice(0,k+1):x).trimEnd()+' …'; };
+
+/* ------------------------------------------------------------ result */
+async function viewResult(id, mine){
+  const r = await load('runs/'+id), w = await load('worlds/'+r.world); if (mine!==seq) return;
+  const V = Object.fromEntries(r.verdicts.map(v=>[v.id,v])); const missed = w.rubric.filter(c=>!V[c.id].met);
+  const never = missed.filter(c=>c.refs.length && c.refs.some(p=>r.first[p]==null)).length, saw = missed.filter(c=>c.refs.length && c.refs.every(p=>r.first[p]!=null)).length;
+  const none = missed.length-saw-never, parts = [saw&&`${saw} where the agent had opened all the evidence behind it`, never&&`${never} where it hadn't opened at least one of the files`, none&&`${none} with no evidence files listed`].filter(Boolean);
+  const evidence = missed.length===1 ? `It missed 1 check. ${saw?'The agent had opened all the evidence behind it':never?"The agent hadn't opened at least one of the files behind it":'The benchmark lists no evidence files for it'}.` : missed.length ? `It missed ${plural(missed.length,'check')}: ${parts.join(', ').replace(/, ([^,]*)$/,' and $1')}.` : 'It met every check.';
+  const fin = [...r.steps].reverse().find(s=>s.calls.some(c=>c.name==='final_answer')||(!s.calls.length&&s.say)); const fc = fin && fin.calls.find(c=>c.name==='final_answer'); const reply = fc ? (fc.args.answer||fc.args.final_answer||fc.args.text||fin.say) : fin ? fin.say : '';
+  app().innerHTML = `${runbar(r,w,'result')}<div class="wrap"><h1>${r.core_failed?r.core===1?'Missed the one core check':r.core_failed===r.core?`Missed all ${r.core} core checks`:`Missed ${r.core_failed} of ${r.core} core checks`:'Met every core check'}</h1>
+   <p class="lead">${esc(w.catch)}</p>
+   <div class="sum"><div><b>${pc(r.share,1)}</b><span>${r.met} of ${r.n} checks met, by weight</span></div><span class="op">×</span><div><b>${r.factor}</b><span>${r.core_failed?`penalty for ${plural(r.core_failed,'missed core check')}`:'no core check missed'}</span></div><span class="op">=</span><div><b>${pc(r.reward,1)}</b><span>score from the published grader</span></div><div style="margin-left:auto"><b>${pc(r.strict,1)}</b><span>leaderboard style: zero if any critical check is missed</span></div></div>
+   <p class="prose">${evidence} The run took ${r.steps.length} turns and ${mins(r.secs)}, used ${num(r.tokens.in+r.tokens.out)} tokens and cost ₹${r.cost.toFixed(2)}.</p>
+   <div class="two"><div><h2>What it handed in</h2><div class="sheettabs" id="outs" style="margin-top:12px">${r.outputs.map((o,n)=>`<button data-n="${n}">${esc(o.name)}</button>`).join('')}<button data-n="r">Its reply</button></div><div class="doc" id="out"></div></div>
+   <div><h2>The checks</h2><div class="sheettabs" id="filt" style="margin-top:12px"><button data-f="">All ${r.n}</button><button data-f="0">Missed (${missed.length})</button><button data-f="1">Met (${r.met})</button></div><div id="chks">${w.rubric.map(c=>checkRow(c,V[c.id],r,w)).join('')}</div></div></div></div>`;
+  $('#msel').onchange = e => location.hash = `#/r/${e.target.value}/result`;
+  const pick = n => { $$('#outs button').forEach(b=>b.classList.toggle('sel',b.dataset.n===n)); if(n==='r'){ $('#out')._tag=null; $('#out').innerHTML=`<div class="reply">${md(reply)||'<p>It gave no final reply.</p>'}</div>`; } else showDoc($('#out'), r.outputs[+n].name, r.outputs[+n].sha); };
+  $$('#outs button').forEach(b=>b.onclick=()=>pick(b.dataset.n)); pick(r.outputs.length?'0':'r');
+  const filt = f => { $$('#filt button').forEach(b=>b.classList.toggle('sel',b.dataset.f===f)); $$('#chks details').forEach(d=>d.hidden = f!=='' && d.dataset.met!==f); };
+  $$('#filt button').forEach(b=>b.onclick=()=>filt(b.dataset.f)); filt(''); scrollTo(0,0);
+}
+
+/* ------------------------------------------------------------ compare two runs */
+async function viewCompare(id, mine){
+  const w = await load('worlds/'+id), rs = await Promise.all(runsOf(id).map(r=>load('runs/'+r.id))); if (mine!==seq) return;
+  const row = (n,f) => `<tr><td>${n}</td>${rs.map(r=>`<td class="n">${f(r)}</td>`).join('')}</tr>`;
+  const V = rs.map(r=>Object.fromEntries(r.verdicts.map(v=>[v.id,v]))); const diff = w.rubric.filter(c=>new Set(V.map(v=>v[c.id].met)).size>1), same = w.rubric.filter(c=>!diff.includes(c));
+  const cell = (r,v) => `<td><span class="${v.met?'met':'miss'}" style="padding:2px 10px">${v.met?'Met':'Missed'}</span></td>`;
+  const tb = cs => `<div class="tbl"><table><tr><th>Check</th>${rs.map(r=>`<th>${model(r.model).short}</th>`).join('')}</tr>${cs.map(c=>`<tr><td>${c.core?'<span class="corew">Core check</span> ':''}${esc(c.text)}</td>${rs.map((r,k)=>cell(r,V[k][c.id])).join('')}</tr>`).join('')}</table></div>`;
+  app().innerHTML = `<div class="wrap"><p><a href="#/w/${id}">${esc(w.title)}</a></p><h1>The two runs side by side</h1>
+   <div class="tbl"><table><tr><th></th>${rs.map(r=>`<th class="n"><a href="#/r/${r.id}/0">${esc(model(r.model).name)}</a></th>`).join('')}</tr>
+   ${row('Score from the published grader',r=>`<b>${pc(r.reward,1)}</b>`)}${row('Checks met, by weight',r=>pc(r.share,1))}${row('Core checks missed',r=>`${r.core_failed} of ${r.core}`)}${row('Leaderboard-style score',r=>pc(r.strict,1))}${row('Turns',r=>r.steps.length)}${row('Files opened',r=>`${r.opened} of ${r.files}`)}${row('Time',r=>mins(r.secs))}${row('Tokens',r=>num(r.tokens.in+r.tokens.out))}${row('Cost',r=>'₹'+r.cost.toFixed(2))}</table></div>
+   <h2 style="margin-top:36px">${diff.length?`Where they differed (${diff.length})`:'They got the same checks right and wrong'}</h2>${diff.length?tb(diff):''}<h2 style="margin-top:36px">Where they agreed (${same.length})</h2>${tb(same)}</div>`; scrollTo(0,0);
+}
+
+/* ------------------------------------------------------------ results and explainer */
+const avg = (rs,k) => rs.reduce((a,r)=>a+r[k],0)/rs.length;
+const mine1 = () => D.runs.filter(r=>r.model===D.models[0].id);
+function fieldTable(){
+  const m=new Map(); D.worlds.forEach(w=>{const r=main(w.id); if(r) m.has(w.domain)?m.get(w.domain).push(r):m.set(w.domain,[r]);});
+  const row=(n,rs,b)=>`<tr><td>${b?`<b>${n}</b>`:n}</td><td class="n">${rs.length}</td><td class="n"><b>${pc(avg(rs,'reward'),1)}</b></td><td class="n">${pc(avg(rs,'share'),1)}</td><td class="n">${pc(avg(rs,'strict'),1)}</td><td class="n">${rs.filter(r=>!r.core_failed).length} of ${rs.length}</td></tr>`;
+  return `<div class="tbl"><table><tr><th>Field</th><th class="n">Runs</th><th class="n">Published grader</th><th class="n">Checks met, by weight</th><th class="n">Leaderboard style</th><th class="n">Met every core check</th></tr>${[...m].sort((a,b)=>avg(b[1],'reward')-avg(a[1],'reward')).map(([k,rs])=>row(esc(k),rs)).join('')}${row('All runs',mine1(),1)}</table></div>`;
+}
+function spread(){ // one square per run, stacked in ten-point columns
+  const cols=Array.from({length:10},()=>[]); mine1().slice().sort((a,b)=>a.reward-b.reward).forEach(r=>cols[Math.min(9,Math.floor(r.reward*10+1e-9))].push(r));
+  return `<div class="spread">${cols.map((c,i)=>`<div><div class="stack">${c.map(r=>`<a href="#/r/${r.id}/result" class="${r.core_failed?'':'ok'}" title="${esc(D.worlds.find(w=>w.id===r.world).title)}: ${pc(r.reward)}" aria-label="${esc(D.worlds.find(w=>w.id===r.world).title)}: ${pc(r.reward)}"></a>`).join('')}</div><span>${i*10}${i===9?' to 100%':''}</span></div>`).join('')}</div><p class="small soft">Each square is one run, placed by its final score. Green runs met every core check. Pick one to open it.</p>`;
+}
+const sortBy = {k:'reward', up:false};
+function allRuns(){
+  const v={title:r=>D.worlds.find(w=>w.id===r.world).title.toLowerCase(), domain:r=>D.worlds.find(w=>w.id===r.world).domain}; const f=v[sortBy.k]||(r=>r[sortBy.k]);
+  const rs=mine1().slice().sort((a,b)=>{const x=f(a),y=f(b); return (x<y?-1:x>y?1:0)*(sortBy.up?1:-1);});
+  const th=(k,n,c)=>`<th${c?' class="n"':''} aria-sort="${sortBy.k===k?(sortBy.up?'ascending':'descending'):'none'}"><button data-k="${k}">${n}${sortBy.k===k?(sortBy.up?' ↑':' ↓'):''}</button></th>`;
+  return `<div class="tbl sortable"><table><tr>${th('title','Request')}${th('domain','Field')}${th('reward','Score',1)}${th('share','Checks met',1)}${th('core_failed','Core missed',1)}${th('steps','Turns',1)}${th('cost','Cost',1)}</tr>${rs.map(r=>{const w=D.worlds.find(w=>w.id===r.world); return `<tr><td><a href="#/r/${r.id}/result">${esc(w.title)}</a></td><td>${esc(w.domain)}</td><td class="n"><b>${pc(r.reward)}</b></td><td class="n">${pc(r.share)}</td><td class="n">${r.core_failed} of ${r.core}</td><td class="n">${r.steps}</td><td class="n">₹${r.cost.toFixed(2)}</td></tr>`;}).join('')}</table></div>`;
+}
+function pairs(){
+  const o=D.models[1]; if(!o) return ''; const ps=D.runs.filter(r=>r.model===o.id).map(r=>[r,main(r.world)]).filter(p=>p[1]);
+  return `<div class="tbl"><table><tr><th>Request</th><th class="n">${esc(D.models[0].short)}</th><th class="n">${esc(o.short)}</th></tr>${ps.map(([b,a])=>`<tr><td><a href="#/c/${a.world}">${esc(D.worlds.find(w=>w.id===a.world).title)}</a></td><td class="n"><b>${pc(a.reward)}</b></td><td class="n"><b>${pc(b.reward)}</b></td></tr>`).join('')}<tr><td><b>Average of these ${ps.length}</b></td><td class="n"><b>${pc(avg(ps.map(p=>p[1]),'reward'),1)}</b></td><td class="n"><b>${pc(avg(ps.map(p=>p[0]),'reward'),1)}</b></td></tr></table></div>`;
+}
+function facts(){ const rs=mine1(), m=D.models[0]; return `<p class="prose">${rs.length} runs, one per request. On average a run took ${Math.round(m.steps)} turns and ${mins(m.secs)}, used ${num(m.tokens)} tokens and cost ₹${m.cost.toFixed(2)}. All of them together cost ₹${Math.round(rs.reduce((a,r)=>a+r.cost,0)).toLocaleString()}, not counting the judge.</p>`; }
+function ranText(){ const n=mine1().length, t=D.worlds.length; return n>=t?`one run on each of the ${t} public tasks`:`one run each on ${n} of the ${t} public tasks so far`; }
+function viewResults(){
+  app().innerHTML = `<div class="wrap"><h1>Our results</h1><p class="lead">${esc(D.models[0].name)}, ${ranText()}. A second run could land differently, so read single scores as examples and the averages as rough.</p>${facts()}
+   <h2 style="margin-top:36px">How the scores spread</h2>${spread()}<h2 style="margin-top:40px">By field</h2>${fieldTable()}<h2 style="margin-top:40px">Every run</h2><div id="all">${allRuns()}</div>
+   ${D.models[1]?`<h2 style="margin-top:40px">An older release on the same tasks</h2><p class="prose">Before running everything, we also tried ${esc(D.models[1].name)} on a few tasks. Too few to say which release is better.</p>${pairs()}`:''}</div>`;
+  const bind=()=>$$('#all th button').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(sortBy.k===k) sortBy.up=!sortBy.up; else {sortBy.k=k; sortBy.up=k==='title'||k==='domain';} $('#all').innerHTML=allRuns(); bind(); $(`#all [data-k=${sortBy.k}]`).focus(); }); bind(); scrollTo(0,0);
+}
+function viewHow(at){
+  if (!$('.how')) { app().innerHTML = `<div class="wrap how">${$('#tpl-explainer').innerHTML}</div>`;
+    const fill = {facts, spread, fields:fieldTable, board:()=>`<div class="tbl"><table><tr><th>Model</th><th class="n">Rubric score</th><th class="n">Plain average</th><th class="n">Cost per run</th></tr>${D.leaderboard.map(l=>`<tr><td>${esc(l.model)}</td><td class="n"><b>${l.strict}%</b></td><td class="n">${l.mean?l.mean+'%':'not reported'}</td><td class="n">${l.cost?'$'+l.cost.toFixed(2):'not reported'}</td></tr>`).join('')}</table></div>`};
+    $$('[data-n=ran]').forEach(e=>e.textContent=ranText());
+    $$('[data-n=firms]').forEach(e=>e.textContent=new Set(D.worlds.map(w=>w.company)).size);
+    $$('[data-fill]').forEach(e=>e.innerHTML=fill[e.dataset.fill]());
+    const a=$('#tr1'), b=$('#tr2'), o=$('#tro'); if(a){ const f=()=>{const k=+b.value, c=[1,.75,.55,.35][Math.min(k,3)]; $('#tr1v').textContent=a.value+'%'; $('#tr2v').textContent=k; o.textContent=(a.value*c).toFixed(1)+'%'; $('#tros').textContent=k?'0%':a.value+'%';}; a.oninput=b.oninput=f; f(); }
+  }
+  const el = at && document.getElementById(at); el ? el.scrollIntoView() : scrollTo(0,0);
+}
+init();
+
+</script>
+</body>
+</html>

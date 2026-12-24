@@ -7,8 +7,9 @@ Each subfolder is one agent benchmark we cloned, ran with Sarvam-hosted models, 
 | `apex-agents/` | APEX-Agents (Mercor), professional-services worlds | Archipelago (MCP apps + ReAct toolbelt) | 8765 |
 | `revenuebench/` | RevenueBench (Snorkel AI + Rox), B2B sales work | Harbor 0.27 + `terminus-2` | 8766 |
 | `automationbench/` | AutomationBench-AA (Zapier, scored by Artificial Analysis), cross-app office chores | Zapier's own Python harness, no Docker | 8767 |
+| `apex-agents-pro/` | APEX-Agents-Pro (Mercor), professional work where the request itself is often wrong | Harbor 0.27 + Mercor's ReAct Toolbelt | 8768 |
 
-**Adding a new benchmark? Use the `add-benchmark` skill** (`.claude/skills/add-benchmark/SKILL.md`): the step-by-step procedure with checks. This file holds what the user wants and the facts and gotchas. Next free port: 8768.
+**Adding a new benchmark? Use the `add-benchmark` skill** (`.claude/skills/add-benchmark/SKILL.md`): the step-by-step procedure with checks. This file holds what the user wants and the facts and gotchas. Next free port: 8769.
 
 Read the folder's `README.md` before changing anything in it.
 
@@ -35,7 +36,7 @@ Read the folder's `README.md` before changing anything in it.
 
 - Key: `.env` → `sarvam_token_factory=…` (never print it). OpenAI-compatible base: `https://api.sarvam.ai/v2` (`/chat/completions`, `/responses`; no Anthropic `/messages`). Auth header: `Authorization: Bearer <key>`. TTS: `POST https://api.sarvam.ai/text-to-speech` with `api-subscription-key`.
 - Prices per model (INR per 1M input / cached / output tokens) are in `GET /v2/models`; use them to report cost per task.
-- Usable on this key (checked 2026-12-22): `deepseekv4.1-flash-1214` (newest DeepSeek snapshot), `glm5.3`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `sarvam-105b`, `gemma4`, `qwen38-27b`. **Not enabled** (provisioned throughput): `deepseekv4-pro`, `kimi-k3`, `kimi-k3.1-pro`, `mimo-v2.6-pro`. Re-check with `GET /v2/models` plus a 1-token call.
+- Usable on this key (checked 2026-12-24): `deepseekv4.1-flash-1214` (newest DeepSeek snapshot), `glm5.3`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `sarvam-105b`, `gemma4`, `qwen38-27b`. **Not enabled** (provisioned throughput): `deepseekv4-pro`, `kimi-k3.1-pro`, `mimo-v2.6-pro`. `kimi-k3` is retired (404). Re-check with `GET /v2/models` plus a 1-token call.
 - **Gotcha: default output cap is 2,048 tokens, reasoning included**, on both `/chat/completions` and `/responses`. Always set `max_tokens` / `max_output_tokens` (e.g. 32768). Symptoms: agent turns "hit max_tokens limit", judge JSON truncated (`JSONDecodeError`), so every judged item fails and the score collapses. Graders sized for GPT judges (e.g. 6,000 tokens) are too small for GLM's reasoning.
 - **32,768 isn't always enough.** DeepSeek spent a whole turn thinking, hit the limit and scored 0 on a task it solves with 100,000. After every batch, count replies whose stop reason is `length` and re-run those tasks with a higher limit before blaming the model.
 - **Default reasoning effort differs by model:** `sarvam-105b` defaults to `low`, `glm5.3` to `max`. Say which was used. For `sarvam-105b`, asking for `high` is accepted but barely changes output length (tested 2026-12-22). After changing any setting, compare output tokens before crediting it with a result.
@@ -67,6 +68,14 @@ Read the folder's `README.md` before changing anything in it.
 - Put a timeout and retries around judge calls. One hung call can hold a lane for an hour.
 - When you rerun runs hit by a setup fault, rerun the ones that passed too, and keep the first attempts.
 
+- **One run of every task beats two models on a few**, when the user wants to see the worlds. Order the queue so each field and each world comes up early, then fill in the rest.
+- **Browse by world, not by task.** Tasks at one company share nearly all their files, so give each company one page: requests on one side, files by department on the other, and highlight a request's evidence when it is picked (`apex-agents-pro/viewer/worlds.py`, `src/world.js`). Tell the reader when a task has its own version of a file.
+- Upstream repos may keep the real files in Git LFS. A 130-byte "PDF" is a pointer: `git lfs pull` before the first run.
+- Office files need LibreOffice to become page images. It isn't on this Mac; use the copy inside a benchmark's own Docker image (`apex-agents-pro/viewer/convert.py`). Cache by content hash, since worlds share files.
+- Containers that need an API key can go through a small relay on the Mac (`apex-agents-pro/tools/relay.py`): it adds the key, sets output limits, maps the judge's model name and logs tokens per run.
+- **Count the judge in the cost estimate, and stop on HTTP 402.** With 12 to 59 checks per task the judge cost as much as the agent, and the account ran out of credits mid-batch. Some of those runs were saved as a score of 0. `apex-agents-pro/run_all.sh` now stops the queue and sets such runs aside.
+- Docker Desktop has 7.75 GB here. `apex-agents-pro/run_all.sh` checks memory in use before starting another run; copy that instead of guessing a lane count.
+
 ## Harbor tips (if the next benchmark uses Harbor)
 
 - Agent for any OpenAI-compatible model: `-a terminus-2 -m openai/<model> --ak api_base=… --ak 'model_info={…}' --ak 'llm_call_kwargs={"max_tokens":32768}' --ak store_all_messages=true`, with `OPENAI_API_KEY` exported.
@@ -86,6 +95,9 @@ Read the folder's `README.md` before changing anything in it.
 - Preferred for replays: write the narration by hand from the transcripts in `walkthroughs.json` (see `automationbench/video/`), with a `highlight` quote per turn. It scrolls to and marks the exact sentence, and avoids LLM overclaiming.
 - A follow-up video for the same benchmark goes in `<bench>/video/part2/` (see `apex-agents/video/part2/`): it reuses the AutomationBench renderer, and `scenes.py` checks every quote against the transcript. On the site it is `[video2]` in the TOML, with poster `site/posters/<bench>-2.jpg`.
 - Check a few frames in `build/frames/` before rendering the whole thing, **and sample frames from the finished mp4 in the middle of every replay**. Two videos shipped with replays stuck on the intro slide: after `set_content`, a URL that differs only in its `#hash` doesn't reload (fixed with `about:blank`).
+
+- No speech credit? `CAPTIONS=1` in `apex-agents-pro/video/make_video.py` puts the same script on screen as timed captions, with no sound. Say so on the page, and render again without it once there is credit. Don't publish a video voiced by macOS `say`: Apple licenses those voices for personal use only.
+- Look at the result pages in the video frames, not only at the slides. That is how we caught the explorer listing a company's own files as "handed in" when a run created none.
 
 ## Style of the explanation
 

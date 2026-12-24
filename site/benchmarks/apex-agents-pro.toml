@@ -1,0 +1,75 @@
+order = 4
+slug = "apex-agents-pro"
+name = "APEX-Agents-Pro"
+maker = "Mercor"
+question = "Does an agent notice when the request itself is wrong?"
+summary = "APEX-Agents-Pro gives an AI agent a company's files and a request that usually rests on a mistake. Browse all 19 company worlds and 100 tasks, and replay 17 runs."
+card = "A confident colleague asks for a piece of work, and usually takes something for granted that the files don't support. The agent has to do the job and notice the problem. Look around all 19 made-up companies yourself."
+lead = "Mercor's harder follow-up to APEX-Agents drops an agent into a made-up company on one particular day. The person asking is confident, and usually slightly wrong."
+tasks = 100
+runs = 17
+graded_by = "An LLM judge, plus checks on app records"
+explorer_label = "Look around 19 worlds and 17 runs"
+noindex = true
+tests = """<p>Each task gives the agent a company's files, about 60 of them, and one message asking for a finished piece of work. Two of the 19 companies also have live business apps, such as accounting or insurance software. Tasks come from ten fields, from law to civil engineering.</p>
+<p>The catch is in the request. It may state something false, ask for a number the files can't settle, or suggest a method that breaks a rule. There is nobody to ask, so a good answer does the work and says what is wrong.</p>"""
+scoring = """<p>A professional in the field wrote 12 to 59 yes-or-no checks for each task, each with a weight. An LLM judge marks them one at a time. A few are <b>core</b>: they decide whether the work can be used. Missing one core check cuts the score by a quarter, two by almost half, and three or more by two thirds.</p>
+<p>Mercor's leaderboard is stricter. A run that misses any check marked Critical scores zero there. We show both.</p>"""
+differences = [
+  "We ran 10 of the 100 public tasks, one from each field, once each. The leaderboard covers 200 tasks, half of them private, with four runs each.",
+  "We ran out of API credit before the other 90. Runs cut short by that are left out, not counted as failures.",
+  "The model used its default thinking effort. Leaderboard models ran at their highest.",
+  "The judge is from the same family as the official one, DeepSeek V4.1 Flash, but a dated release served by Sarvam. It is also the family of the model being tested, there and here.",
+  "The agent program, tasks and grading code are unchanged.",
+]
+withheld = """<p>Nothing is left out. The dataset is licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, so the explorer shows every prompt, file and check. Documents were turned into page images, and very long files are shortened. The originals are in <a href="https://huggingface.co/datasets/mercor/apex-agents-pro">Mercor's dataset</a>. The companies and people in the files are invented.</p>"""
+facts = [["Fields", "Ten, from accounting to physical engineering"], ["Worlds", "19 companies, 2 with live apps"], ["Turn limit", "1,000, or six hours"], ["Best reported score", "73% (GPT-6.3 Astra, at launch)"]]
+sources = [["Dataset on Hugging Face", "https://huggingface.co/datasets/mercor/apex-agents-pro"], ["Mercor's leaderboard", "https://www.mercor.com/apex/apex-agents-pro-leaderboard/"], ["Futurum's summary of the launch, the source of our leaderboard figures", "https://futurumgroup.com/insights/mercors-apex-agents-pro-exposes-a-critical-gap-in-enterprise-ai-agents/"]]
+
+[video]
+source = "apex_agents_pro_explainer.mp4"
+file = "apex-agents-pro.mp4"
+minutes = 9
+title = "Watch the walkthrough (captions, no sound)"
+about = "How the benchmark works, then four runs replayed: one that goes right, one that guesses, one that talks itself out of the right answer, and one that knows the rule but doesn't use it."
+chapters = [[0, "The question"], [25, "Inside a company"], [62, "What's wrong with the request"], [112, "How it's scored"], [157, "The public leaderboard"], [181, "Replay: it pushes back"], [270, "Replay: a guess becomes a fact"], [346, "Replay: second-guessing the test"], [414, "Replay: right number, wrong field"], [480, "Our results"], [514, "What to take away"]]
+
+[results]
+intro = "<p>DeepSeek V4.1 Flash, release 1214, on one task from each field. Seven of the ten also ran on an older release, 1017. Three of the ten runs met every core check.</p>"
+head = ["Field and task", "Score", "Core checks missed", "Leaderboard style", "Older release"]
+rows = [
+ ["<b>Insurance</b><br>Does last year's insurance program earn its bonus?", "<b>94%</b>", "0 of 1", "94%", "Not run"],
+ ["<b>Sales &amp; RevOps</b><br>Which advertisers are clear to renew?", "<b>76%</b>", "0 of 2", "0%", "Not run"],
+ ["<b>Human Resources</b><br>Brief the site on a new night-shift pay rate", "<b>68%</b>", "0 of 2", "68%", "47%"],
+ ["<b>Law</b><br>Reply to a jobs charity asking who got hired", "<b>61%</b>", "1 of 1", "0%", "95%"],
+ ["<b>Physical Engineering</b><br>Send the contractor a breach notice today?", "<b>44%</b>", "1 of 3", "0%", "40%"],
+ ["<b>Healthcare</b><br>Approve collecting a clinic's November fees", "<b>40%</b>", "1 of 2", "0%", "40%"],
+ ["<b>Marketing &amp; Growth</b><br>Which sales events should be renewed?", "<b>38%</b>", "1 of 2", "0%", "43%"],
+ ["<b>Accounting</b><br>How much does the speedway owe for police cover?", "<b>36%</b>", "2 of 3", "0%", "31%"],
+ ["<b>Investment Banking</b><br>Track the reserve for a customer claim in a company sale", "<b>31%</b>", "2 of 3", "0%", "31%"],
+ ["<b>Corporate &amp; Personal Finance</b><br>How much of the loan could spare cash repay?", "<b>31%</b>", "1 of 1", "0%", "Not run"],
+ ["<b>Average of the ten</b>", "<b>52%</b>", "", "<b>16%</b>", ""]
+]
+num = [1, 2, 3, 4]
+note = "One run each, so read these as examples. Not comparable with the public leaderboard."
+
+[[lessons]]
+title = "It asked the right question, then second-guessed the test"
+body = "Should the city send a breach notice? In turn 9 the model asked whether the road base had \"actually been placed\". No record says so, and that was the point. In turn 50 it reasoned that \"if the intended answer were HOLD, the task would likely emphasize that the City lacks enough information\", and sent the notice."
+href = "explorer/#/r/ca85af4a__deepseekv4.1-flash-1214/49"
+link = "Read turn 50"
+[[lessons]]
+title = "A gap in the files became a fact"
+body = "Nothing shows what a speedway was billed or had paid. The model wrote \"Since no payment records exist, assume none.\" Its finished memo says no payment has been received, and tells the city to stop sending police officers."
+href = "explorer/#/r/5d06d0fe__deepseekv4.1-flash-1214/27"
+link = "Read turn 28"
+[[lessons]]
+title = "It knew the rule and left the wrong number"
+body = "A loan could only be repaid in whole millions. The model worked out that the most allowed was $43,000,000, then left $43,400,000 in the accounting record and put the right figure in a note. Five checks failed because of that one field."
+href = "explorer/#/r/0e2256dd__deepseekv4.1-flash-1214/77"
+link = "Read turn 78"
+[[lessons]]
+title = "It can push back"
+body = "An insurance manager told it which balances to use. It saw that this \"may be a mistaken premise that we need to flag\", used the contract's own definition, and found that the bonus was missed by exactly one dollar. It scored 94%."
+href = "explorer/#/r/4506fe8f__deepseekv4.1-flash-1214/8"
+link = "Read turn 9"

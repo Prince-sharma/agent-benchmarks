@@ -10,6 +10,7 @@ New to this? Read [How to read an AI agent benchmark](https://prince-sharma.gith
 |---|---|---|---|---|
 | [AutomationBench-AA](automationbench/) | Office chores with rules nobody mentions | 30 | 150 | [Overview and video](https://prince-sharma.github.io/agent-benchmarks/automationbench/) |
 | [RevenueBench](revenuebench/) | Sales work while the facts keep changing | 36 | 6 | [Overview and video](https://prince-sharma.github.io/agent-benchmarks/revenuebench/) |
+| [APEX-Agents-Pro](apex-agents-pro/) | Office work in ten fields, where the request is often wrong | 100 | 17 | [Overview and video](https://prince-sharma.github.io/agent-benchmarks/apex-agents-pro/) |
 | [APEX-Agents](apex-agents/) | Banking, consulting and legal work | 480 | 28 | [Overview and video](https://prince-sharma.github.io/agent-benchmarks/apex-agents/) |
 
 Our scores come from small local runs, often with a different judge. They are not official results. Each page lists what differs.

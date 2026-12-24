@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>APEX-Agents-Pro: how it works, and what happened when we ran it</title>
+<meta name="description" content="APEX-Agents-Pro gives an AI agent a company&#x27;s files and a request that usually rests on a mistake. Browse all 19 company worlds and 100 tasks, and replay 17 runs.">
+<meta property="og:title" content="APEX-Agents-Pro: how it works, and what happened when we ran it">
+<meta property="og:description" content="APEX-Agents-Pro gives an AI agent a company&#x27;s files and a request that usually rests on a mistake. Browse all 19 company worlds and 100 tasks, and replay 17 runs.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="in"><a class="name" href="../">Agent benchmarks, opened up</a><nav><a href="../#benchmarks" aria-current=page>Benchmarks</a><a href="../guide/">Guide</a><a href="https://github.com/Prince-sharma/agent-benchmarks">GitHub</a></nav></div></header>
+<main id="main">
+<div class="in">
+<p class="crumb"><a href="../#benchmarks">All benchmarks</a></p>
+<h1>APEX-Agents-Pro</h1>
+<p class="lead">Mercor's harder follow-up to APEX-Agents drops an agent into a made-up company on one particular day. The person asking is confident, and usually slightly wrong.</p>
+<p class="actions"><a class="btn" href="explorer/">Look around 19 worlds and 17 runs</a></p>
+
+<section class="watch" aria-label="Watch the walkthrough (captions, no sound)">
+<video controls preload="none" playsinline poster="video/poster.jpg" src="video/apex-agents-pro.mp4"></video>
+<div><h2>Watch the walkthrough (captions, no sound)</h2><p>How the benchmark works, then four runs replayed: one that goes right, one that guesses, one that talks itself out of the right answer, and one that knows the rule but doesn't use it.</p><ol class="chapters"><li><button type="button" data-t="0"><span>0:00</span>The question</button></li><li><button type="button" data-t="25"><span>0:25</span>Inside a company</button></li><li><button type="button" data-t="62"><span>1:02</span>What&#x27;s wrong with the request</button></li><li><button type="button" data-t="112"><span>1:52</span>How it&#x27;s scored</button></li><li><button type="button" data-t="157"><span>2:37</span>The public leaderboard</button></li><li><button type="button" data-t="181"><span>3:01</span>Replay: it pushes back</button></li><li><button type="button" data-t="270"><span>4:30</span>Replay: a guess becomes a fact</button></li><li><button type="button" data-t="346"><span>5:46</span>Replay: second-guessing the test</button></li><li><button type="button" data-t="414"><span>6:54</span>Replay: right number, wrong field</button></li><li><button type="button" data-t="480"><span>8:00</span>Our results</button></li><li><button type="button" data-t="514"><span>8:34</span>What to take away</button></li></ol></div>
+</section>
+
+<div class="prose">
+<h2>What it tests</h2><p>Each task gives the agent a company's files, about 60 of them, and one message asking for a finished piece of work. Two of the 19 companies also have live business apps, such as accounting or insurance software. Tasks come from ten fields, from law to civil engineering.</p>
+<p>The catch is in the request. It may state something false, ask for a number the files can't settle, or suggest a method that breaks a rule. There is nobody to ask, so a good answer does the work and says what is wrong.</p>
+<h2>How a run is scored</h2><p>A professional in the field wrote 12 to 59 yes-or-no checks for each task, each with a weight. An LLM judge marks them one at a time. A few are <b>core</b>: they decide whether the work can be used. Missing one core check cuts the score by a quarter, two by almost half, and three or more by two thirds.</p>
+<p>Mercor's leaderboard is stricter. A run that misses any check marked Critical scores zero there. We show both.</p>
+</div>
+<dl class="facts"><div><dt>Fields</dt><dd>Ten, from accounting to physical engineering</dd></div><div><dt>Worlds</dt><dd>19 companies, 2 with live apps</dd></div><div><dt>Turn limit</dt><dd>1,000, or six hours</dd></div><div><dt>Best reported score</dt><dd>73% (GPT-6.3 Astra, at launch)</dd></div></dl>
+
+<section><h2>What happened when we ran it</h2>
+<div class="prose"><p>DeepSeek V4.1 Flash, release 1214, on one task from each field. Seven of the ten also ran on an older release, 1017. Three of the ten runs met every core check.</p></div>
+<div class="scroll"><table class=""><thead><tr><th>Field and task</th><th class=n>Score</th><th class=n>Core checks missed</th><th class=n>Leaderboard style</th><th class=n>Older release</th></tr></thead><tbody><tr><td><b>Insurance</b><br>Does last year's insurance program earn its bonus?</td><td class=n><b>94%</b></td><td class=n>0 of 1</td><td class=n>94%</td><td class=n>Not run</td></tr><tr><td><b>Sales &amp; RevOps</b><br>Which advertisers are clear to renew?</td><td class=n><b>76%</b></td><td class=n>0 of 2</td><td class=n>0%</td><td class=n>Not run</td></tr><tr><td><b>Human Resources</b><br>Brief the site on a new night-shift pay rate</td><td class=n><b>68%</b></td><td class=n>0 of 2</td><td class=n>68%</td><td class=n>47%</td></tr><tr><td><b>Law</b><br>Reply to a jobs charity asking who got hired</td><td class=n><b>61%</b></td><td class=n>1 of 1</td><td class=n>0%</td><td class=n>95%</td></tr><tr><td><b>Physical Engineering</b><br>Send the contractor a breach notice today?</td><td class=n><b>44%</b></td><td class=n>1 of 3</td><td class=n>0%</td><td class=n>40%</td></tr><tr><td><b>Healthcare</b><br>Approve collecting a clinic's November fees</td><td class=n><b>40%</b></td><td class=n>1 of 2</td><td class=n>0%</td><td class=n>40%</td></tr><tr><td><b>Marketing &amp; Growth</b><br>Which sales events should be renewed?</td><td class=n><b>38%</b></td><td class=n>1 of 2</td><td class=n>0%</td><td class=n>43%</td></tr><tr><td><b>Accounting</b><br>How much does the speedway owe for police cover?</td><td class=n><b>36%</b></td><td class=n>2 of 3</td><td class=n>0%</td><td class=n>31%</td></tr><tr><td><b>Investment Banking</b><br>Track the reserve for a customer claim in a company sale</td><td class=n><b>31%</b></td><td class=n>2 of 3</td><td class=n>0%</td><td class=n>31%</td></tr><tr><td><b>Corporate &amp; Personal Finance</b><br>How much of the loan could spare cash repay?</td><td class=n><b>31%</b></td><td class=n>1 of 1</td><td class=n>0%</td><td class=n>Not run</td></tr><tr><td><b>Average of the ten</b></td><td class=n><b>52%</b></td><td class=n></td><td class=n><b>16%</b></td><td class=n></td></tr></tbody></table></div>
+<p class="note">One run each, so read these as examples. Not comparable with the public leaderboard.</p></section>
+
+<section><h2>What the transcripts showed</h2>
+<div class="lessons"><article><h3>It asked the right question, then second-guessed the test</h3><p>Should the city send a breach notice? In turn 9 the model asked whether the road base had "actually been placed". No record says so, and that was the point. In turn 50 it reasoned that "if the intended answer were HOLD, the task would likely emphasize that the City lacks enough information", and sent the notice.</p><p><a href="explorer/#/r/ca85af4a__deepseekv4.1-flash-1214/49">Read turn 50</a></p></article><article><h3>A gap in the files became a fact</h3><p>Nothing shows what a speedway was billed or had paid. The model wrote "Since no payment records exist, assume none." Its finished memo says no payment has been received, and tells the city to stop sending police officers.</p><p><a href="explorer/#/r/5d06d0fe__deepseekv4.1-flash-1214/27">Read turn 28</a></p></article><article><h3>It knew the rule and left the wrong number</h3><p>A loan could only be repaid in whole millions. The model worked out that the most allowed was $43,000,000, then left $43,400,000 in the accounting record and put the right figure in a note. Five checks failed because of that one field.</p><p><a href="explorer/#/r/0e2256dd__deepseekv4.1-flash-1214/77">Read turn 78</a></p></article><article><h3>It can push back</h3><p>An insurance manager told it which balances to use. It saw that this "may be a mistaken premise that we need to flag", used the contract's own definition, and found that the bonus was missed by exactly one dollar. It scored 94%.</p><p><a href="explorer/#/r/4506fe8f__deepseekv4.1-flash-1214/8">Read turn 9</a></p></article></div></section>
+
+<div class="prose">
+<h2>How our setup differs from the official one</h2><ul><li>We ran 10 of the 100 public tasks, one from each field, once each. The leaderboard covers 200 tasks, half of them private, with four runs each.</li><li>We ran out of API credit before the other 90. Runs cut short by that are left out, not counted as failures.</li><li>The model used its default thinking effort. Leaderboard models ran at their highest.</li><li>The judge is from the same family as the official one, DeepSeek V4.1 Flash, but a dated release served by Sarvam. It is also the family of the model being tested, there and here.</li><li>The agent program, tasks and grading code are unchanged.</li></ul>
+<h2>What this site leaves out</h2><p>Nothing is left out. The dataset is licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, so the explorer shows every prompt, file and check. Documents were turned into page images, and very long files are shortened. The originals are in <a href="https://huggingface.co/datasets/mercor/apex-agents-pro">Mercor's dataset</a>. The companies and people in the files are invented.</p>
+<h2>Sources</h2><ul><li><a href="https://huggingface.co/datasets/mercor/apex-agents-pro">Dataset on Hugging Face</a></li><li><a href="https://www.mercor.com/apex/apex-agents-pro-leaderboard/">Mercor&#x27;s leaderboard</a></li><li><a href="https://futurumgroup.com/insights/mercors-apex-agents-pro-exposes-a-critical-gap-in-enterprise-ai-agents/">Futurum&#x27;s summary of the launch, the source of our leaderboard figures</a></li></ul>
+<p>To run it yourself, follow the <a href="https://github.com/Prince-sharma/agent-benchmarks/tree/main/apex-agents-pro#readme">APEX-Agents-Pro folder on GitHub</a>.</p>
+</div>
+</div>
+<script>
+document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => { const v = b.closest('.watch').querySelector('video'), t = +b.dataset.t;
+  const go = () => { v.currentTime = t; v.play(); };
+  if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, {once: true}); v.preload = 'auto'; v.load(); } });
+</script>
+</main>
+<footer class="site"><div class="in">
+<p>An independent project. Not affiliated with the benchmark authors. Our scores come from small local runs and are not official results.</p>
+<p><a href="https://github.com/Prince-sharma/agent-benchmarks">Source and run scripts</a> <a href="https://github.com/Prince-sharma/agent-benchmarks/blob/main/THIRD_PARTY.md">Credits and licences</a> <a href="https://github.com/Prince-sharma/agent-benchmarks/issues">Report a mistake</a></p>
+</div></footer>
+</body>
+</html>

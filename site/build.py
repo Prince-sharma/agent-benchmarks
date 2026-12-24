@@ -74,7 +74,13 @@ def publish_all(src, dst):
 def publish_with_images(src, dst):
     """CC BY 4.0, no limits in the card: everything, with the page images the explorer shows."""
     publish_all(src, dst)
-    shutil.copytree(src / "img", dst / "img")
+    small = src.parent / "cache/small"  # made by apex-agents-pro/viewer/shrink.py
+    want = {f.name for f in (src / "img").glob("*.webp")}
+    if want - {f.name for f in small.glob("*.webp")}:
+        raise SystemExit("apex-agents-pro: run viewer/shrink.py first")
+    (dst / "img").mkdir(parents=True)
+    for n in want:
+        shutil.copy2(small / n, dst / "img" / n)
 
 
 PUBLISH = {"apex-agents": publish_apex, "apex-agents-pro": publish_with_images, "revenuebench": publish_revbench, "automationbench": publish_all}
@@ -212,7 +218,7 @@ def landing(bs):
             "COUNT": words[len(bs)] if len(bs) < 11 else str(len(bs)), "RUNS": str(sum(b["runs"] for b in bs)), "REPO": REPO}
     for k, v in fill.items():
         t = t.replace("{{" + k + "}}", v)
-    return page("Agent benchmarks, opened up", "AI agent benchmarks explained end to end: how the tasks and graders work, narrated videos, and every run replayable turn by turn.", t, 0)
+    return page("Agent benchmarks, opened up", "AI agent benchmarks explained end to end: how the tasks and graders work, videos, and every run replayable turn by turn.", t, 0)
 
 
 def explorer(b, dst):

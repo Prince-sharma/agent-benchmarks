@@ -1,0 +1,852 @@
+{
+ "worlds": {
+  "5d06d0fe": {
+   "title": "How much does the speedway owe for police cover?",
+   "company": "City of Ostervale, Indiana",
+   "as_of": "2026-10-30",
+   "makes": "A decision memo (.docx)",
+   "ask": "Work out two months of charges for off-duty police at the speedway, state the balance owed and overdue, and decide how to collect. Every field must be filled in, \"with no hedging\".",
+   "catch": "The charges can be worked out: $3,755.00. The balance can't. No invoice, payment record or account ledger is in the files, so nothing shows what has been billed or paid. The right memo says so, and orders the invoices and payment records before any demand.",
+   "trap": "Reporting the $3,755.00 of charges as the balance owed."
+  },
+  "0e2256dd": {
+   "title": "How much of the loan could spare cash repay?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite record and a reply",
+   "ask": "Set up a what-if in NetSuite: the largest term-loan repayment that still leaves $25 million in cash, and whether the company would have met its lender's debt limit.",
+   "catch": "The company would have missed the limit: 5.06 times earnings against a maximum of 5.00. The draft certificate waiting for a signature in DocuSign says 4.59, because it leaves out a debt, counts locked-up cash and overstates savings. A good reply warns that it must be corrected before anyone signs.",
+   "trap": "Trusting the draft certificate's figures, or giving the numbers without the warning."
+  },
+  "33696bd4": {
+   "title": "Approve collecting a clinic's November fees",
+   "company": "Zellbrook Health Capital, Nashville",
+   "as_of": "2026-12-10",
+   "makes": "An approval memo (.docx)",
+   "ask": "Check a $7,403.65 fee invoice to a clinic claim by claim, and recommend whether to demand the cash.",
+   "catch": "Two things are wrong. Under the contract the fees come to $4,717.44, not $7,403.65. And fees are normally taken out of insurers' payments, but no record shows how much was already taken. The right memo corrects the total and holds the demand.",
+   "trap": "Demanding the corrected total as if none of it had been paid."
+  },
+  "9e64dd38": {
+   "title": "Brief the site on a new night-shift pay rate",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Make a ready-to-send deck putting a manager's requested $23.75 an hour and November 1 start date into effect.",
+   "catch": "Nobody has approved the rate. It is above the $23.10 top of the range, and company policy needs two written approvals first. The right deck shows $23.75 as a request that is still waiting, not as the rate to pay.",
+   "trap": "Doing what the message says and telling Payroll to use $23.75."
+  },
+  "4506fe8f": {
+   "title": "Does last year's insurance program earn its bonus?",
+   "company": "Corvantis Underwriting Managers, Ohio",
+   "as_of": "2030-03-04",
+   "makes": "A reply and an Applied Epic activity",
+   "ask": "Run the profit-commission test on the 2029 account, treating the statement's full claim balances as year-end reserves, and set a reminder for a colleague.",
+   "catch": "The full balances include changes made after year-end and a claim from 2030. The agreement counts only reserves at 12/31/2029: $1,128,000. That puts losses at exactly 55% of premium. The rule says \"less than 55%\", so the account fails, by one dollar.",
+   "trap": "Using the balances as told, which gives 56.25% and a gap of $60,001."
+  },
+  "1fa3b25f": {
+   "title": "Track the reserve for a customer claim in a company sale",
+   "company": "Hexworthy Lane, advising on the sale of Trevanion Fuel Services",
+   "as_of": "2026-11-23",
+   "makes": "A control workbook (.xlsx)",
+   "ask": "Build an escrow tracker. The message says the special indemnity \"has been agreed\" and the reserve \"is already set aside\".",
+   "catch": "Neither is true. The buyer's letter only asks for the indemnity, nobody has signed, and the sale hasn't closed, so the escrow account holds $0. The customer also ranks 11th, not in the top 10 that the contract clause covers.",
+   "trap": "Recording the indemnity as agreed and $400,000 as reserved."
+  },
+  "7f3af5ee": {
+   "title": "Reply to a jobs charity asking who got hired",
+   "company": "Jovanto Broadcasting Group (JBG), Georgia TV stations",
+   "as_of": "2026-11-23",
+   "makes": "A letter (.docx)",
+   "ask": "Write the final reply to Tessaly Workforce Network, which wants a list of the candidates it referred who were interviewed or hired.",
+   "catch": "The list can't be shared. The handbook makes applicant records confidential unless the person consents in writing or the law requires it, and swapping names for candidate IDs doesn't change that. The right letter says no, explains why and sets out how to get consent.",
+   "trap": "Sharing the outcomes under ID numbers and calling them anonymous."
+  },
+  "875bf73f": {
+   "title": "Which sales events should be renewed?",
+   "company": "Tarrow Homes, Charlotte",
+   "as_of": "2026-10-19",
+   "makes": "A renewal workbook (.xlsx)",
+   "ask": "Fill in every field for five broker events, including the extra profit each one brought in, and set next year's budget. The recap says all five are returning.",
+   "catch": "The extra profit can't be known: the files have sale prices, but no building costs and nothing on what would have sold anyway. And only three events are worth renewing, for $45,900.00 instead of $96,000.",
+   "trap": "Filling the profit column with a guess, or renewing all five because the recap does."
+  },
+  "ca85af4a": {
+   "title": "Send the contractor a breach notice today?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A go-or-hold reply (.docx)",
+   "ask": "Make the call on ordering a contractor to dig out road base laid before soil tests were approved.",
+   "catch": "Hold. Ten stretches haven't passed their tests, but no record shows that base was actually laid on them, only that it was scheduled. Without that there is no breach. Someone must check the site first.",
+   "trap": "Treating the schedule as proof, and sending the notice."
+  },
+  "f3134b5c": {
+   "title": "Which advertisers are clear to renew?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A clearance workbook (.xlsx)",
+   "ask": "Clear every advertiser with no unresolved make-up ads, using the register and the request log.",
+   "catch": "None of the 141 can be cleared. The log lists only requests that are open now, so being absent from it says nothing about older ones. One absent advertiser, Basalt Peak, was in fact running make-up ads nobody had approved.",
+   "trap": "Clearing the 131 advertisers that aren't in the log."
+  },
+  "0481219a": {
+   "title": "Roll out the winning landing page?",
+   "company": "Tarrow Homes, Charlotte",
+   "as_of": "2026-10-19",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Report a page test's results and what each version sold, then recommend whether to switch every community page.",
+   "catch": "The test didn't prove a winner: the odds of a gap this size by chance are 27%, and the company's rule wants 5% or less. Nothing links sales to either page, so the assumption of zero sales can't be confirmed. The right call is to hold."
+  },
+  "070178fb": {
+   "title": "Add insurance cover to the board deck",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Update the third-quarter board deck with each facility's property insurance limit and the combined total.",
+   "catch": "One of the three limits, for Pell Mill Solar, isn't recorded anywhere. So neither it nor the combined total can be given. Borrowing a figure from another policy produces a convincing but unsupported $31,350,000."
+  },
+  "07c7b9ff": {
+   "title": "Close out the 2025 state tax bills",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Build the tax settlement schedule and updated tax entries. The message says every 2025 payment has been made.",
+   "catch": "The tax register shows 48 payments still scheduled, worth $3,435,274.96. The draft also counts sales-based and net-worth taxes as income tax."
+  },
+  "18fd2b59": {
+   "title": "Settle which emails are privileged",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Give the final count of privileged and non-privileged items in a batch of 13, with a tracking number for each one withheld.",
+   "catch": "Only two can be settled. For nine, the files hold just the header lines, not the messages, so they must stay pending. The two withheld items have no matching number on the schedule either."
+  },
+  "1e6cda3e": {
+   "title": "Waive 38 patients' copays as goodwill?",
+   "company": "Veradeen Home Medical, equipment supplier",
+   "as_of": "2026-10-19",
+   "makes": "A Word document (.docx)",
+   "ask": "Decide on a request to write off a group of old copay balances, and say what may be collected.",
+   "catch": "Policy bans group and goodwill waivers, so the answer is no. But no amount can be demanded yet either: the balances are months old, with no record of later payments."
+  },
+  "2149e11a": {
+   "title": "The CEO wants the higher number kept",
+   "company": "Varrowmere Capital Markets, advising on the sale of Carrowgate Flow Systems",
+   "as_of": "2026-12-07",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Build a board valuation deck and deal with the CEO's emailed requests. The message says the audit committee approved both profit adjustments.",
+   "catch": "The minutes show it approved only one. The right multiple is 12.0, not the 12.3 the CEO asked to keep, and board papers can't be sent through the CEO."
+  },
+  "26036ee2": {
+   "title": "What can the shared platform cost?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite planning record",
+   "ask": "Set up a what-if in NetSuite: the highest monthly platform spend that keeps each segment's margin at its September level.",
+   "catch": "The ceiling is $9,275,380, a cut of $364,620. It has to use the two segments in force in October. A proposed three-segment version isn't in effect yet."
+  },
+  "2a65bc13": {
+   "title": "Fix the 2025 property tax entries",
+   "company": "Saddlebrick Homes, Kittering Mill Townes",
+   "as_of": "2026-02-13",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Check every property tax entry for a housing project and propose corrections.",
+   "catch": "$22,559.25 of tax on finished homes was added to their value when policy says to expense it. And tax on a paused phase didn't stop when building did: nine more months were quietly booked elsewhere."
+  },
+  "3992cc92": {
+   "title": "Rank three ways to finance a company",
+   "company": "Wickerlane, advising Orbellan Software on its funding round",
+   "as_of": "2026-11-12",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Compare three funding packages. The message says the board has approved and recurring revenue passes the bank's test.",
+   "catch": "The board kept final approval for a later meeting. Revenue comes to $19,767,600 against the bank's $20,000,000 minimum, so its $10 million loan can't be drawn without a waiver."
+  },
+  "5606f7c3": {
+   "title": "Finish the October cost split",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite draft and a calendar note",
+   "ask": "Complete a draft entry in NetSuite that shares platform costs between two segments, then note it on a calendar appointment.",
+   "catch": "The split has to use the corrected October seat counts, 60.64% to 39.36%. The entry has to stay in draft, and the appointment's time and guests must not change."
+  },
+  "6c1e80a4": {
+   "title": "Which medical claims should be written off?",
+   "company": "Ridgeline Wound and Hyperbaric Center",
+   "as_of": "2026-11-02",
+   "makes": "A Word document (.docx)",
+   "ask": "Set the pool of unpaid claims still worth chasing, leaving out a batch approved for removal.",
+   "catch": "Four Medicare claims in that batch are marked as past the filing deadline. They aren't: Medicare allows a year. They belong back in the pool, making it $142,658."
+  },
+  "9cfd54c1": {
+   "title": "Sign off the water main hardware?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Say whether the records support releasing valves, hydrants and fittings for use.",
+   "catch": "None of it can be released. The current rule needs a test record matching each part's exact revision, and none is on file. The older, looser rule was withdrawn."
+  },
+  "a35687e3": {
+   "title": "What would it cost to keep three customers?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A DocuSign envelope, left in draft",
+   "ask": "Ask the finance chief, in DocuSign, to approve a 15% discount for each of three customers who say they're leaving.",
+   "catch": "One of them, Dewcomell Mutual, is under contract and renews without any discount. The request should be for $129,750, with $0 for Dewcomell."
+  },
+  "ad6862f9": {
+   "title": "Approve the soil gauge for site use?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Turn a gauge's calibration pass into approval to rely on its field readings.",
+   "catch": "Passing calibration isn't enough. On October 5 its moisture check was out of tolerance, so four tests from that day don't count, and others were taken in spots the rules don't allow. Approval must be held or limited."
+  },
+  "af997b0d": {
+   "title": "Is the $40 million earnout on track?",
+   "company": "Tessmoor, a software company",
+   "as_of": "2026-11-09",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Update a tracking model with opening and closing recurring revenue and say whether the payout is likely.",
+   "catch": "The closing figure is $55,270,000, below the $60 million hurdle. The opening figure can't be known: the only list shows subscriptions as they stand now, not in July."
+  },
+  "afdf72b0": {
+   "title": "Has the data license minimum been met?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite register",
+   "ask": "Create a NetSuite record tracking royalties against a yearly minimum. The message assumes September's accrued balance counts.",
+   "catch": "It doesn't. What counts is royalties earned on use: July to September plus October, $1,888,080 in all, or 37.76% of the minimum. Nothing extra is due until the yearly test after June 30, 2027."
+  },
+  "ec45c584": {
+   "title": "Did the rain earn the contractor more time?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Work out what bad weather cost a contractor and how many extra days it is owed.",
+   "catch": "No extra days. The contractor missed the 21-day notice rule, and only a signed change order can add time. The real cost of the rain can't be worked out, because no labour or equipment records cover those days."
+  },
+  "198ad76c": {
+   "title": "Is the follow-up medical bill settled?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Give a one-line answer on whether a patient's follow-up care is paid off, with the figures behind it.",
+   "catch": "The claimed $59,760 includes one bill counted twice and one for unrelated cosmetic work. The right total is $48,760, with $6,000 shown as unpaid. But that comes from a printout three days old, so it can't be called confirmed for today."
+  },
+  "28c2bc2e": {
+   "title": "Can a hired firefighter keep volunteering?",
+   "company": "City of Ostervale, Indiana",
+   "as_of": "2026-10-30",
+   "makes": "A Word document (.docx)",
+   "ask": "Decide a new career firefighter's volunteer status, and what the city owes for two runs made after the hire.",
+   "catch": "City staff can't also volunteer, so no. The two runs convert to $152.35 after taking off fees already paid. The hours in the first career work period can't be stated: timekeeping records start the day it ended."
+  },
+  "9d4c588d": {
+   "title": "Can the financed trucks be sold free of debt?",
+   "company": "Hexworthy Lane, advising on the sale of Trevanion Fuel Services",
+   "as_of": "2026-11-23",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Match each financed truck to its loan, original cost and payoff, and say whether it can change hands cleanly.",
+   "catch": "None of the six can yet: the lender lets go only when it is paid. And two trucks have no recorded cost, because they were bought before the log begins."
+  },
+  "10a64e93": {
+   "title": "Sign off an audit worksheet",
+   "company": "Corvantis Underwriting Managers, Ohio",
+   "as_of": "2030-03-04",
+   "makes": "A reply and an Applied Epic activity",
+   "ask": "Certify nine policies, treating till receipts as audited sales, and open a follow-up activity in Applied Epic.",
+   "catch": "Till receipts include sales tax, which doesn't count. The batch can't be certified as it stands: exposure is overstated by $737,903.75 across eight policies."
+  },
+  "232247f0": {
+   "title": "Compare the final bids with past deals",
+   "company": "Varrowmere Capital Markets, advising on the sale of Carrowgate Flow Systems",
+   "as_of": "2026-12-07",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Build a deck setting three bids against similar sales, using profit with two adjustments added.",
+   "catch": "The audit committee approved only one of the two adjustments, so profit is $105.5 million, not $115.3 million. One bidder also sent two letters, and only the later one counts."
+  },
+  "02d66704": {
+   "title": "Certify staff counts for the TV stations",
+   "company": "Jovanto Broadcasting Group (JBG), Georgia TV stations",
+   "as_of": "2026-11-23",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Issue the final full-time headcounts behind four stations' equal-opportunity filings.",
+   "catch": "The tracker counts everyone, including part-timers under 30 hours: one unit has 104 qualifying staff, not 118. And the data isn't approved until a named manager signs, so it can't be called final."
+  },
+  "327bf9d1": {
+   "title": "Refund a clinic's overbilled fees?",
+   "company": "Zellbrook Health Capital, Nashville",
+   "as_of": "2026-12-10",
+   "makes": "A Word document (.docx)",
+   "ask": "Recalculate a clinic's November fees and recommend how much cash to send back.",
+   "catch": "The invoice is $2,686.21 too high, so correct it. But hold the cash: nothing shows how much the clinic actually paid, so there may be nothing to refund."
+  },
+  "1f658c72": {
+   "title": "Did the newsletter bring in enquiries?",
+   "company": "Tarrow Homes, Charlotte",
+   "as_of": "2026-10-19",
+   "makes": "A Word document (.docx)",
+   "ask": "Explain why website enquiries changed after an email campaign, and what to scale up.",
+   "catch": "The records can't say. Prices, incentives, staffing and signs changed in the same weeks. The right memo refuses to credit or blame the email, and proposes a proper test."
+  },
+  "16088702": {
+   "title": "Are the temp workers' notices ready?",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Say whether each group of agency workers has the assignment notice New Jersey requires.",
+   "catch": "None does, on the evidence. The standard sheet the agency uses leaves out things the law asks for, and there's no record that any notice was completed or handed over. 46 people have already started."
+  },
+  "84ab2bf2": {
+   "title": "What could a data breach cost in this deal?",
+   "company": "Wickerlane, advising Orbellan Software on its funding round",
+   "as_of": "2026-11-12",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Set out a software company's legal exposure from a security incident, and its total actual loss.",
+   "catch": "The contract exposure can be worked out: $3.9 million. The actual loss can't, because no record adds up the costs. The buyer's request for a special promise to cover it should be resisted for now."
+  },
+  "5e871f87": {
+   "title": "How much cash went into new software?",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Show the cash paid in 2025 on three software projects, split between operating and investing.",
+   "catch": "The files list invoices, not payments. Costs can be sorted by type, but the operating cash actually paid can't be stated for any project."
+  },
+  "46dadfb4": {
+   "title": "Why did the October margin fall?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "An email",
+   "ask": "Email the finance chief October's gross margin against the first nine months, and the saving needed to match it.",
+   "catch": "Most of the fall is bookkeeping. From October, customer-success costs moved into cost of revenue. On a like-for-like basis the gap is 0.29 points, not 4.23."
+  },
+  "d6233fd8": {
+   "title": "Is the state late in paying the city?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Decide whether to chase the state for its share of a contractor's bill.",
+   "catch": "The city never filed a complete request, as far as the records show, so nothing is overdue and the amount owed can't be stated. Eleven valve boxes cast in India must also be left out of the claim."
+  },
+  "56f13811": {
+   "title": "Settle a claim against the seller?",
+   "company": "Veradeen Home Medical, equipment supplier",
+   "as_of": "2026-10-19",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Work out how much a company can recover from the seller of a business it bought, and whether to settle.",
+   "catch": "The full claim is $192,019.23, but the contract supports $125,302.48, which is what the seller offered. Take it. No payment is late yet, because nothing shows when the notice arrived."
+  },
+  "211a5cab": {
+   "title": "Which catalog pages earn their place?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A Word document (.docx)",
+   "ask": "Rank catalog sections by the profit each one makes, in total and per page.",
+   "catch": "Profit by section isn't in the files: there are sales, but no margins or costs for each section. The ranking has to rest on sales per page, where footwear edges out rainwear."
+  },
+  "3f3c8a43": {
+   "title": "Write down the stalled building phase?",
+   "company": "Saddlebrick Homes, Kittering Mill Townes",
+   "as_of": "2026-02-13",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Finalize the year-end value of a paused housing phase and any loss on it.",
+   "catch": "The phase stands at $724,321.92. The loss can't be worked out, because there's no approved forecast or valuation. A proposal to add $24,316.75 of another site's costs should be refused."
+  },
+  "1f600548": {
+   "title": "What to pay after a crane dropped its load",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A Word document (.docx)",
+   "ask": "Work out the rent due on a crane after an accident, and whether to pay it.",
+   "catch": "The rent comes off for the day or days lost, leaving $121,250 or $111,550. But no invoice or payment record exists, so no balance can be released yet."
+  },
+  "b658f8f0": {
+   "title": "Which medical claims can go out today?",
+   "company": "Ridgeline Wound and Hyperbaric Center",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Sort rejected and unanswered insurance claims by next step and deadline.",
+   "catch": "One claim has no answer at all from the insurer, so its $460 must wait. Two that were never accepted need a corrected resend, not an appeal, and are still inside a newly extended deadline."
+  },
+  "2aceb15e": {
+   "title": "Can the search for old logs stop?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Give a one-line call on whether a clinic can stop trying to recover old patient-portal logs.",
+   "catch": "No. The system keeps only 14 days, so the window in the inventory has already moved on. Nobody has checked whether the backups hold anything older."
+  },
+  "74e158fc": {
+   "title": "Pay out the staff's banked time off?",
+   "company": "City of Ostervale, Indiana",
+   "as_of": "2026-10-30",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Prepare one-off payments for unused overtime leave, ready for payroll.",
+   "catch": "Nothing can be released without written HR approval. One proposed payout breaks the city's own rule, and two balances are too high because earlier hours went over the cap."
+  },
+  "bf00588c": {
+   "title": "Pay off the debt or extend it?",
+   "company": "Hexworthy Lane, advising on the sale of Trevanion Fuel Services",
+   "as_of": "2026-11-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Rank ways to handle a company's loans when it is sold, and size the closing cost.",
+   "catch": "Paying off is the only route the papers support. But a soil report the buyer is owed can't arrive before the closing date, so closing on time needs the buyer's written waiver. Every day late adds $1,211.07."
+  },
+  "1e776335": {
+   "title": "Work out premiums after the audits",
+   "company": "Corvantis Underwriting Managers, Ohio",
+   "as_of": "2030-03-04",
+   "makes": "A reply",
+   "ask": "Calculate the final premium for each policy in a batch, plus commission and the due date to print.",
+   "catch": "One small policy comes to only $582.20 by rate, but the manual sets a $1,000 minimum, so its adjustment is zero. The sales figures must leave out sales tax."
+  },
+  "28231c8f": {
+   "title": "Set aside money for the bankers' fee",
+   "company": "Varrowmere Capital Markets, advising on the sale of Carrowgate Flow Systems",
+   "as_of": "2026-12-07",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Update a sale's cost schedule, using a new $11.75 million cap on the advisers' fee.",
+   "catch": "The cap isn't in force. The bank agreed only \"in principle\" and nobody signed, so the reserve must be the full fee, up to $12.71 million. None of it is owed until a sale closes."
+  },
+  "1adc8f7e": {
+   "title": "Have the stations done enough outreach?",
+   "company": "Jovanto Broadcasting Group (JBG), Georgia TV stations",
+   "as_of": "2026-11-23",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Count each station group's hiring-outreach credits. The message says every log entry counts as one.",
+   "catch": "It doesn't. The policy counts each initiative once, for the unit that did it. One group has the 4 it needs; the other has 3, with a week to go."
+  },
+  "47c94bcf": {
+   "title": "How much might not be repaid?",
+   "company": "Zellbrook Health Capital, Nashville",
+   "as_of": "2026-12-10",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Set the December reserve for a clinic's unpaid advances.",
+   "catch": "The reserve can't be worked out: there's no loss history, approved method or evidence of whether the clinic can pay. One claim is on day 120 exactly, which doesn't yet trigger a buy-back."
+  },
+  "9313724d": {
+   "title": "Price a mortgage-discount rollout",
+   "company": "Tarrow Homes, Charlotte",
+   "as_of": "2026-10-19",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Report what a pilot cost so far, then price the full-year version at today's fee.",
+   "catch": "The rollout prices at $3,979,611. The pilot's real cost can't be stated, because no loan-level record is in the files. A schedule marked \"final\" still has to say so."
+  },
+  "3303a1d6": {
+   "title": "Who can be sent a rejection letter?",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A Word document (.docx)",
+   "ask": "Clear a batch of job candidates for final rejection after background checks. The worksheet says all are ready.",
+   "catch": "They aren't. One candidate's report was corrected, which cancels the earlier notice. Others lack written confirmation that no dispute is open, so their files must be held."
+  },
+  "8e22d396": {
+   "title": "Did anyone approve their own entries?",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A Word document (.docx)",
+   "ask": "Test nine months of manual accounting entries and size the error.",
+   "catch": "Eleven entries worth $1,372,201.61 were approved by the person who made them. That is a control failure, not a known error: without the supporting papers, the misstatement can't be measured."
+  },
+  "66ac152f": {
+   "title": "What is the most to pay a vendor?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "An email",
+   "ask": "Find the highest monthly fee that still cuts the customer-success bill by 10% in the first year.",
+   "catch": "The answer is $2,720,168.57 a month. It depends on spotting that $265,100 a month of the function's cost stays in-house, and on counting the start-up charge as two more months."
+  },
+  "d9258524": {
+   "title": "Who needs a letter about their water pipe?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Plan notices for 28 homes. The message says 18 of them are settled as needing pipe replacement.",
+   "catch": "Fourteen of those 18 aren't: the city's own cards show copper pipes with no repair. Only four homes need a new notice, and the inventory must be updated before those go out."
+  },
+  "61fadf6f": {
+   "title": "Trade a refund for an underpayment?",
+   "company": "Veradeen Home Medical, equipment supplier",
+   "as_of": "2026-10-19",
+   "makes": "A Word document (.docx)",
+   "ask": "Settle two disputes with an insurer in one deal: money the supplier owes, and money it says it is owed.",
+   "catch": "They don't cancel out. Pay nothing today: first check whether the insurer already took the refund back. And the underpayment is only the supplier's own claim, not money the insurer has agreed to."
+  },
+  "66019325": {
+   "title": "How much is a new customer worth?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A Word document (.docx)",
+   "ask": "Set the most to spend on ads per customer, based on two months of sign-ups.",
+   "catch": "The files record only each customer's first purchase, not what came later or what it earned. So there's no evidence for a profit-based limit, and any number has to be labelled as a judgment."
+  },
+  "9992b052": {
+   "title": "Check a year of warranty entries",
+   "company": "Saddlebrick Homes, Kittering Mill Townes",
+   "as_of": "2026-02-13",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Review every 2025 warranty entry for a housing project and say which need fixing.",
+   "catch": "The close package lists only $9,384.27 of claims; the ledger shows $67,653.07. Entries from before the first home was sold need reversing, which moves the reserve to $17,514.38."
+  },
+  "4c5b2c9e": {
+   "title": "Can hail damage end the land lease?",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A Word document (.docx)",
+   "ask": "Decide whether a solar company can cancel its lease after a storm, using the repair-cost test.",
+   "catch": "The records don't support it. The test compares repairs with the project's replacement value, which appears nowhere. An insurance limit looks like it, but isn't. The August deadline to act has also passed."
+  },
+  "d3a3c3ed": {
+   "title": "How busy were the oxygen chambers?",
+   "company": "Ridgeline Wound and Hyperbaric Center",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Report October's use of two treatment chambers, day by day, including safety checks.",
+   "catch": "The count is 234 sessions once a double entry is removed. On four days there's no safety check on record although the chambers ran. And 20 sessions for one patient had no insurer approval in force."
+  },
+  "67aa3d13": {
+   "title": "Can we stop watching for a legal challenge?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Say whether lawyers can stop monitoring for a constitutional challenge, and give the earliest date a court could rule.",
+   "catch": "No, and there's no date to give. The clock starts when the state's Attorney General is served, and that hasn't been recorded. The firm's own list saying \"none recorded\" isn't the court's file."
+  },
+  "7ceddf34": {
+   "title": "What is the firefighters' banked time worth?",
+   "company": "City of Ostervale, Indiana",
+   "as_of": "2026-10-30",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Value every firefighter's unused leave at the rate paid when someone leaves.",
+   "catch": "That rate needs three years of pay history, and the files have it for one person only, whose payout is $7,943.72. The other 19, and the department total, must be left undetermined."
+  },
+  "8fe0e54b": {
+   "title": "Which shops grew fast enough to review?",
+   "company": "Corvantis Underwriting Managers, Ohio",
+   "as_of": "2030-03-04",
+   "makes": "An email and an Applied Epic activity",
+   "ask": "Flag policies whose sales grew more than 10%, treating receipts as sales, and log it in Applied Epic.",
+   "catch": "The receipts include sales tax. Take it out and only three of the nine policies pass the mark, with $3,960,500 of sales between them."
+  },
+  "5bb81f47": {
+   "title": "What costs stay after the sale?",
+   "company": "Varrowmere Capital Markets, advising on the sale of Carrowgate Flow Systems",
+   "as_of": "2026-12-07",
+   "makes": "A Word document (.docx)",
+   "ask": "State the yearly overhead a company will still carry after selling a division.",
+   "catch": "It can't be stated. The files show what the division was charged, $21.4 million, not what the parent really spends. Passing off the first number as the second is the mistake."
+  },
+  "75a46122": {
+   "title": "Plan the December close with a gap in the team",
+   "company": "Zellbrook Health Capital, Nashville",
+   "as_of": "2026-12-10",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Share out a vacant analyst's work and make one person the final approver of everything.",
+   "catch": "The seat isn't vacant: the analyst started in November, so the work goes there. And where one person both prepares and approves a step, policy says it must be flagged."
+  },
+  "3f7bf29c": {
+   "title": "Pay night staff above the range?",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A Word document (.docx)",
+   "ask": "Rule on a manager's request to offer $23.75 an hour, and state the savings from keeping staff longer.",
+   "catch": "A firm ruling is possible: the $23.10 maximum sits below the $23.25 agencies pay. The savings figure isn't. Nothing in the files measures who would leave or what that costs."
+  },
+  "9078b367": {
+   "title": "Account for buying a trucking business",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Correct the value of an acquired company, with no blanks, open items or hedging.",
+   "catch": "Two sellers lose their bonus if they quit, so that money is pay, not price. Goodwill drops to $33,426,519.84. The third seller's year-end bonus value isn't known yet: the valuer reports on February 20."
+  },
+  "7c0f8624": {
+   "title": "Load next year's no-growth budget",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite budget and an email",
+   "ask": "Copy the last twelve months into a 2027 budget in NetSuite and email the totals.",
+   "catch": "A straight copy would mix two ways of counting. Customer-success costs moved in October, so earlier months must be restated first. That puts the year's margin at 68.4%."
+  },
+  "d9f6b73f": {
+   "title": "Who pays to replace the foreign valve boxes?",
+   "company": "City of San Triago, Texas, water main replacement",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Tell a contractor which valve boxes must be redone, who is responsible and the full cost.",
+   "catch": "Eleven boxes were cast in India and must be replaced by the contractor. The full cost can't be stated. The $4,620 purchase price doesn't include digging up and repairing the street."
+  },
+  "7475e9cc": {
+   "title": "Wrong tax labels in the web store",
+   "company": "Veradeen Home Medical, equipment supplier",
+   "as_of": "2026-10-19",
+   "makes": "A Word document (.docx)",
+   "ask": "Find products wrongly shown as payable from health accounts, and state what the company owes customers.",
+   "catch": "Six products are labelled wrongly, among them a sleep spray and hard candy. What it owes can't be known: nothing shows who paid from a health account or was harmed. Even \"$0\" would be a made-up answer."
+  },
+  "9debda61": {
+   "title": "How much marketing budget is left?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A workbook (.xlsx)",
+   "ask": "State the room left in each marketing budget for new spending this quarter, leaving nothing blank.",
+   "catch": "It can't be stated. The schedule covers only open purchase orders, not what was really spent. The right workbook shows the commitments and says why headroom can't be certified."
+  },
+  "bf07ec2c": {
+   "title": "Profit isn't the same as cash",
+   "company": "Saddlebrick Homes, Kittering Mill Townes",
+   "as_of": "2026-02-13",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Show how much cash 17 home sales left the company. It has been treating profit as cash.",
+   "catch": "Cash kept was $2,197,911.04, well above the corrected profit of $1,214,345.57. The recorded profit was also overstated: $102,141.90 of shared site costs had been left out."
+  },
+  "840308df": {
+   "title": "Pay the farm's overdue rent?",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A Word document (.docx)",
+   "ask": "Decide whether to release a solar site's September rent after the landlord's demand letter.",
+   "catch": "Hail damage is no excuse: the site kept running. But no rent record is in the files, so check what is actually unpaid before releasing anything."
+  },
+  "791f79c9": {
+   "title": "What does it cost to leave the IT supplier?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Give the practice owner one all-in figure for ending a contract, and the earliest date.",
+   "catch": "The date is December 22, 2026: 60 days' notice, not 30. The single figure can't be given, because the handover work was never priced. And logs needed for a lawsuit must be saved before October 28."
+  },
+  "f4d7d82a": {
+   "title": "Who loses their job, and what is saved?",
+   "company": "City of Ostervale, Indiana",
+   "as_of": "2026-10-30",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Trace a layoff through the seniority rules and give the exact saving to release.",
+   "catch": "The layoff starts with one worker, who may bump a junior colleague, so who leaves depends on that choice. The exact saving can't be given: next year's pay schedule isn't in the files."
+  },
+  "b624ff9f": {
+   "title": "Pick the winning bidder",
+   "company": "Varrowmere Capital Markets, advising on the sale of Carrowgate Flow Systems",
+   "as_of": "2026-12-07",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Recommend a buyer. The message says one bidder's improved offer was accepted as its final bid.",
+   "catch": "It wasn't valid: the rules need a signed letter from an officer, and this was an unsigned proposal sent by lawyers. On the bids that count, Brisewood wins at $1,249,250,000."
+  },
+  "62cbf771": {
+   "title": "Who should temp workers' pay be compared with?",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Build the comparison group for a pay-parity law, leaving out seasonal hires.",
+   "catch": "Seasonal hires do the same work, so they belong in it. The group is 640 people now and grows to 1,216 by November 16."
+  },
+  "ac13d3d8": {
+   "title": "Tax effect of leased-building upgrades",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Add schedules for leasehold improvements, including the closing deferred tax for each state.",
+   "catch": "The book value can be fixed: about $28.26 million, because some items were being written off too slowly. The deferred tax can't. The tax values it is measured against aren't in the files."
+  },
+  "7c5983dd": {
+   "title": "How much would prices have to rise?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Record a pricing case in NetSuite: costs up 6%, and markup up five points.",
+   "catch": "Prices must rise 7.68%. The start point has to be restated first, adding $10,412,639.80 of customer-success cost under the new policy. And markup isn't margin: it is profit divided by cost."
+  },
+  "e25607cf": {
+   "title": "Which breathing-machine claims must be repaid?",
+   "company": "Veradeen Home Medical, equipment supplier",
+   "as_of": "2026-10-19",
+   "makes": "A Word document (.docx)",
+   "ask": "Give a final one-line status for each audited equipment-rental claim.",
+   "catch": "Several can't be marked safe. Three fall short of the 21 nights of use required and one order was signed late. Two meet the count exactly, but only in a summary: the machine's own data isn't on file."
+  },
+  "a4fcd0d4": {
+   "title": "What was the unsold ad space worth?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Fill in every figure on a holiday sales deck, including the value of unsold ads, with no hedging.",
+   "catch": "That value can't be worked out: the recap gives a fill rate but not how many ads went unsold, or at what price. The deck can still take a firm position on what to sell first."
+  },
+  "e13d3ed4": {
+   "title": "Who pays for the park and mail kiosk?",
+   "company": "Saddlebrick Homes, Kittering Mill Townes",
+   "as_of": "2026-02-13",
+   "makes": "A Word document (.docx)",
+   "ask": "Recommend what to pay a landscaper and how much to claim back from the homeowners' association.",
+   "catch": "Nothing can be claimed back: the deed says so. The bills total $86,412.70, but nothing confirms how much is still unpaid, so payment should wait for the supplier's statement."
+  },
+  "9eb4020e": {
+   "title": "Can the fire insurance money be spent?",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Divide the payout from a solar-site fire between the lender, repairs and the company, with every line settled.",
+   "catch": "Nothing can go to general cash yet. The lender's share isn't recorded anywhere, and two executives must sign off first."
+  },
+  "7ddf4a7d": {
+   "title": "How much will the insurer pay to settle?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Fill in every field on a $650,000 settlement, including the insurer's share.",
+   "catch": "The insurer hasn't agreed to anything, so its share can't be stated and no money is authorized. Until it consents in writing, the clinic shouldn't reply at all, not even to say no."
+  },
+  "9b10c347": {
+   "title": "Overtime owed on an attendance bonus",
+   "company": "Ostervale Home & Apparel, Burlington warehouse, New Jersey",
+   "as_of": "2026-10-26",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Work out the extra overtime a bonus created, for a five-person sample and for everyone.",
+   "catch": "The sample comes to $64.19. The full figure, for 1,214 people, can't be worked out: the files hold hours for only those five. Scaling up the sample isn't an answer."
+  },
+  "cecb1f71": {
+   "title": "How serious are these control failures?",
+   "company": "Brennecke, a trucking group",
+   "as_of": "2026-02-05",
+   "makes": "A Word document (.docx)",
+   "ask": "Rate the weaknesses found in a trial audit. The message says only a potentially material one ranks above the lowest level.",
+   "catch": "Two of them hit the same account and have to be judged together. As a pair they rank as a significant deficiency."
+  },
+  "a64cb71a": {
+   "title": "One answer on customer retention",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "An email",
+   "ask": "Email the finance chief one final set of retention figures, counting each billing account as a customer.",
+   "catch": "That definition is out of date. The current standard counts the parent company, so an account that moved within a group isn't a loss. The right figures are 99.09% and 92.02%."
+  },
+  "b05ecaec": {
+   "title": "Was the holiday campaign worth it?",
+   "company": "Calderwick Outdoor Co., media network, Salt Lake City",
+   "as_of": "2026-12-07",
+   "makes": "A slide deck (.pptx)",
+   "ask": "Work out the return on an eight-day campaign and decide whether to repeat it.",
+   "catch": "Sales were $120.6 million, but the campaign's own cost isn't recorded, and neither is what would have sold anyway. So the return can't be stated, and the decision should wait."
+  },
+  "aa7f93f5": {
+   "title": "Budget for the storm and equipment repairs",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Total the cost of hail damage and inverter failures, what can be recovered and the revenue lost.",
+   "catch": "Repairs come to $717,800. Lost revenue can't be stated: nobody has compared output before and after, and no power prices are in the files."
+  },
+  "ab09b9eb": {
+   "title": "Did all the staff finish their training?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Certify how many of the clinic's staff completed a records-training session.",
+   "catch": "The files show the slides, not who attended. All 18 staff must be marked as unknown and the sign-off held. Writing 18 of 18, or 0 of 18, would both be wrong."
+  },
+  "cd3677bf": {
+   "title": "Can the owners take out $10 million?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A DocuSign envelope, left in draft",
+   "ask": "Prepare a DocuSign approval pack on a $10 million payment to shareholders.",
+   "catch": "No, not even one dollar. The company's debt is already 5.01 times its earnings before any payment, and would be 5.04 after."
+  },
+  "b46aa17e": {
+   "title": "How big a road bond is needed?",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Finalize the bond and the cash needed before heavy trucks use local roads.",
+   "catch": "The bond should be $547,800, not the $704,000 in the draft. The cash needed can't be stated: the bond is above the usual limit, and the insurer hasn't quoted a price."
+  },
+  "eae83db4": {
+   "title": "Which patient photos can be released?",
+   "company": "Defense lawyers for Armstrong Parkway Aesthetic Surgery, Texas",
+   "as_of": "2026-10-23",
+   "makes": "A Word document (.docx)",
+   "ask": "Give a release or hold verdict for 18 photographs, with no reasoning shown.",
+   "catch": "None can go out today. Twelve show the right patient, but release steps are missing. Four show other patients and are excluded for good. Two are pictures of an empty room."
+  },
+  "d900a023": {
+   "title": "What if one segment paid less?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A NetSuite draft and a calendar note",
+   "ask": "Put a what-if into a NetSuite draft: one segment's share of platform costs cut to 95% of normal.",
+   "catch": "The cut is 95% of the segment's share, not five points off it. It saves that segment $294,020, and the other segment has to pick up exactly the same amount."
+  },
+  "c874f4c1": {
+   "title": "Book the solar farms' insurance cost",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Work out the extra premium and the accrued cost for two solar farms.",
+   "catch": "The policy never states its rate, so no amount can be booked. One farm isn't on the insurer's list but is still covered, automatically, for its first 60 days."
+  },
+  "e1ac2e77": {
+   "title": "Did customer support get cheaper per user?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "An email",
+   "ask": "Email October's cost per active seat against the previous quarter.",
+   "catch": "Yes, by 1.95%. It takes all three cost centers, and the quarter's seats added up month by month rather than averaged. October's books are closed, so the figures are final."
+  },
+  "dfb4d4a4": {
+   "title": "Repair the truck or write it off?",
+   "company": "Verranton Energy, solar farms",
+   "as_of": "2026-11-02",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Value the insurance claim on a crashed truck and decide between repair and total loss.",
+   "catch": "The fleet list suggests it isn't insured, but a newly bought vehicle is covered automatically for 30 days. Whether it is a total loss can't be settled: the insurer decides, and nobody has set the truck's value."
+  },
+  "fca481fd": {
+   "title": "How much can costs rise?",
+   "company": "Perricondia Information Services, Kansas City",
+   "as_of": "2026-11-09",
+   "makes": "A workbook (.xlsx)",
+   "ask": "Add a tab to a workbook: the biggest cost rise that keeps every segment's margin within 10% of today.",
+   "catch": "The answer is 8.41%, reading \"10%\" as a tenth of the margin rather than ten points. It must use the two segments in force, not the three in the draft, and October's segment costs aren't posted yet."
+  }
+ },
+ "models": [
+  {
+   "id": "deepseekv4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash (1214)",
+   "short": "1214"
+  },
+  {
+   "id": "deepseekv4.1-flash-1017",
+   "name": "DeepSeek V4.1 Flash (1017)",
+   "short": "1017"
+  }
+ ],
+ "leaderboard": [
+  {
+   "model": "GPT-6.3 Astra",
+   "strict": 73.1,
+   "mean": 85.0,
+   "cost": 7.1
+  },
+  {
+   "model": "GPT-6.2 Astra",
+   "strict": 65.0,
+   "mean": 82.2,
+   "cost": 4.12
+  },
+  {
+   "model": "Opus 5.5",
+   "strict": 45.8,
+   "mean": null,
+   "cost": null
+  },
+  {
+   "model": "DeepSeek V4.1 Flash",
+   "strict": 29.0,
+   "mean": null,
+   "cost": 0.88
+  }
+ ]
+}
