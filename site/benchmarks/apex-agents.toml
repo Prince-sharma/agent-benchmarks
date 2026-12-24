@@ -31,7 +31,8 @@ sources = [["Paper: APEX-Agents (arXiv 2601.14242)", "https://arxiv.org/abs/2601
 source = "apex_agents_explainer.mp4"
 file = "apex_agents_explainer.mp4"
 minutes = 13
-about = "Slides explain the benchmark, then our first three runs are replayed step by step. The ten newer tasks are in the explorer."
+title = "Part 1: how the benchmark works"
+about = "Slides explain the benchmark, then our first three runs are replayed step by step."
 chapters = [[0, "What it is"], [49, "Inside a world"], [122, "One task, start to finish"], [159, "The harness"], [199, "Can you trust an LLM judge?"], [234, "Official results"], [349, "Replay: a yes-or-no law question"], [468, "Replay: the run that never finished"], [610, "Replay: right number, wrong headline"], [755, "Takeaways"]]
 
 [results]
@@ -108,10 +109,15 @@ rows = [
 note = "One run each, judged by GLM 5.3. Not every model ran every task, so the totals can't be compared directly. Both DeepSeek models are dated versions of DeepSeek V4.1 Flash. Not comparable with the paper."
 
 [[lessons]]
-title = "Following the client's method beat fixing it"
-body = "On a buyout task, all three models noticed what looked like mistakes in the client's spreadsheet. GLM kept to the client's method and passed. DeepSeek 1214 wrote \"there's a risk the grader expects the as-built numbers\", corrected them anyway, and scored 0 of 6."
+title = "Following the client's method won one task and lost another"
+body = "On a buyout task, all three models noticed what looked like mistakes in the client's spreadsheet. GLM kept to its method and passed; both DeepSeeks corrected it and scored 0 of 6. On the next task GLM again used the team's own method, a sales-weighted average, and failed. The expert had used a simple one."
 href = "explorer/#/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/172"
-link = "Read the moment it decided"
+link = "Read DeepSeek 1214 deciding"
+[[lessons]]
+title = "About 150 steps of nothing"
+body = "DeepSeek 1214 loaded a spreadsheet tool but didn't realise it could simply call it. It read the tool's manual over and over, writing one sentence word for word 72 times. It got free only when the harness replaced its long history with a summary."
+href = "explorer/#/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/159"
+link = "Read the step where it got free"
 [[lessons]]
 title = "An ambiguous phrase cost all three"
 body = "A climate task asked for \"the standard deviation of all the overall risk scores\". Every model gave one per continent. The expert wanted a single figure. When every run misses the same item, check the wording before blaming the models."
@@ -132,3 +138,11 @@ title = "Looking everywhere except the folder"
 body = "The task needed a share price from a DCF model already in the project files. Sarvam 105B never opened it. It searched regulatory filings and the web until it ran out of steps."
 href = "explorer/#/t/task_6c4429d4d63f46cdbc87b09a4bd75d2f/r/World246_RL_08__sarvam-105b"
 link = "Replay the run"
+
+[video2]
+title = "Part 2: ten harder tasks, three models"
+source = "apex_agents_part2.mp4"
+file = "apex-agents-part-2.mp4"
+minutes = 9
+about = "Picks up where part 1 ends: ten new tasks, five replays, the near misses, and what broke in our own setup."
+chapters = [[0, "What's different this time"], [42, "The ten tasks"], [81, "Testing the grader"], [100, "The scorecard"], [123, "Replay: a clean pass"], [162, "Replay: fix it or follow it?"], [197, "Replay: stuck for 150 steps"], [266, "Replay: the manager's email"], [319, "Near misses"], [366, "Replay: thinking in circles"], [420, "The other legal work"], [458, "What broke on our side"], [491, "What it cost"], [515, "Five things we learned"]]

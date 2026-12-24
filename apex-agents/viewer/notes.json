@@ -22,10 +22,16 @@
  },
  "findings": [
   {
-   "title": "Following the client's method beat fixing it",
-   "body": "On the Planet Fitness task, all three models spotted apparent errors in the client's model. GLM kept to the model's method and passed. DeepSeek 1214 wrote \"there's a risk the grader expects the as-built numbers\", corrected them anyway, and scored 0 of 6.",
+   "title": "Following the client's method won one task and lost another",
+   "body": "On the Planet Fitness task GLM kept to the client's model, despite apparent errors, and passed; both DeepSeeks corrected it and scored 0 of 6. On the manager's email task GLM again used the team's own method, a sales-weighted average, and failed. The expert had used a simple one.",
    "href": "#/w/world_802bca9c604244748d866ba9dde7decf/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/172",
    "link": "Read DeepSeek 1214 deciding"
+  },
+  {
+   "title": "About 150 steps of nothing",
+   "body": "DeepSeek 1214 loaded a spreadsheet tool but didn't realise it could simply call it. It read the tool's manual over and over, and got free only when the harness replaced its long history with a summary.",
+   "href": "#/w/world_802bca9c604244748d866ba9dde7decf/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/159",
+   "link": "Read the step where it got free"
   },
   {
    "title": "Failed by $0.1 million in $19,959 million",
@@ -49,7 +55,7 @@
   "156": {
    "title": "What can a buyer afford to pay?",
    "plain": "A private equity firm wants a set yearly return on Planet Fitness. The agent has to run the buyout model backwards: fix the return, then find the price that gives it, for six combinations. Every one of the six numbers must match to two decimals.",
-   "happened": "All three noticed what looked like mistakes in the client's own model. GLM followed the client's method anyway and matched the expert on all six numbers. Both DeepSeek versions corrected the method, reported different premiums, and showed the expert's numbers only as \"uncorrected\". They scored zero. We haven't judged whose finance is right; the checklist follows the client's model."
+   "happened": "All three noticed what looked like mistakes in the client's own model. GLM followed the client's method anyway and matched the expert on all six numbers. Both DeepSeek versions corrected the method, reported different premiums, and showed the expert's numbers only as \"uncorrected\". They scored zero. We haven't judged whose finance is right; the checklist follows the client's model. DeepSeek 1214 also spent about 150 of its 199 steps stuck before it opened a single file."
   },
   "378": {
    "title": "3M's stake, on slides",

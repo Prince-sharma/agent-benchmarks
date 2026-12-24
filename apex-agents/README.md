@@ -17,7 +17,7 @@ Paper notes: [notes/paper_summary.md](notes/paper_summary.md)
 | `tools/text_only_proxy.py` | Relay for models that can't take images (GLM 5.3). It swaps each image for a short note. `run_task.py` starts it when needed. |
 | `runs/<task>__<model>/` | Per-run output: `trajectory.json`, `grades.json`, snapshots, meta. |
 | `viewer/` | Trajectory explorer: Worlds → Tasks → Runs → step-by-step trajectory. `notes.json` holds the hand-written task notes and findings; `deliverables.py` works out which files a run changed. |
-| `video/` | Explainer video generator (slides + viewer captures + Sarvam Bulbul TTS narration). |
+| `video/` | Explainer video generator (slides + viewer captures + Sarvam Bulbul TTS narration). `video/part2/` makes the second video. |
 
 ## Run a task
 
@@ -86,4 +86,9 @@ All 33 worlds and 480 tasks (prompt, rubric, gold answer) are browsable. Tasks w
 cd archipelago/agents && uv run python ../../video/gen_traj_scenes.py <run_id> ...   # LLM-drafted narration → video/scenes_traj.json (review/edit it)
 cd ../grading && uv run python ../../video/make_video.py                             # → video/apex_agents_explainer.mp4
 ```
-The video covers the first three runs only. The viewer server must be running on :8765. Narration uses Sarvam `bulbul:v3` (speaker `shubh`).
+This video covers the first three runs. Part 2 covers the ten newer tasks:
+
+```bash
+cd archipelago/grading && uv run python ../../video/part2/make_video.py             # → video/apex_agents_part2.mp4
+```
+The viewer server must be running on :8765. Narration uses Sarvam `bulbul:v3` (speaker `shubh`).

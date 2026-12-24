@@ -127,9 +127,23 @@ def clock(s):
     return f"{int(s) // 60}:{int(s) % 60:02d}"
 
 
-def overview(b):
-    v = b["video"]
+def videos(b):
+    return [b["video"]] + ([b["video2"]] if "video2" in b else [])
+
+
+def poster(b, i):  # the second video's poster is <slug>-2.jpg
+    return "poster.jpg" if i == 0 else f"poster{i + 1}.jpg"
+
+
+def watch(b, i, v):
     chapters = "".join(f'<li><button type="button" data-t="{t}"><span>{clock(t)}</span>{esc(n)}</button></li>' for t, n in v["chapters"])
+    return f"""<section class="watch" aria-label="{esc(v.get('title', 'Video'))}">
+<video controls preload="none" playsinline poster="video/{poster(b, i)}" src="video/{v['file']}"></video>
+<div><h2>{esc(v.get('title', 'Watch the walkthrough'))}</h2><p>{v['about']}</p><ol class="chapters">{chapters}</ol></div>
+</section>"""
+
+
+def overview(b):
     links = "".join(f'<li><a href="{u}">{esc(n)}</a></li>' for n, u in b["sources"])
     body = f"""<div class="in">
 <p class="crumb"><a href="../#benchmarks">All benchmarks</a></p>
@@ -137,10 +151,7 @@ def overview(b):
 <p class="lead">{b['lead']}</p>
 <p class="actions"><a class="btn" href="explorer/">{esc(b['explorer_label'])}</a></p>
 
-<section class="watch" aria-label="Video">
-<video id="v" controls preload="none" playsinline poster="video/poster.jpg" src="video/{v['file']}"></video>
-<div><h2>Watch the walkthrough</h2><p>{v['about']}</p><ol class="chapters">{chapters}</ol></div>
-</section>
+{chr(10).join(watch(b, i, v) for i, v in enumerate(videos(b)))}
 
 <div class="prose">
 <h2>What it tests</h2>{b['tests']}
@@ -164,7 +175,7 @@ def overview(b):
 </div>
 </div>
 <script>
-document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => {{ const v = document.getElementById('v'), t = +b.dataset.t;
+document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => {{ const v = b.closest('.watch').querySelector('video'), t = +b.dataset.t;
   const go = () => {{ v.currentTime = t; v.play(); }};
   if (v.readyState >= 1) go(); else {{ v.addEventListener('loadedmetadata', go, {{once: true}}); v.preload = 'auto'; v.load(); }} }});
 </script>"""
@@ -190,7 +201,7 @@ def landing(bs):
 <div><h3><a href="{b['slug']}/">{esc(b['name'])}</a></h3>
 <p class="q">{esc(b['question'])}</p>
 <p>{b['card']}</p>
-<p class="links"><a href="{b['slug']}/">Overview and {b['video']['minutes']}-minute video</a> <a href="{b['slug']}/explorer/">{esc(b['explorer_label'])}</a></p></div>
+<p class="links"><a href="{b['slug']}/">Overview and {f"two videos ({b['video']['minutes']} and {b['video2']['minutes']} minutes)" if 'video2' in b else f"{b['video']['minutes']}-minute video"}</a> <a href="{b['slug']}/explorer/">{esc(b['explorer_label'])}</a></p></div>
 <dl><div><dt>Made by</dt><dd>{esc(b['maker'])}</dd></div><div><dt>Tasks</dt><dd>{b['tasks']}</dd></div><div><dt>Runs you can replay</dt><dd>{b['runs']}</dd></div><div><dt>Graded by</dt><dd>{esc(b['graded_by'])}</dd></div></dl>
 </article>""" for b in bs)
     words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
@@ -262,7 +273,7 @@ def check():
 
 def main():
     bs = sorted((tomllib.loads(p.read_text()) for p in (SITE / "benchmarks").glob("*.toml")), key=lambda b: b["order"], reverse=True)
-    need = [ROOT / b["slug"] / "video" / b["video"].get("public", b["video"]["source"]) for b in bs] + [ROOT / b["slug"] / "viewer/data/index.json" for b in bs]
+    need = [ROOT / b["slug"] / "video" / v.get("public", v["source"]) for b in bs for v in videos(b)] + [ROOT / b["slug"] / "viewer/data/index.json" for b in bs]
     if gone := [str(p.relative_to(ROOT)) for p in need if not p.exists()]:  # check first: the next line empties docs/
         sys.exit("Missing, so nothing was built:\n  " + "\n  ".join(gone) + "\nA published video can be recovered with: git show HEAD:docs/<benchmark>/video/<file> > <path above>")
     shutil.rmtree(OUT, ignore_errors=True)
@@ -271,8 +282,9 @@ def main():
     for b in bs:
         dst = OUT / b["slug"]
         (dst / "video").mkdir(parents=True)
-        shutil.copy(ROOT / b["slug"] / "video" / b["video"].get("public", b["video"]["source"]), dst / "video" / b["video"]["file"])
-        shutil.copy(SITE / "posters" / f"{b['slug']}.jpg", dst / "video/poster.jpg")
+        for i, v in enumerate(videos(b)):
+            shutil.copy(ROOT / b["slug"] / "video" / v.get("public", v["source"]), dst / "video" / v["file"])
+            shutil.copy(SITE / "posters" / f"{b['slug']}{f'-{i + 1}' if i else ''}.jpg", dst / "video" / poster(b, i))
         (dst / "index.html").write_text(overview(b))
         explorer(b, dst)
     (OUT / "index.html").write_text(landing(bs))

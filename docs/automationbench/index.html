@@ -25,7 +25,7 @@
 <p class="actions"><a class="btn" href="explorer/">Browse 30 tasks and 150 runs</a></p>
 
 <section class="watch" aria-label="Video">
-<video id="v" controls preload="none" playsinline poster="video/poster.jpg" src="video/automationbench_explainer.mp4"></video>
+<video controls preload="none" playsinline poster="video/poster.jpg" src="video/automationbench_explainer.mp4"></video>
 <div><h2>Watch the walkthrough</h2><p>The hidden rules, the scoring, then four runs replayed turn by turn.</p><ol class="chapters"><li><button type="button" data-t="0"><span>0:00</span>What it is</button></li><li><button type="button" data-t="47"><span>0:47</span>47 simulated apps</button></li><li><button type="button" data-t="78"><span>1:18</span>Objectives and guardrails</button></li><li><button type="button" data-t="114"><span>1:54</span>Two leaderboards</button></li><li><button type="button" data-t="139"><span>2:19</span>How a trap works</button></li><li><button type="button" data-t="175"><span>2:55</span>Official results</button></li><li><button type="button" data-t="195"><span>3:15</span>Replay: a clean success</button></li><li><button type="button" data-t="262"><span>4:22</span>Replay: guessing at the policy</button></li><li><button type="button" data-t="310"><span>5:10</span>Replay: ignoring a legal hold</button></li><li><button type="button" data-t="361"><span>6:01</span>Replay: an offer approval</button></li><li><button type="button" data-t="409"><span>6:49</span>Our results</button></li><li><button type="button" data-t="440"><span>7:20</span>Takeaways</button></li></ol></div>
 </section>
 
@@ -53,7 +53,7 @@
 </div>
 </div>
 <script>
-document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => { const v = document.getElementById('v'), t = +b.dataset.t;
+document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => { const v = b.closest('.watch').querySelector('video'), t = +b.dataset.t;
   const go = () => { v.currentTime = t; v.play(); };
   if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, {once: true}); v.preload = 'auto'; v.load(); } });
 </script>

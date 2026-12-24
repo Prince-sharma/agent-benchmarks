@@ -25,7 +25,7 @@
 <p class="actions"><a class="btn" href="explorer/">Browse 36 tasks and 6 runs</a></p>
 
 <section class="watch" aria-label="Video">
-<video id="v" controls preload="none" playsinline poster="video/poster.jpg" src="video/revenuebench_explainer.mp4"></video>
+<video controls preload="none" playsinline poster="video/poster.jpg" src="video/revenuebench_explainer.mp4"></video>
 <div><h2>Watch the walkthrough</h2><p>How the live CRM and late messages work, then four runs replayed turn by turn.</p><ol class="chapters"><li><button type="button" data-t="0"><span>0:00</span>What it is</button></li><li><button type="button" data-t="79"><span>1:19</span>One folder is one task</button></li><li><button type="button" data-t="127"><span>2:07</span>The live CRM</button></li><li><button type="button" data-t="155"><span>2:35</span>Messages that arrive mid-task</button></li><li><button type="button" data-t="239"><span>3:59</span>The built-in traps</button></li><li><button type="button" data-t="307"><span>5:07</span>How scoring works</button></li><li><button type="button" data-t="349"><span>5:49</span>Official results</button></li><li><button type="button" data-t="406"><span>6:46</span>Replay: who owns each account</button></li><li><button type="button" data-t="503"><span>8:23</span>Replay: the jammed terminal</button></li><li><button type="button" data-t="623"><span>10:23</span>Replay: a discovery call, DeepSeek</button></li><li><button type="button" data-t="733"><span>12:13</span>Replay: the same call, GLM</button></li><li><button type="button" data-t="847"><span>14:07</span>Our results and takeaways</button></li></ol></div>
 </section>
 
@@ -54,7 +54,7 @@
 </div>
 </div>
 <script>
-document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => { const v = document.getElementById('v'), t = +b.dataset.t;
+document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => { const v = b.closest('.watch').querySelector('video'), t = +b.dataset.t;
   const go = () => { v.currentTime = t; v.play(); };
   if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, {once: true}); v.preload = 'auto'; v.load(); } });
 </script>

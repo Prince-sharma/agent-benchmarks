@@ -63,6 +63,7 @@ Read the folder's `README.md` before changing anything in it.
 - **Count errors per tool after the first runs.** On APEX every mail call failed, for every model, and it looked like model weakness until the errors were grouped by tool. If one tool never succeeds, suspect the harness.
 - **Test image input per model.** GLM 5.3 takes text only on this API and crashes a run when a tool returns an image. Put a relay in front (`apex-agents/tools/text_only_proxy.py`).
 - **Looping isn't the same as running out of room.** Before re-running a cut-off reply with a higher limit, count unique sentences. A reply that repeats the same few hundred sentences won't be helped by more tokens.
+- **Count repeated steps before you call a run hard-working.** DeepSeek spent about 150 of 199 steps re-reading one tool's manual. A 50-step cap would have hidden why.
 - Put a timeout and retries around judge calls. One hung call can hold a lane for an hour.
 - When you rerun runs hit by a setup fault, rerun the ones that passed too, and keep the first attempts.
 
@@ -83,6 +84,7 @@ Read the folder's `README.md` before changing anything in it.
 - Reuse `automationbench/video/make_video.py` (narrates and encodes segments in parallel). It runs inside `apex-agents/archipelago/grading`'s uv env (has `httpx` + `playwright`, uses installed Chrome): `cd apex-agents/archipelago/grading && uv run python ../../../<bench>/video/make_video.py [scene ids…]`. Passing scene ids renders `preview.mp4` for quick checks.
 - Scenes: `{"id", "html", "segments":[{"step":k,"say":…}]}` for slides; `{"url", "segments":[{"url", "js", "say"}]}` for viewer captures. Narration should be spoken English: no symbols, numbers spelled naturally.
 - Preferred for replays: write the narration by hand from the transcripts in `walkthroughs.json` (see `automationbench/video/`), with a `highlight` quote per turn. It scrolls to and marks the exact sentence, and avoids LLM overclaiming.
+- A follow-up video for the same benchmark goes in `<bench>/video/part2/` (see `apex-agents/video/part2/`): it reuses the AutomationBench renderer, and `scenes.py` checks every quote against the transcript. On the site it is `[video2]` in the TOML, with poster `site/posters/<bench>-2.jpg`.
 - Check a few frames in `build/frames/` before rendering the whole thing, **and sample frames from the finished mp4 in the middle of every replay**. Two videos shipped with replays stuck on the intro slide: after `set_content`, a URL that differs only in its `#hash` doesn't reload (fixed with `about:blank`).
 
 ## Style of the explanation
