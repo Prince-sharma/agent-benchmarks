@@ -71,7 +71,13 @@ def publish_all(src, dst):
         dump(load(p), dst / p.relative_to(src))
 
 
-PUBLISH = {"apex-agents": publish_apex, "revenuebench": publish_revbench, "automationbench": publish_all}
+def publish_with_images(src, dst):
+    """CC BY 4.0, no limits in the card: everything, with the page images the explorer shows."""
+    publish_all(src, dst)
+    shutil.copytree(src / "img", dst / "img")
+
+
+PUBLISH = {"apex-agents": publish_apex, "apex-agents-pro": publish_with_images, "revenuebench": publish_revbench, "automationbench": publish_all}
 
 
 # ----------------------------------------------------------------- pages

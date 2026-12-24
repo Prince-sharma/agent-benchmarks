@@ -36,7 +36,7 @@ Differences from the paper:
 - Models are served by Sarvam rather than the original providers. The judge is GLM 5.3, not Gemini 3 Flash.
 - One run per task, not 8. The ten newer tasks allow 250 steps, as in the paper, and 60 minutes. The first three runs stopped at 50 steps.
 - Reasoning effort is each model's default on Sarvam's API: `max` for GLM 5.3, `high` for both DeepSeek versions. Up to 100,000 tokens per reply.
-- **Mail works differently.** At the harness version we use, the combined `mail` tool rejects every one of its own replies ("Output validation error: None is not of type 'object'"), so no agent can read email. We switch the mail server to its separate tools (`list_mails`, `read_mail`, …), which work. Runs made before this fix are marked in the explorer.
+- **Mail was broken in all the published runs.** At the harness version we use, the combined `mail` tool rejects every one of its own replies ("Output validation error: None is not of type 'object'"), so no agent can read email. The four runs that tried are marked in the explorer. `run_task.py` now switches the mail server to its separate tools (`list_mails`, `read_mail`, …), which work.
 - **GLM 5.3 can't see images.** Two of its runs crashed when a tool returned one, so its image results are replaced with a note. Both runs were repeated.
 - **The code-execution sandbox has internet access locally** (the paper ran with web access off). In the #16 run, Sarvam-105B fetched a 10-K from sec.gov through a proxy. Block container egress if you need strict parity.
 - GLM 5.3 as judge can be unstable on borderline answers. Re-grading #229 gave fail/pass/fail, and its rationales come back truncated. The viewer shows any `grades_regrade*.json` as a stability check.
@@ -60,15 +60,15 @@ A task passes only if every checklist item is met. One run each, judged by GLM 5
 | #156 What can a buyer afford to pay? | **Pass 6/6** (₹168) | Fail 0/6 (₹27) | Fail 0/6 (₹5) |
 | #378 3M's stake, on slides | Fail 4/5 (₹49) | Fail 3/5 (₹3) | Fail 3/5 (₹3) |
 | #318 Cost per active hotel member, in an existing deck | **Pass 3/3** (₹55) | **Pass 3/3** (₹3) | **Pass 3/3** (₹5) |
-| #418 Do what the manager's email says | Fail 4/10 (₹72) | Still running | **Pass 10/10** (₹6) |
+| #418 Do what the manager's email says | Fail 4/10 (₹72) | Fail 4/10 (₹2) | **Pass 10/10** (₹6) |
 | #474 Score climate risk by region | Fail 9/10 (₹46) | Fail 9/10 (₹2) | Fail 8/10 (₹4) |
 | #177 Rewrite a purchase agreement to protect the buyer | Fail 6/9 (₹290) | Fail 8/9 (₹8) | Fail 7/9 (₹6) |
 | #66 Oil spill liability memo | Not run | Fail 7/9 (₹4) | Fail 2/9 (₹5) |
-| #354 Who can join the CrowdStrike lawsuit? | Not run | Still running | **Pass 5/5** (₹4) |
-| #389 Who owes child support, and how much? | Not run | Still running | Fail 5/10 (₹25) |
-| **Tasks passed** | 3 of 7 (₹767) | 2 of 7 (₹51) | 4 of 10 (₹73) |
+| #354 Who can join the CrowdStrike lawsuit? | Not run | Not run | **Pass 5/5** (₹4) |
+| #389 Who owes child support, and how much? | Not run | Not run | Fail 5/10 (₹25) |
+| **Tasks passed** | 3 of 7 (₹767) | 2 of 8 (₹52) | 4 of 10 (₹73) |
 
-GLM 5.3 wasn't run on #66 or #354 or #389, so the totals can't be compared directly.
+Not every model ran every task, so the totals can't be compared directly.
 <!-- /results -->
 
 ## Explore trajectories

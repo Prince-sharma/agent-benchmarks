@@ -171,6 +171,8 @@ def build_run(d: Path):
         tid = meta["task"]["task_id"]
         given = {n: open(hf_file(f"task_files/{tid}/{n}"), "rb").read() for n in json.load(open(d / "task_files.json"))}
     files = changes(d / "world_snapshot.zip", d / "final_snapshot.zip", given) if (d / "final_snapshot.zip").exists() else []
+    if (d / "files.json").exists():  # saved list, for runs whose snapshots are gone
+        files = json.load(open(d / "files.json"))
     usage = traj.get("usage") or {}
     log = usage.pop("call_log", None) or []
     pi, pc, po = PRICES[meta["model"]]

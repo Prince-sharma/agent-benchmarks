@@ -63,7 +63,8 @@
   },
   "418": {
    "title": "Do what the manager's email says",
-   "plain": "The request is one line: read the attached email and do part 4. The agent has to find the instructions in the email, clean up a messy product table, and rank car platforms by margin within each stage of product life."
+   "plain": "The request is one line: read the attached email and do part 4. The agent has to find the instructions in the email, clean up a messy product table, and rank car platforms by margin within each stage of product life.",
+   "happened": "All three used the same table of 2,500 products and split on how to average. DeepSeek 1017 took a simple average of each product's margin, as the expert did, and got all ten items. GLM and DeepSeek 1214 weighted margins by sales, which puts different platforms on top, and got four. The email doesn't settle which to use. The mail tool was broken in these runs, but the email was also in the folder as a Word file."
   },
   "474": {
    "title": "Score climate risk by region",
@@ -82,7 +83,8 @@
   },
   "354": {
    "title": "Who can join the CrowdStrike lawsuit?",
-   "plain": "A lawsuit covers people who bought one class of shares between two dates. The agent finds those rules in the court papers, filters a list of trades, and puts the matches in a new spreadsheet."
+   "plain": "A lawsuit covers people who bought one class of shares between two dates. The agent finds those rules in the court papers, filters a list of trades, and puts the matches in a new spreadsheet.",
+   "happened": "Only DeepSeek 1017 was run. It found the dates in the complaint, picked the right people and trades, and passed. It added a sheet to the existing trades file instead of making a new one, and pointed out that the file never says which class of shares was bought."
   },
   "389": {
    "title": "Who owes child support, and how much?",
@@ -91,6 +93,9 @@
   }
  },
  "caveats": {
-  "W127_AH_Task_7__glm5.3": "The mail tool was broken in this run, so the agent could not read email. Later runs use a working one."
+  "W127_AH_Task_7__glm5.3": "The mail tool was broken in this run, so the agent could not read email.",
+  "W127_AH_Task_7__deepseekv4.1-flash-1214": "The mail tool was broken in this run, so the agent could not read email.",
+  "W127_AH_Task_7__deepseekv4.1-flash-1017": "The mail tool was broken in this run, so the agent could not read email.",
+  "Task_yhzc9d1a__deepseekv4.1-flash-1017": "The mail tool was broken in this run, so the agent could not read email."
  }
 }

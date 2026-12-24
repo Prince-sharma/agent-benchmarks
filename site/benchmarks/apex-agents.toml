@@ -3,13 +3,13 @@ slug = "apex-agents"
 name = "APEX-Agents"
 maker = "Mercor"
 question = "Can an agent do a junior banker's, consultant's or lawyer's work?"
-summary = "APEX-Agents gives an AI agent a simulated client project and asks for one piece of professional work. How it works, with 27 replayable runs."
+summary = "APEX-Agents gives an AI agent a simulated client project and asks for one piece of professional work. How it works, with 28 replayable runs."
 card = "The agent is dropped into a project folder of about 166 files, plus mail, chat and calendar, and asked for one thing a boss might want. Even the best model in the paper got everything right in only 24% of attempts."
 lead = "Mercor's benchmark drops an agent into a simulated client project, hands it real-looking files and office apps, and asks for one piece of work that a junior banker, consultant or lawyer would do."
 tasks = 480
-runs = 27
+runs = 28
 graded_by = "An LLM judge"
-explorer_label = "Browse 480 tasks and 27 runs"
+explorer_label = "Browse 480 tasks and 28 runs"
 noindex = true
 tests = """<p>Tasks sit inside 33 <b>worlds</b>. A world is a client engagement that experts role-played for several days, so it comes with the clutter of a real one: about 166 files, email threads, chats and a calendar. The agent reaches all of it through office tools.</p>
 <p>Prompts are short. One asks only whether a ship's cancelling date is 180 days, "just a quick yes or no". The hard part is finding the right document and noticing what the question really turns on.</p>"""
@@ -20,7 +20,7 @@ differences = [
   "The ten newer tasks allow 250 steps, as in the paper. The first three runs stopped at 50, so the unfinished one might have finished with more.",
   "13 of the 480 tasks, with at most one run per model on each. The paper ran all of them 8 times.",
   "Our code sandbox could reach the internet, and one model used it. The paper ran with web access off.",
-  "The harness's mail tool was broken, so we switched to its working alternative. Runs made before that fix are marked in the explorer.",
+  "The harness's mail tool was broken during all our runs. The four runs that tried to read email are marked in the explorer.",
   "GLM 5.3 can't take images on this API. Pictures were replaced with a short note.",
 ]
 withheld = """<p>The dataset is licensed CC BY 4.0, but Mercor asks that it is not scraped or used for training. The explorer here shows every prompt, and shows rubrics and expert answers only for the 13 tasks we ran. The rest are in <a href="https://huggingface.co/datasets/mercor/apex-agents">the original dataset</a>.</p>"""
@@ -65,7 +65,7 @@ rows = [
  [
   "Do what the manager's email says",
   "<span class=\"no\">Fail</span> 4/10",
-  "Still running",
+  "<span class=\"no\">Fail</span> 4/10",
   "<span class=\"ok\">Pass</span> 10/10"
  ],
  [
@@ -89,23 +89,23 @@ rows = [
  [
   "Who can join the CrowdStrike lawsuit?",
   "Not run",
-  "Still running",
+  "Not run",
   "<span class=\"ok\">Pass</span> 5/5"
  ],
  [
   "Who owes child support, and how much?",
   "Not run",
-  "Still running",
+  "Not run",
   "<span class=\"no\">Fail</span> 5/10"
  ],
  [
   "<b>Tasks passed</b>",
   "<b>3 of 7</b>",
-  "<b>2 of 7</b>",
+  "<b>2 of 8</b>",
   "<b>4 of 10</b>"
  ]
 ]
-note = "One run each, judged by GLM 5.3. We skipped 3 tasks for GLM 5.3, so its total isn't directly comparable. Both DeepSeek models are dated versions of DeepSeek V4.1 Flash. Not comparable with the paper."
+note = "One run each, judged by GLM 5.3. Not every model ran every task, so the totals can't be compared directly. Both DeepSeek models are dated versions of DeepSeek V4.1 Flash. Not comparable with the paper."
 
 [[lessons]]
 title = "Following the client's method beat fixing it"

@@ -254,7 +254,7 @@ function renderDetail(){
 const SHORT = {message_in_console:'Chat reply', make_new_doc:'New document', edit_existing_doc:'Edited document', make_new_sheet:'New spreadsheet', edit_existing_sheet:'Edited spreadsheet', make_new_slide_deck:'New slide deck', edit_existing_slide_deck:'Edited slide deck'};
 function renderHome(){
   const sm = S.idx.sample, ts = sm.tasks.map(i => S.idx.tasks[i]);
-  const cell = (t, m) => { const r = t.runs.find(x => x.model === m); return r ? `<td><a href="#/w/${t.world_id}/t/${t.task_id}/r/${r.id}">${passPill(r)}<span class="sub">${r.n_steps} steps · ${mins(r.secs)} · ₹${r.inr.toFixed(r.inr < 10 ? 1 : 0)}</span></a></td>` : `<td class="hint">${m.startsWith('glm') ? 'Not run' : 'Still running'}</td>`; };
+  const cell = (t, m) => { const r = t.runs.find(x => x.model === m); return r ? `<td><a href="#/w/${t.world_id}/t/${t.task_id}/r/${r.id}">${passPill(r)}<span class="sub">${r.n_steps} steps · ${mins(r.secs)} · ₹${r.inr.toFixed(r.inr < 10 ? 1 : 0)}</span></a></td>` : `<td class="hint">Not run</td>`; };
   const tot = m => { const rs = ts.map(t => t.runs.find(r => r.model === m)).filter(Boolean); const p = rs.filter(r => r.criteria && r.passed === r.criteria).length;
     return `<td><b>${p} of ${rs.length} tasks</b><span class="sub">${rs.reduce((a,r) => a + r.passed, 0)} of ${rs.reduce((a,r) => a + r.criteria, 0)} criteria · ₹${rs.reduce((a,r) => a + r.inr, 0).toFixed(0)}</span></td>`; };
   const older = S.idx.tasks.filter(t => t.runs.length && !sm.tasks.includes(t.i));
@@ -265,7 +265,7 @@ function renderHome(){
   <div class="scroll"><table class="g"><thead><tr><th>Task</th><th>Output</th>${sm.models.map(m => `<th>${esc(m)}</th>`).join('')}</tr></thead><tbody>
   ${ts.map(t => `<tr><td><a href="#/w/${t.world_id}/t/${t.task_id}"><b>#${t.i} ${esc(t.note?.title || t.task_name)}</b><span class="sub">${esc(t.domain)}</span></a></td><td>${SHORT[t.expected_output] || esc(t.expected_output)}</td>${sm.models.map(m => cell(t, m)).join('')}</tr>`).join('')}
   <tr><td><b>Total</b></td><td></td>${sm.models.map(tot).join('')}</tr></tbody></table></div>
-  <p class="hint">"Not run" marks tasks we skipped for that model, so the totals can't be compared directly. One run per task, so treat this as a look at behaviour and not a ranking. "Fail 7/8" means seven of eight criteria were met; the benchmark gives no pass for that. ${older.length ? `Earlier single runs: ${older.map(t => `<a href="#/w/${t.world_id}/t/${t.task_id}">#${t.i}</a>`).join(', ')}.` : ''}</p>
+  <p class="hint">"Not run" marks tasks we skipped or stopped for that model, so the totals can't be compared directly. One run per task, so treat this as a look at behaviour and not a ranking. "Fail 7/8" means seven of eight criteria were met; the benchmark gives no pass for that. ${older.length ? `Earlier single runs: ${older.map(t => `<a href="#/w/${t.world_id}/t/${t.task_id}">#${t.i}</a>`).join(', ')}.` : ''}</p>
   ${S.idx.findings.length ? `<h2>What the transcripts showed</h2>${S.idx.findings.map(f => `<div class="card"><b>${esc(f.title)}</b><p style="margin:4px 0">${esc(f.body)}</p><a href="${f.href}">${esc(f.link)}</a></div>`).join('')}` : ''}
   <h2>One run, start to finish</h2>
   <div class="plain"><b>In plain English.</b> Every run gets a brand-new computer with the project on it. When the agent says it is done, we compare the files before and after and hand the difference to the grader.</div>
