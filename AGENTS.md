@@ -34,7 +34,7 @@ Read the folder's `README.md` before changing anything in it.
 
 ## Sarvam API (models, judge, TTS)
 
-- Key: `.env` → `sarvam_token_factory=…` (never print it). OpenAI-compatible base: `https://api.sarvam.ai/v2` (`/chat/completions`, `/responses`; no Anthropic `/messages`). Auth header: `Authorization: Bearer <key>`. TTS: `POST https://api.sarvam.ai/text-to-speech` with `api-subscription-key`.
+- Key: `.env` → `sarvam_token_factory=…`, and a second one in `sarvam_token_factory_backup` (never print them). On HTTP 402, use the backup (`env_keys()` in `apex-agents-pro/video/make_video.py`). OpenAI-compatible base: `https://api.sarvam.ai/v2` (`/chat/completions`, `/responses`; no Anthropic `/messages`). Auth header: `Authorization: Bearer <key>`. TTS: `POST https://api.sarvam.ai/text-to-speech` with `api-subscription-key`.
 - Prices per model (INR per 1M input / cached / output tokens) are in `GET /v2/models`; use them to report cost per task.
 - Usable on this key (checked 2026-12-24): `deepseekv4.1-flash-1214` (newest DeepSeek snapshot), `glm5.3`, `glm5.3-flash`, `deepseekv4.1-flash-1017`, `sarvam-105b`, `gemma4`, `qwen38-27b`. **Not enabled** (provisioned throughput): `deepseekv4-pro`, `kimi-k3.1-pro`, `mimo-v2.6-pro`. `kimi-k3` is retired (404). Re-check with `GET /v2/models` plus a 1-token call.
 - **Gotcha: default output cap is 2,048 tokens, reasoning included**, on both `/chat/completions` and `/responses`. Always set `max_tokens` / `max_output_tokens` (e.g. 32768). Symptoms: agent turns "hit max_tokens limit", judge JSON truncated (`JSONDecodeError`), so every judged item fails and the score collapses. Graders sized for GPT judges (e.g. 6,000 tokens) are too small for GLM's reasoning.

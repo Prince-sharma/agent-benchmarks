@@ -6,7 +6,7 @@ We have run 10 of the 100 public tasks with the newest DeepSeek V4.1 Flash relea
 
 ## Results
 
-Ten tasks, one from each field, one run each. The other 90 are waiting for API credit.
+Ten tasks, one from each field, one run each. We chose not to run the other 90.
 
 | Field | Task | 1214 | Core checks missed | Leaderboard style | 1017 |
 |---|---|---|---|---|---|
@@ -71,10 +71,10 @@ python3 video/gen_traj_scenes.py
 ```
 
 ```bash
-cd ../apex-agents/archipelago/grading && CAPTIONS=1 uv run python ../../../apex-agents-pro/video/make_video.py
+cd ../apex-agents/archipelago/grading && uv run python ../../../apex-agents-pro/video/make_video.py
 ```
 
-`CAPTIONS=1` shows the script as captions with no voice. That is the published version, because the speech API account had no credit. Leave it out to add the voice.
+The voice uses `sarvam_token_factory`, or `sarvam_token_factory_backup` when the first has no credit. `CAPTIONS=1` shows the script as captions with no voice.
 
 ## What's here
 

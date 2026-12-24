@@ -17,7 +17,7 @@ scoring = """<p>A professional in the field wrote 12 to 59 yes-or-no checks for 
 <p>Mercor's leaderboard is stricter. A run that misses any check marked Critical scores zero there. We show both.</p>"""
 differences = [
   "We ran 10 of the 100 public tasks, one from each field, once each. The leaderboard covers 200 tasks, half of them private, with four runs each.",
-  "We ran out of API credit before the other 90. Runs cut short by that are left out, not counted as failures.",
+  "Some runs were cut short when our API credit ran out. They are left out, not counted as failures.",
   "The model used its default thinking effort. Leaderboard models ran at their highest.",
   "The judge is from the same family as the official one, DeepSeek V4.1 Flash, but a dated release served by Sarvam. It is also the family of the model being tested, there and here.",
   "The agent program, tasks and grading code are unchanged.",
@@ -29,10 +29,10 @@ sources = [["Dataset on Hugging Face", "https://huggingface.co/datasets/mercor/a
 [video]
 source = "apex_agents_pro_explainer.mp4"
 file = "apex-agents-pro.mp4"
-minutes = 9
-title = "Watch the walkthrough (captions, no sound)"
+minutes = 7
+title = "Watch the walkthrough"
 about = "How the benchmark works, then four runs replayed: one that goes right, one that guesses, one that talks itself out of the right answer, and one that knows the rule but doesn't use it."
-chapters = [[0, "The question"], [25, "Inside a company"], [62, "What's wrong with the request"], [112, "How it's scored"], [157, "The public leaderboard"], [181, "Replay: it pushes back"], [270, "Replay: a guess becomes a fact"], [346, "Replay: second-guessing the test"], [414, "Replay: right number, wrong field"], [480, "Our results"], [514, "What to take away"]]
+chapters = [[0, "The question"], [21, "Inside a company"], [52, "What's wrong with the request"], [91, "How it's scored"], [125, "The public leaderboard"], [146, "Replay: it pushes back"], [210, "Replay: a guess becomes a fact"], [272, "Replay: second-guessing the test"], [324, "Replay: right number, wrong field"], [376, "Our results"], [398, "What to take away"]]
 
 [results]
 intro = "<p>DeepSeek V4.1 Flash, release 1214, on one task from each field. Seven of the ten also ran on an older release, 1017. Three of the ten runs met every core check.</p>"

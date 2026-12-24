@@ -53,21 +53,23 @@ def chunks(say):
 CAP_PAGE = """<body style="margin:0;width:1920px;height:1080px;background:#16324f;overflow:hidden"><img style="display:block;margin:0 auto;height:908px"><p style="margin:0;height:172px;padding:0 150px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:#fff;font:400 40px/1.35 'Atkinson Hyperlegible',system-ui,sans-serif"></p>"""
 
 
-def env_key():
-    for line in open(ROOT.parent / ".env"):
-        if line.startswith("sarvam_token_factory="):
-            return line.split("=", 1)[1].strip()
-    raise SystemExit("sarvam_token_factory missing in .env")
+def env_keys():
+    """The main key, then the backup: a key that is out of credit (HTTP 402) is skipped."""
+    env = dict(l.strip().split("=", 1) for l in open(ROOT.parent / ".env") if "=" in l)
+    keys = [env[n].strip().strip("\"'") for n in ("sarvam_token_factory", "sarvam_token_factory_backup") if env.get(n)]
+    return keys or sys.exit("sarvam_token_factory missing in .env")
 
 
-def tts(text, key):
+def tts(text, keys):
     h = hashlib.sha1(f"{SPEAKER}|{PACE}|{text}".encode()).hexdigest()[:16]
     p = AUDIO / f"{h}.wav"
     if not p.exists():
-        r = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=120,
-                       headers={"api-subscription-key": key},
-                       json={"text": text, "target_language_code": "en-IN", "model": "bulbul:v3",
-                             "speaker": SPEAKER, "pace": PACE, "speech_sample_rate": 44100})
+        for key in keys:
+            r = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=120,
+                           headers={"api-subscription-key": key},
+                           json={"text": text, "target_language_code": "en-IN", "model": "bulbul:v3",
+                                 "speaker": SPEAKER, "pace": PACE, "speech_sample_rate": 44100})
+            if r.status_code != 402: break
         r.raise_for_status()
         p.write_bytes(b"".join(base64.b64decode(a) for a in r.json()["audios"]))
     return p
@@ -97,7 +99,7 @@ def main():
     spec.loader.exec_module(mod)
     scenes = mod.SCENES
     only = set(sys.argv[1:])  # optionally render a subset of scene ids for previews
-    key = None if CAPTIONS else env_key()
+    keys = [] if CAPTIONS else env_keys()
 
     jobs = []
     with sync_playwright() as pw:
@@ -146,7 +148,7 @@ def main():
             dur = max(2.6, 1.1 + len(seg["say"].split()) / 3.2)
             sound = ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono"]
         else:
-            wav = tts(seg["say"], key)
+            wav = tts(seg["say"], keys)
             dur, sound = duration(wav) + seg.get("pad", 0.45), ["-i", str(wav)]
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", str(frame), *sound,
                         "-af", f"apad=pad_dur={seg.get('pad', 0.45)}", "-t", f"{dur:.3f}",

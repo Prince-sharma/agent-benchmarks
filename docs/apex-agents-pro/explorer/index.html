@@ -445,7 +445,7 @@ async function route(){
     if (page==='c') return await viewCompare(a, mine);
     if (page==='how') return viewHow(a);
     if (page==='results') return viewResults();
-    if (page==='video') return app().innerHTML = `<div class="wrap"><h1>The walkthrough</h1><p class="lead">How the benchmark works, then four runs replayed. It has captions and no sound.</p><video controls preload="metadata" src="../video/apex-agents-pro.mp4"></video></div>`;
+    if (page==='video') return app().innerHTML = `<div class="wrap"><h1>The walkthrough</h1><p class="lead">How the benchmark works, then four runs replayed.</p><video controls preload="metadata" src="../video/apex-agents-pro.mp4"></video></div>`;
     if (page==='requests') return viewRequests();
     viewWorlds();
   } catch (e) { console.error(e); app().innerHTML = `<div class="wrap"><h1>That page didn't load</h1><p>The address may be wrong. <a href="#/">Pick a world from the list</a>.</p></div>`; }
