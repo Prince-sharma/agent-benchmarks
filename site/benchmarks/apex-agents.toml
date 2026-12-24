@@ -3,13 +3,13 @@ slug = "apex-agents"
 name = "APEX-Agents"
 maker = "Mercor"
 question = "Can an agent do a junior banker's, consultant's or lawyer's work?"
-summary = "APEX-Agents gives an AI agent a simulated client project and asks for one piece of professional work. How it works, with three replayable runs."
+summary = "APEX-Agents gives an AI agent a simulated client project and asks for one piece of professional work. How it works, with 27 replayable runs."
 card = "The agent is dropped into a project folder of about 166 files, plus mail, chat and calendar, and asked for one thing a boss might want. Even the best model in the paper got everything right in only 24% of attempts."
 lead = "Mercor's benchmark drops an agent into a simulated client project, hands it real-looking files and office apps, and asks for one piece of work that a junior banker, consultant or lawyer would do."
 tasks = 480
-runs = 3
+runs = 27
 graded_by = "An LLM judge"
-explorer_label = "Browse 480 tasks and 3 runs"
+explorer_label = "Browse 480 tasks and 27 runs"
 noindex = true
 tests = """<p>Tasks sit inside 33 <b>worlds</b>. A world is a client engagement that experts role-played for several days, so it comes with the clutter of a real one: about 166 files, email threads, chats and a calendar. The agent reaches all of it through office tools.</p>
 <p>Prompts are short. One asks only whether a ship's cancelling date is 180 days, "just a quick yes or no". The hard part is finding the right document and noticing what the question really turns on.</p>"""
@@ -17,32 +17,111 @@ scoring = """<p>Each task has 1 to 10 yes-or-no criteria written by an expert. A
 <p>The paper's headline number, Pass@1, is the share of single attempts that pass. It also reports Pass^8, where all eight attempts must pass. The top score there is 13%.</p>"""
 differences = [
   "Models ran on Sarvam's API, and GLM 5.3 was the judge. The paper used Gemini 3 Flash as judge.",
-  "We allowed 50 steps for each run. The paper allows 250, so our unfinished run might have finished there.",
-  "One run per task on 3 of the 480 tasks. The paper ran all of them 8 times.",
+  "The ten newer tasks allow 250 steps, as in the paper. The first three runs stopped at 50, so the unfinished one might have finished with more.",
+  "13 of the 480 tasks, with at most one run per model on each. The paper ran all of them 8 times.",
   "Our code sandbox could reach the internet, and one model used it. The paper ran with web access off.",
+  "The harness's mail tool was broken, so we switched to its working alternative. Runs made before that fix are marked in the explorer.",
+  "GLM 5.3 can't take images on this API. Pictures were replaced with a short note.",
 ]
-withheld = """<p>The dataset is licensed CC BY 4.0, but Mercor asks that it is not scraped or used for training. The explorer here shows every prompt, and shows rubrics and expert answers only for the three tasks we ran. The rest are in <a href="https://huggingface.co/datasets/mercor/apex-agents">the original dataset</a>.</p>"""
-facts = [["Domains", "Investment banking, consulting, corporate law"], ["Tools", "63, across 9 office apps"], ["Step limit", "250 officially, 50 here"], ["Best official score", "24.0% Pass@1 (Gemini 3 Flash, paper v3)"]]
+withheld = """<p>The dataset is licensed CC BY 4.0, but Mercor asks that it is not scraped or used for training. The explorer here shows every prompt, and shows rubrics and expert answers only for the 13 tasks we ran. The rest are in <a href="https://huggingface.co/datasets/mercor/apex-agents">the original dataset</a>.</p>"""
+facts = [["Domains", "Investment banking, consulting, corporate law"], ["Tools", "63, across 9 office apps"], ["Step limit", "250 (50 in our first three runs)"], ["Best official score", "24.0% Pass@1 (Gemini 3 Flash, paper v3)"]]
 sources = [["Paper: APEX-Agents (arXiv 2601.14242)", "https://arxiv.org/abs/2601.14242"], ["Dataset on Hugging Face", "https://huggingface.co/datasets/mercor/apex-agents"], ["Archipelago, the test harness", "https://github.com/Mercor-Intelligence/archipelago"]]
 
 [video]
 source = "apex_agents_explainer.mp4"
 file = "apex_agents_explainer.mp4"
 minutes = 13
-about = "Slides explain the benchmark, then three runs are replayed step by step."
+about = "Slides explain the benchmark, then our first three runs are replayed step by step. The ten newer tasks are in the explorer."
 chapters = [[0, "What it is"], [49, "Inside a world"], [122, "One task, start to finish"], [159, "The harness"], [199, "Can you trust an LLM judge?"], [234, "Official results"], [349, "Replay: a yes-or-no law question"], [468, "Replay: the run that never finished"], [610, "Replay: right number, wrong headline"], [755, "Takeaways"]]
 
 [results]
-intro = "<p>We ran three tasks, each with a different model. That is enough to see how the benchmark behaves, and far too few to rank the models.</p>"
-head = ["Task", "Model", "Steps", "Result"]
-num = [2]
+intro = "<p>We picked ten varied tasks and ran three models on them. A task passes only if every checklist item is met; the fraction is the share met.</p>"
+head = ["Task", "GLM 5.3", "DeepSeek 1214", "DeepSeek 1017"]
 rows = [
-  ["Law: is the cancelling date 180 days?", "GLM 5.3", "11", '<span class="ok">Pass</span>'],
-  ["Banking: a P/E ratio from the DCF model", "Sarvam 105B", "50", '<span class="no">No answer</span>'],
-  ["Banking: share performance against peers", "DeepSeek V4.1 Flash", "16", '<span class="no">Fail</span>'],
+ [
+  "Merger maths: who gains per share?",
+  "<span class=\"ok\">Pass</span> 8/8",
+  "<span class=\"ok\">Pass</span> 8/8",
+  "<span class=\"ok\">Pass</span> 8/8"
+ ],
+ [
+  "What can a buyer afford to pay?",
+  "<span class=\"ok\">Pass</span> 6/6",
+  "<span class=\"no\">Fail</span> 0/6",
+  "<span class=\"no\">Fail</span> 0/6"
+ ],
+ [
+  "3M's stake, on slides",
+  "<span class=\"no\">Fail</span> 4/5",
+  "<span class=\"no\">Fail</span> 3/5",
+  "<span class=\"no\">Fail</span> 3/5"
+ ],
+ [
+  "Cost per active hotel member, in an existing deck",
+  "<span class=\"ok\">Pass</span> 3/3",
+  "<span class=\"ok\">Pass</span> 3/3",
+  "<span class=\"ok\">Pass</span> 3/3"
+ ],
+ [
+  "Do what the manager's email says",
+  "<span class=\"no\">Fail</span> 4/10",
+  "Still running",
+  "<span class=\"ok\">Pass</span> 10/10"
+ ],
+ [
+  "Score climate risk by region",
+  "<span class=\"no\">Fail</span> 9/10",
+  "<span class=\"no\">Fail</span> 9/10",
+  "<span class=\"no\">Fail</span> 8/10"
+ ],
+ [
+  "Rewrite a purchase agreement to protect the buyer",
+  "<span class=\"no\">Fail</span> 6/9",
+  "<span class=\"no\">Fail</span> 8/9",
+  "<span class=\"no\">Fail</span> 7/9"
+ ],
+ [
+  "Oil spill liability memo",
+  "Not run",
+  "<span class=\"no\">Fail</span> 7/9",
+  "<span class=\"no\">Fail</span> 2/9"
+ ],
+ [
+  "Who can join the CrowdStrike lawsuit?",
+  "Not run",
+  "Still running",
+  "<span class=\"ok\">Pass</span> 5/5"
+ ],
+ [
+  "Who owes child support, and how much?",
+  "Not run",
+  "Still running",
+  "<span class=\"no\">Fail</span> 5/10"
+ ],
+ [
+  "<b>Tasks passed</b>",
+  "<b>3 of 7</b>",
+  "<b>2 of 7</b>",
+  "<b>4 of 10</b>"
+ ]
 ]
-note = "One run each, judged by GLM 5.3. Not comparable with the paper."
+note = "One run each, judged by GLM 5.3. We skipped 3 tasks for GLM 5.3, so its total isn't directly comparable. Both DeepSeek models are dated versions of DeepSeek V4.1 Flash. Not comparable with the paper."
 
+[[lessons]]
+title = "Following the client's method beat fixing it"
+body = "On a buyout task, all three models noticed what looked like mistakes in the client's spreadsheet. GLM kept to the client's method and passed. DeepSeek 1214 wrote \"there's a risk the grader expects the as-built numbers\", corrected them anyway, and scored 0 of 6."
+href = "explorer/#/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/172"
+link = "Read the moment it decided"
+[[lessons]]
+title = "An ambiguous phrase cost all three"
+body = "A climate task asked for \"the standard deviation of all the overall risk scores\". Every model gave one per continent. The expert wanted a single figure. When every run misses the same item, check the wording before blaming the models."
+href = "explorer/#/t/task_d06ed610563a4dcebc39edbb17b1b757/r/World126_EFA_01__deepseekv4.1-flash-1214/s/15"
+link = "Read how DeepSeek 1214 took it"
+[[lessons]]
+title = "Thinking in circles"
+body = "On a child support task, DeepSeek 1017 filled three whole replies of 100,000 tokens going back and forth over how to count one parent's income. In the third, it repeated the same doubt 214 times. Then it told itself to stop, and got the amount wrong."
+href = "explorer/#/t/task_490216c0e06748fe84c5c0aa59360cba/r/LawWorld417_NAF_02__deepseekv4.1-flash-1017/s/18"
+link = "See the third loop"
 [[lessons]]
 title = "The right number, in the wrong place"
 body = "The expert answer was 28.61%. DeepSeek worked that out, but opened with 36.40% and offered 28.61% as an alternative reading. The judge failed it. When we asked the same judge to grade the same answer twice more, it passed once and failed once."

@@ -256,6 +256,9 @@ def check():
 
 def main():
     bs = sorted((tomllib.loads(p.read_text()) for p in (SITE / "benchmarks").glob("*.toml")), key=lambda b: b["order"], reverse=True)
+    need = [ROOT / b["slug"] / "video" / b["video"].get("public", b["video"]["source"]) for b in bs] + [ROOT / b["slug"] / "viewer/data/index.json" for b in bs]
+    if gone := [str(p.relative_to(ROOT)) for p in need if not p.exists()]:  # check first: the next line empties docs/
+        sys.exit("Missing, so nothing was built:\n  " + "\n  ".join(gone) + "\nA published video can be recovered with: git show HEAD:docs/<benchmark>/video/<file> > <path above>")
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE / "assets", OUT / "assets")
     (OUT / ".nojekyll").touch()

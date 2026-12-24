@@ -3,17 +3,19 @@
 Collect APEX-Agents dataset metadata (all worlds/tasks from HF) + local runs (../runs/*)
 into viewer/data/ so index.html can browse: Worlds -> Tasks -> Runs -> Trajectory steps.
 
-Run:  python3 viewer/build.py     (needs HF login for the gated dataset)
+Run:  cd archipelago/grading && uv run python ../../viewer/build.py     (needs HF login for the gated dataset)
 """
 
 import json
-import zipfile
 from pathlib import Path
+
+from deliverables import changes
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "runs"
 DATA = Path(__file__).resolve().parent / "data"
 HF_DATASET = "mercor/apex-agents"
+PRICES = json.loads((ROOT / "notes" / "prices_inr.json").read_text())  # INR per 1M tokens: input, cached, output
 
 
 def hf_file(name):
@@ -164,14 +166,18 @@ def build_run(d: Path):
             verdicts.append({"criteria": rubric.get(vr["verifier_id"], vr["verifier_id"]),
                              "score": vr.get("score"),
                              "rationale": _rationale(v)})
-    final_files = []
-    fz = d / "final_snapshot.zip"
-    if fz.exists():
-        world = set(json.load(open(d / "world_files.json"))) if (d / "world_files.json").exists() else set()
-        with zipfile.ZipFile(fz) as z:
-            names = [n for n in z.namelist() if not n.endswith("/")]
-        final_files = [{"path": n, "new": n not in world} for n in names]
+    given = {}
+    if (d / "task_files.json").exists():
+        tid = meta["task"]["task_id"]
+        given = {n: open(hf_file(f"task_files/{tid}/{n}"), "rb").read() for n in json.load(open(d / "task_files.json"))}
+    files = changes(d / "world_snapshot.zip", d / "final_snapshot.zip", given) if (d / "final_snapshot.zip").exists() else []
     usage = traj.get("usage") or {}
+    log = usage.pop("call_log", None) or []
+    pi, pc, po = PRICES[meta["model"]]
+    cached = usage.get("cached_tokens") or 0
+    inr = ((usage.get("prompt_tokens") or 0) - cached) * pi / 1e6 + cached * pc / 1e6 + (usage.get("completion_tokens") or 0) * po / 1e6
+    limit = meta.get("max_tokens")
+    cut_off = sum(1 for c in log if limit and (c.get("completion_tokens") or 0) >= limit)
     return {
         "id": d.name,
         "task_id": meta["task"]["task_id"],
@@ -188,7 +194,10 @@ def build_run(d: Path):
         "steps": steps,
         "world_files": json.load(open(d / "world_files.json")) if (d / "world_files.json").exists() else [],
         "task_files": json.load(open(d / "task_files.json")) if (d / "task_files.json").exists() else [],
-        "final_files": [f for f in final_files if f["new"] and "/." not in "/" + f["path"]],
+        "files": files,
+        "inr": round(inr, 2),
+        "cut_off": cut_off,
+        "max_steps": meta.get("max_steps", 50),
         "regrades": [json.load(open(g)).get("scoring_results", {}).get("final_score") for g in sorted(d.glob("grades_regrade*.json"))],
         "started_at": meta.get("started_at"),
     }
@@ -200,21 +209,30 @@ def main():
     tasks = json.load(open(hf_file("tasks_and_rubrics.json")))
     worlds = json.load(open(hf_file("world_descriptions.json")))
 
+    notes = json.loads((Path(__file__).resolve().parent / "notes.json").read_text())
     runs_by_task = {}
     for d in sorted(RUNS.glob("*")) if RUNS.exists() else []:
-        if not (d / "meta.json").exists():
-            continue
+        if not (d / "meta.json").exists() or not json.load(open(d / "meta.json")).get("finished_at"):
+            continue  # not a run, or still going
         try:
             r = build_run(d)
         except Exception as e:  # keep the viewer usable if one run is half-written
             print("skip", d.name, e)
             continue
+        r["caveat"] = notes["caveats"].get(d.name)
         json.dump(r, open(DATA / "runs" / f"{d.name}.json", "w"))
         runs_by_task.setdefault(r["task_id"], []).append(
             {"id": r["id"], "model": r["model"], "status": r["status"], "score": r["score"],
-             "n_steps": len(r["steps"]), "n_calls": sum(len(s["calls"]) for s in r["steps"])})
+             "verdicts": [v["score"] >= .999 for v in r["verdicts"]] or None,
+             "passed": sum(v["score"] >= .999 for v in r["verdicts"]), "criteria": len(r["verdicts"]),
+             "secs": r["time_elapsed"], "inr": r["inr"], "cut_off": r["cut_off"], "max_steps": r["max_steps"],
+             "n_files": len(r["files"]), "n_steps": len(r["steps"]), "n_calls": sum(len(s["calls"]) for s in r["steps"])})
 
+    for f in (DATA / "runs").glob("*.json"):
+        if not (RUNS / f.stem).exists():
+            f.unlink()
     index = {
+        "sample": notes["sample"], "findings": notes["findings"],
         "worlds": [{"world_id": w["world_id"], "world_name": w["world_name"], "domain": w["domain"],
                     "description": w["world_description"], "apps": [a["service_name"] for a in w.get("apps", [])]}
                    for w in worlds],
@@ -223,6 +241,7 @@ def main():
                    "gold_response": t.get("gold_response"), "gold_response_type": t.get("gold_response_type"),
                    "has_input_files": bool(t.get("task_input_files")),
                    "rubric": [r["criteria"] for r in t["rubric"]],
+                   "note": notes["tasks"].get(str(i)),
                    "runs": runs_by_task.get(t["task_id"], [])}
                   for i, t in enumerate(tasks)],
     }

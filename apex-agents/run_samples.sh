@@ -9,4 +9,4 @@ else
   run 16 sarvam-105b
   run 229 deepseekv4.1-flash-1017
 fi
-(cd archipelago/agents && uv run python ../../viewer/build.py 2>&1 | grep viewer)
+(cd archipelago/grading && uv run python ../../viewer/build.py 2>&1 | grep viewer)

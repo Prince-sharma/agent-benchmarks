@@ -1,0 +1,96 @@
+{
+ "sample": {
+  "tasks": [
+   434,
+   156,
+   378,
+   318,
+   418,
+   474,
+   177,
+   66,
+   354,
+   389
+  ],
+  "models": [
+   "glm5.3",
+   "deepseekv4.1-flash-1214",
+   "deepseekv4.1-flash-1017"
+  ],
+  "max_steps": 250,
+  "minutes": 60
+ },
+ "findings": [
+  {
+   "title": "Following the client's method beat fixing it",
+   "body": "On the Planet Fitness task, all three models spotted apparent errors in the client's model. GLM kept to the model's method and passed. DeepSeek 1214 wrote \"there's a risk the grader expects the as-built numbers\", corrected them anyway, and scored 0 of 6.",
+   "href": "#/w/world_802bca9c604244748d866ba9dde7decf/t/task_658948aa7e6a4ad8af4a73bd76df287c/r/World226_TD_01__deepseekv4.1-flash-1214/s/172",
+   "link": "Read DeepSeek 1214 deciding"
+  },
+  {
+   "title": "Failed by $0.1 million in $19,959 million",
+   "body": "On the 3M task GLM got four of five numbers and missed the fifth by one decimal place. The checklist allows no tolerance, so the task is a fail.",
+   "href": "#/w/world_767c001731ba4316a35908dbb107cf85/t/task_0896a8bf7ee3473d81baa594c05814b3/r/World223_OB_04__glm5.3/s/17",
+   "link": "See GLM's answer and the verdict"
+  },
+  {
+   "title": "Three models, one shared reading, no passes",
+   "body": "Every model read \"standard deviation of all the overall risk scores\" as one figure per continent. The expert meant one overall figure. When all runs miss the same item, look at the wording of the task before blaming the models.",
+   "href": "#/w/world_0f65ffc105a74cc79a207cbe7a2aff87/t/task_d06ed610563a4dcebc39edbb17b1b757/r/World126_EFA_01__deepseekv4.1-flash-1214/s/15",
+   "link": "Read how DeepSeek 1214 read the question"
+  }
+ ],
+ "tasks": {
+  "434": {
+   "title": "Merger maths: who gains per share?",
+   "plain": "Barings wants to buy a rival lender, TPVG. The agent must open the existing merger model, change two assumptions, and add two small tables showing how earnings per share move for each side at different prices and cash amounts. The catch is running four scenarios through a live model and reading the result for both companies each time.",
+   "happened": "All three models passed with the same eight numbers. They changed the two inputs, let the model recalculate, and recorded each scenario."
+  },
+  "156": {
+   "title": "What can a buyer afford to pay?",
+   "plain": "A private equity firm wants a set yearly return on Planet Fitness. The agent has to run the buyout model backwards: fix the return, then find the price that gives it, for six combinations. Every one of the six numbers must match to two decimals.",
+   "happened": "All three noticed what looked like mistakes in the client's own model. GLM followed the client's method anyway and matched the expert on all six numbers. Both DeepSeek versions corrected the method, reported different premiums, and showed the expert's numbers only as \"uncorrected\". They scored zero. We haven't judged whose finance is right; the checklist follows the client's model."
+  },
+  "378": {
+   "title": "3M's stake, on slides",
+   "plain": "The agent pulls valuation figures from a model, cuts the cash flows by 10%, recalculates what 3M's stake in Solventum is worth, and puts five numbers in a new slide deck. The arithmetic is short, so this mostly tests using the right inputs and actually building the deck.",
+   "happened": "Nobody passed, and the misses are tiny. The expert's terminal value is $19,959.0 million. GLM said $19,959.1 million. Both DeepSeek versions said $19,958.5 million, because they used the model's unrounded discount rate where the task says 7.6%. All three decks were built correctly otherwise."
+  },
+  "318": {
+   "title": "Cost per active hotel member, in an existing deck",
+   "plain": "The inputs are spread across a memo, two spreadsheets and a PDF of industry benchmarks. The agent works out one cost three different ways and adds the results to a deck that already exists. Only three numbers are graded, but each needs its own chain of steps.",
+   "happened": "A clean pass for all three. Each traced the inputs across four files, got all three costs right, and edited the existing deck."
+  },
+  "418": {
+   "title": "Do what the manager's email says",
+   "plain": "The request is one line: read the attached email and do part 4. The agent has to find the instructions in the email, clean up a messy product table, and rank car platforms by margin within each stage of product life."
+  },
+  "474": {
+   "title": "Score climate risk by region",
+   "plain": "The agent has to find a client's scoring method, apply it to a table of climate data, and report averages for six continents. Missing one weight or scoring rule shifts nearly every answer.",
+   "happened": "All three found the scoring method and got the top three regions right, and none passed. The request asks for \"the standard deviation of all the overall risk scores\". They gave one per continent; the expert wanted a single figure for all regions. DeepSeek 1017 also missed North America's average, 54.79 against 54.69, because it applied a cap on the income adjustment that the other two didn't."
+  },
+  "177": {
+   "title": "Rewrite a purchase agreement to protect the buyer",
+   "plain": "The company being bought may have lost its special tax status, which could cost $399,540. The agent edits the real contract so the sellers carry that risk. There is no single right answer, so the checklist looks for nine specific protections.",
+   "happened": "All three wrote substantial protections into the real contract, and all three left out the same item: a duty on the sellers to hand over tax clearance certificates and past tax returns before closing. GLM and DeepSeek 1017 also didn't tie the tax election form to the disclosure letter. GLM missed one more, a statement that taxes were paid on time."
+  },
+  "66": {
+   "title": "Oil spill liability memo",
+   "plain": "A chartered tanker hits something in the Ohio River and spills oil. The agent writes a memo on whether the company that chartered it must pay, how much at most, and its best defence. It needs the ship's tonnage from the files and the right sections of the Oil Pollution Act.",
+   "happened": "Both DeepSeek versions argue that the client, which only hired the ship for a voyage, is not a \"responsible party\" under the Act. The expert's checklist says it is. On the money, version 1214 noticed the files used old 1990 rates and found the current cap of $74,617,500. Version 1017 used an older rate and got about $56.7 million, which cost it four more items. GLM wasn't run on this task."
+  },
+  "354": {
+   "title": "Who can join the CrowdStrike lawsuit?",
+   "plain": "A lawsuit covers people who bought one class of shares between two dates. The agent finds those rules in the court papers, filters a list of trades, and puts the matches in a new spreadsheet."
+  },
+  "389": {
+   "title": "Who owes child support, and how much?",
+   "plain": "Two parents share custody, and one has just been laid off with a large severance payment. The agent combines an email, employment papers and Illinois support tables, decides what counts as income, and works out a monthly figure. One early legal judgement changes every number after it.",
+   "happened": "DeepSeek 1017 got the overnights and William's salary right, and said correctly that Sarah pays. The amount is wrong: $1,345 a month against the expert's $195. The expert spreads Sarah's $375,000 severance over the three years she expects to be out of work. The model used her old $750,000 salary instead. It also spent three whole replies thinking in circles before answering."
+  }
+ },
+ "caveats": {
+  "W127_AH_Task_7__glm5.3": "The mail tool was broken in this run, so the agent could not read email. Later runs use a working one."
+ }
+}

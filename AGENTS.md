@@ -60,6 +60,11 @@ Read the folder's `README.md` before changing anything in it.
 - Before publishing a finding, look up every detail in the data again (which channel, which amount, which turn). Two confident errors on AutomationBench were caught only that way.
 - Re-check each trap's right answer against the grader's checks, not only the emails. A later message in another app can change it.
 - macOS has no `timeout` command.
+- **Count errors per tool after the first runs.** On APEX every mail call failed, for every model, and it looked like model weakness until the errors were grouped by tool. If one tool never succeeds, suspect the harness.
+- **Test image input per model.** GLM 5.3 takes text only on this API and crashes a run when a tool returns an image. Put a relay in front (`apex-agents/tools/text_only_proxy.py`).
+- **Looping isn't the same as running out of room.** Before re-running a cut-off reply with a higher limit, count unique sentences. A reply that repeats the same few hundred sentences won't be helped by more tokens.
+- Put a timeout and retries around judge calls. One hung call can hold a lane for an hour.
+- When you rerun runs hit by a setup fault, rerun the ones that passed too, and keep the first attempts.
 
 ## Harbor tips (if the next benchmark uses Harbor)
 

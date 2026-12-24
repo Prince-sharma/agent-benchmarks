@@ -8,15 +8,20 @@ writes everything to apex-agents/runs/<task_name>__<model>/ for the trajectory v
 Usage (from apex-agents/):
     ./run.sh 368                         # task index, default model glm5.3
     ./run.sh 368 sarvam-105b
-    ./run.sh task_abc... deepseekv4.1-flash-1017 --judge glm5.3 --max-steps 40
+    ./run.sh task_abc... deepseekv4.1-flash-1214 --judge glm5.3 --max-steps 40 --port 8081
+
+Each run gets its own container named apex-env-<port>, so runs on different ports can go side by side.
+Build the image once first: (cd archipelago/environment && docker compose build)
 """
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import uuid
 import zipfile
@@ -32,6 +37,9 @@ sys.path.insert(0, str(HF_EXAMPLE))
 import main as hf  # noqa: E402  (reuse populate/start/snapshot helpers)
 
 HF_DATASET = "mercor/apex-agents"
+IMAGE = "environment-environment:latest"
+TEXT_ONLY = {"glm5.3", "deepseekv4-pro"}  # reject images: see tools/text_only_proxy.py
+CONTEXT_WINDOW = 1_048_576  # GLM 5.3 and DeepSeek V4.1 Flash on Sarvam; the harness doesn't know these names
 
 
 def log(m):
@@ -44,12 +52,34 @@ def load_tasks():
     return tasks, worlds
 
 
+def docker(*args, **kw):
+    return subprocess.run(["docker", *args], capture_output=True, text=True, **kw)
+
+
+def start_environment(port):
+    """A fresh container per run, so state from a previous run never leaks."""
+    name = f"apex-env-{port}"
+    docker("rm", "-f", name)
+    r = docker("run", "-d", "--name", name, "-p", f"127.0.0.1:{port}:8080",
+               "--env-file", str(ARCH / "environment" / ".env"), IMAGE)
+    if r.returncode:
+        sys.exit(f"container failed to start: {r.stderr}")
+    hf.ENV_URL = f"http://localhost:{port}"
+    if not hf.wait_for_health(hf.ENV_URL):
+        sys.exit(f"environment never became healthy: {docker('logs', '--tail', '40', name).stderr}")
+    return name
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("task", help="task index (0-479) or task_id")
     ap.add_argument("model", nargs="?", default="glm5.3", help="Sarvam model id (see GET /v2/models)")
     ap.add_argument("--judge", default="glm5.3", help="Sarvam model id used as LLM judge")
-    ap.add_argument("--max-steps", type=int, default=50)
+    ap.add_argument("--max-steps", type=int, default=250, help="the paper's cap is 250")
+    ap.add_argument("--max-tokens", type=int, default=100_000, help="output cap per model turn, reasoning included")
+    ap.add_argument("--timeout", type=int, default=3600, help="agent wall clock, seconds")
+    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--out", type=Path, default=ROOT / "runs", help="folder for run output")
     a = ap.parse_args()
 
     tasks, worlds = load_tasks()
@@ -58,24 +88,25 @@ def main():
     model = f"openai/{a.model}"
     judge = f"openai/{a.judge}"
 
-    out = ROOT / "runs" / f"{task['task_name'].replace(' ', '_')}__{a.model}"
+    out = a.out / f"{task['task_name'].replace(' ', '_')}__{a.model}"
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     trajectory_id = f"hf_{task['task_id']}_{uuid.uuid4().hex[:8]}"
 
     json.dump({"task": task, "world": world, "model": a.model, "judge": a.judge,
+               "max_steps": a.max_steps, "max_tokens": a.max_tokens, "judge_max_tokens": 65536,
                "task_index": tasks.index(task), "started_at": time.time()},
               open(out / "meta.json", "w"), indent=2)
 
     log(f"Task {task['task_name']} | {task['domain']} | {world['world_name']} | model={model}")
 
-    hf.ENVIRONMENT_DIR = ARCH / "environment"
-    hf.start_environment()  # always fresh so state from a previous run never leaks
+    container = start_environment(a.port)
 
     log("Downloading + populating world snapshot")
     world_zip = out / "world_snapshot.zip"
-    shutil.copy(hf_hub_download(HF_DATASET, f"world_files_zipped/{task['world_id']}.zip", repo_type="dataset"), world_zip)
+    # Link, don't copy: worlds run to 700 MB and several models share one.
+    os.symlink(os.path.realpath(hf_hub_download(HF_DATASET, f"world_files_zipped/{task['world_id']}.zip", repo_type="dataset")), world_zip)
     with tempfile.TemporaryDirectory() as tmp:
         zipfile.ZipFile(world_zip).extractall(tmp)
         # record the file tree the agent starts with (for the viewer)
@@ -98,6 +129,9 @@ def main():
     optional = {"edgar_sec": "Edgar SEC", "fmp_server": "FMP"}
     mcp["mcpServers"] = {k: v for k, v in mcp["mcpServers"].items()
                          if k not in optional or optional[k] in apps}
+    # At harness commit 888cfee the combined mail tool rejects its own replies ("Output validation error"),
+    # so no email can be read. The server's separate tools (list_mails, read_mail, ...) work.
+    mcp["mcpServers"]["mail_server"]["env"]["USE_INDIVIDUAL_TOOLS"] = "true"
     log(f"Configuring MCP servers: {list(mcp['mcpServers'])}")
     httpx.post(f"{hf.ENV_URL}/apps", json=mcp, timeout=600).raise_for_status()
 
@@ -105,11 +139,20 @@ def main():
     msgs = [{"role": "system", "content": sys_prompt}, {"role": "user", "content": task["prompt"]}]
     json.dump(msgs, open(out / "initial_messages.json", "w"), indent=2)
     agent_cfg = json.load(open(HF_EXAMPLE / "agent_config.json"))
-    agent_cfg["agent_config_values"]["max_steps"] = a.max_steps
+    agent_cfg["agent_config_values"] = {"max_steps": a.max_steps, "wall_clock_timeout_sec": a.timeout,
+                                        "context_window_tokens": CONTEXT_WINDOW}
+    json.dump({"max_tokens": a.max_tokens}, open(out / "agent_extra_args.json", "w"))
     json.dump(agent_cfg, open(out / "agent_config.json", "w"), indent=2)
 
     traj = out / "trajectory.json"
     log("Running agent ...")
+    env = dict(os.environ)
+    if a.model in TEXT_ONLY:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from text_only_proxy import serve
+        proxy = serve()
+        threading.Thread(target=proxy.serve_forever, daemon=True).start()
+        env["OPENAI_API_BASE"] = env["OPENAI_BASE_URL"] = f"http://127.0.0.1:{proxy.server_port}/v2"
     t0 = time.time()
     subprocess.run(["uv", "run", "python", "-m", "runner.main",
                     "--trajectory-id", trajectory_id,
@@ -117,7 +160,8 @@ def main():
                     "--mcp-gateway-url", f"{hf.ENV_URL}/mcp/",
                     "--agent-config", str(out / "agent_config.json"),
                     "--orchestrator-model", model,
-                    "--output", str(traj)], cwd=ARCH / "agents")
+                    "--orchestrator-extra-args", str(out / "agent_extra_args.json"),
+                    "--output", str(traj)], cwd=ARCH / "agents", env=env)
     agent_secs = time.time() - t0
     status = json.load(open(traj)).get("status") if traj.exists() else None
     log(f"Agent status: {status} ({agent_secs:.0f}s)")
@@ -131,6 +175,7 @@ def main():
                 f.write(c)
     final_zip = hf.tar_gz_to_zip(final_tgz)
     final_tgz.unlink()
+    docker("rm", "-f", container)
 
     if status == "completed":
         verifiers = [{"verifier_id": c["verifier_id"], "verifier_version": 1, "world_id": task["world_id"],
@@ -139,10 +184,10 @@ def main():
                       "verifier_index": i, "verifier_dependencies": None}
                      for i, c in enumerate(task["rubric"])]
         json.dump(verifiers, open(out / "verifiers.json", "w"), indent=2)
-        json.dump({"llm_judge_model": judge, "llm_judge_extra_args": None},
+        json.dump({"llm_judge_model": judge, "llm_judge_extra_args": {"max_tokens": 65536}},
                   open(out / "grading_settings.json", "w"), indent=2)
         log(f"Grading with judge {judge} ...")
-        subprocess.run(["uv", "run", "python", "-m", "runner.main",
+        cmd = ["uv", "run", "python", "-m", "runner.main",
                         "--grading-run-id", f"gr_{uuid.uuid4().hex[:8]}",
                         "--trajectory-id", trajectory_id,
                         "--initial-snapshot", str(world_zip),
@@ -152,7 +197,15 @@ def main():
                         "--verifiers", str(out / "verifiers.json"),
                         "--eval-configs", str(HF_EXAMPLE / "eval_configs.json"),
                         "--scoring-config", str(HF_EXAMPLE / "scoring_config.json"),
-                        "--output", str(out / "grades.json")], cwd=ARCH / "grading")
+                        "--output", str(out / "grades.json")]
+        # Now and then a judge call never returns, and the harness waits an hour for it.
+        for attempt in range(4):
+            try:
+                subprocess.run(cmd, cwd=ARCH / "grading", timeout=420)
+            except subprocess.TimeoutExpired:
+                log(f"Grading hung, attempt {attempt + 1}")
+            if (out / "grades.json").exists():
+                break
         if (out / "grades.json").exists():
             g = json.load(open(out / "grades.json"))
             log(f"FINAL SCORE: {g.get('scoring_results', {}).get('final_score')}")

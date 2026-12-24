@@ -11,7 +11,7 @@ pages = ["", "guide/"] + [f"{p.parent.name}/" for p in sorted(D.glob("*/index.ht
 deep = sorted({B + re.sub(r"^(\.\./)+", "", u) if u.startswith("../") or pg == D / "index.html" else B + f"{pg.parent.name}/" + u
                for pg in [D / "index.html", *D.glob("*/index.html")] for u in re.findall(r'href="([^"]*explorer/[^"]*)"', pg.read_text())})
 explorer_views = [B + f"revenuebench/explorer/#/{x}" for x in ("", "tasks", "t/size-pipeline-coverage/rubric", "t/assess-new-hire-ramp/live", "r/settle-account-ownership__glm5.3/g", "cmp/run-discovery-and-demo", "video")] \
-    + [B + f"automationbench/explorer/#/{x}" for x in ("tasks", "runs", "video")] + [B + "apex-agents/explorer/#/t/task_0b9134a634c14f24a6c256d034a6c130"]
+    + [B + f"automationbench/explorer/#/{x}" for x in ("tasks", "runs", "video")] + [B + f"apex-agents/explorer/#/{x}" for x in ("", "t/task_0b9134a634c14f24a6c256d034a6c130", "t/task_490216c0e06748fe84c5c0aa59360cba")]
 bad = []
 
 

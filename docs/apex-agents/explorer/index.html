@@ -32,7 +32,7 @@ input[type=search]{width:260px}
 label.chk{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center}
 main{flex:1;display:grid;grid-template-columns:260px 360px 1fr;min-height:0}
 .col{overflow:auto;border-right:1px solid var(--line);min-height:0}
-.col h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 14px 6px;font-weight:600}
+#worlds h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:14px 14px 6px;font-weight:600}
 /* worlds */
 .world{padding:8px 14px;cursor:pointer;border-left:3px solid transparent}
 .world:hover{background:var(--panel2)}
@@ -61,6 +61,8 @@ main{flex:1;display:grid;grid-template-columns:260px 360px 1fr;min-height:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
 .card h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 8px;font-weight:600}
 .prompt{font-size:15px;white-space:pre-wrap}
+.md h1,.md h2,.md h3{font-size:15px;margin:14px 0 4px;text-transform:none;letter-spacing:0;color:var(--ink)}.md h1{font-size:17px}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;margin:6px 0}.md th,.md td{border:1px solid var(--line);padding:4px 8px;text-align:left;font-size:13px}
 .md p{margin:.3em 0}.md pre{white-space:pre-wrap}
 .rubric li{margin:4px 0}
 .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -102,6 +104,19 @@ pre.j{margin:0;padding:10px 12px;font:12px/1.5 var(--mono);white-space:pre-wrap;
 .pill{font:700 11px var(--mono);padding:2px 8px;border-radius:6px;height:fit-content;white-space:nowrap}
 .pass{background:var(--ok-soft);color:var(--ok)}.fail{background:var(--bad-soft);color:var(--bad)}.unk{background:var(--warn-soft);color:var(--warn)}
 .files{font:12px var(--mono);columns:2;color:var(--mute)}
+.plain{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.plain b:first-child{color:var(--accent)}
+.home h2{font-size:17px;margin:26px 0 8px;letter-spacing:-.01em}
+.home p,.home li{max-width:76ch}
+.scroll{overflow-x:auto}
+table.g{border-collapse:collapse;width:100%;font-size:13px;background:var(--panel)}
+table.g th,table.g td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.g th{font-size:12px;color:var(--mute);font-weight:600;background:var(--panel2)}
+table.g a{color:inherit;text-decoration:none}table.g td a:hover{text-decoration:underline}
+table.g .sub{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.fhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fhead b{font:600 12.5px var(--mono);word-break:break-all}
+header h1 a{color:inherit;text-decoration:none}
 .hint{font-size:12.5px;color:var(--mute)}
 body.focus main{grid-template-columns:1fr}
 body.focus #worlds,body.focus #tasks,body.focus header{display:none}
@@ -114,7 +129,7 @@ body.focus .player{display:none}
 <body>
 <header>
   <a href="../" style="font-size:13px;white-space:nowrap">Back to overview</a>
-  <h1>APEX-Agents <span>Explorer</span></h1>
+  <h1><a href="#/">APEX-Agents <span>Explorer</span></a></h1>
   <div class="stats" id="stats"></div>
   <div class="grow"></div>
   <select id="fDomain"><option value="">All domains</option></select>
@@ -142,6 +157,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md = s => window.marked ? marked.parse(String(s ?? '')) : `<pre>${esc(s)}</pre>`;
 const scoreColor = s => s == null ? 'var(--faint)' : s >= .999 ? 'var(--ok)' : s > 0 ? 'var(--warn)' : 'var(--bad)';
+const passText = r => r.criteria ? (r.passed === r.criteria ? `Pass ${r.passed}/${r.criteria}` : `Fail ${r.passed}/${r.criteria}`) : 'No answer';
+const passPill = r => `<span class="pill ${r.criteria && r.passed === r.criteria ? 'pass' : 'fail'}">${passText(r)}</span>`;
+const mins = s => s == null ? '—' : s < 90 ? Math.round(s) + ' s' : (s/60).toFixed(0) + ' min';
 const fmtScore = s => s == null ? '—' : (s * 100).toFixed(0) + '%';
 const catColor = c => `var(--c-${c||'other'})`;
 
@@ -161,7 +179,7 @@ async function load(){
 function filteredTasks(){
   const d = $('#fDomain').value, o = $('#fOut').value, r = $('#fRuns').checked, q = $('#q').value.toLowerCase();
   return S.idx.tasks.filter(t => (!d || t.domain === d) && (!o || t.expected_output === o) && (!r || t.runs.length)
-    && (!q || (t.prompt + ' ' + t.task_name).toLowerCase().includes(q)));
+    && (!q || (t.prompt + ' ' + t.task_name + ' ' + (t.note?.title || '')).toLowerCase().includes(q)));
 }
 
 function renderWorlds(){
@@ -176,7 +194,7 @@ function renderWorlds(){
     for (const w of ws){
       const ts = by[w.world_id], runs = ts.reduce((a,t) => a + t.runs.length, 0);
       html += `<div class="world ${S.world===w.world_id?'sel':''}" data-w="${w.world_id}"><div class="n">${esc(w.world_name)}</div>
-        <div class="m"><span>${ts.length} tasks</span>${runs?`<span><span class="dot" style="background:var(--accent)"></span>${runs} runs</span>`:''}</div></div>`;
+        <div class="m"><span>${ts.length} tasks</span>${runs?`<span><span class="dot" style="background:var(--accent)"></span>${runs} ${runs===1?'run':'runs'}</span>`:''}</div></div>`;
     }
   }
   $('#worlds').innerHTML = html;
@@ -191,9 +209,9 @@ function renderTasks(){
     <div class="hint" style="margin-top:4px">${esc(w.description)}</div>
     <div class="badges">${w.apps.map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div></div>` : '';
   html += ts.map(t => `<div class="task ${S.task===t.task_id?'sel':''}" data-t="${t.task_id}" data-w="${t.world_id}">
-    <div class="top"><b style="color:var(--ink)">#${t.i}</b><span>${esc(t.task_name)}</span><span class="chip">${esc(t.expected_output.replaceAll('_',' '))}</span>${t.has_input_files?'<span class="chip">+ files</span>':''}</div>
+    <div class="top"><b style="color:var(--ink)">#${t.i}</b><span>${esc(t.note?.title || t.task_name)}</span><span class="chip">${esc(t.expected_output.replaceAll('_',' '))}</span>${t.has_input_files?'<span class="chip">+ files</span>':''}</div>
     <div class="p">${esc(t.prompt)}</div>
-    ${t.runs.length ? `<div class="badges">${t.runs.map(r => `<span class="chip run" style="background:${scoreColor(r.score)}">${esc(r.model)} · ${r.score==null?esc(r.status):fmtScore(r.score)}</span>`).join('')}</div>` : ''}
+    ${t.runs.length ? `<div class="badges">${t.runs.map(r => `<span class="chip run" style="background:${scoreColor(r.score)}">${esc(r.model)} · ${passText(r)}</span>`).join('')}</div>` : ''}
   </div>`).join('') || '<div class="empty">No tasks match.</div>';
   $('#tasks').innerHTML = html;
   $('#tasks').querySelectorAll('.task').forEach(e => e.onclick = () => go({w:S.world||e.dataset.w, t:e.dataset.t}));
@@ -222,19 +240,59 @@ async function fromHash(){
 
 function renderDetail(){
   const t = S.idx.tasks.find(x => x.task_id === S.task);
-  if (!t){ $('#detail').innerHTML = `<div class="empty">Pick a world, then a task.<br><br><span class="hint">Tasks with coloured badges have agent runs you can replay step-by-step.</span></div>`; return; }
+  if (!t){ $('#detail').innerHTML = renderHome(); return; }
   const w = S.idx.worlds.find(x => x.world_id === t.world_id);
   const tabs = [`<button class="tab ${!S.run?'sel':''}" data-r="">Task &amp; rubric</button>`]
-    .concat(t.runs.map(r => `<button class="tab ${S.run===r.id?'sel':''}" data-r="${r.id}"><span class="dot" style="background:${scoreColor(r.score)}"></span>${esc(r.model)} <span class="hint">${fmtScore(r.score)}</span></button>`));
+    .concat(t.runs.map(r => `<button class="tab ${S.run===r.id?'sel':''}" data-r="${r.id}"><span class="dot" style="background:${scoreColor(r.score)}"></span>${esc(r.model)} <span class="hint">${passText(r)}</span></button>`));
   let body = S.run ? renderRun(t, S.runData[S.run]) : renderTask(t, w);
   $('#detail').innerHTML = `<div class="wrap"><div class="crumb">${esc(t.domain)} › ${esc(w?.world_name)} › task #${t.i}</div>
-    <div class="title">${esc(t.task_name)}</div><div class="tabs">${tabs.join('')}</div>${body}</div>`;
+    <div class="title">${esc(t.note?.title || t.task_name)}</div><div class="tabs">${tabs.join('')}</div>${body}</div>`;
   $('#detail').querySelectorAll('.tab').forEach(b => b.onclick = () => go({w:S.world, t:S.task, r:b.dataset.r || null}));
   wireRun();
 }
 
+const SHORT = {message_in_console:'Chat reply', make_new_doc:'New document', edit_existing_doc:'Edited document', make_new_sheet:'New spreadsheet', edit_existing_sheet:'Edited spreadsheet', make_new_slide_deck:'New slide deck', edit_existing_slide_deck:'Edited slide deck'};
+function renderHome(){
+  const sm = S.idx.sample, ts = sm.tasks.map(i => S.idx.tasks[i]);
+  const cell = (t, m) => { const r = t.runs.find(x => x.model === m); return r ? `<td><a href="#/w/${t.world_id}/t/${t.task_id}/r/${r.id}">${passPill(r)}<span class="sub">${r.n_steps} steps · ${mins(r.secs)} · ₹${r.inr.toFixed(r.inr < 10 ? 1 : 0)}</span></a></td>` : `<td class="hint">${m.startsWith('glm') ? 'Not run' : 'Still running'}</td>`; };
+  const tot = m => { const rs = ts.map(t => t.runs.find(r => r.model === m)).filter(Boolean); const p = rs.filter(r => r.criteria && r.passed === r.criteria).length;
+    return `<td><b>${p} of ${rs.length} tasks</b><span class="sub">${rs.reduce((a,r) => a + r.passed, 0)} of ${rs.reduce((a,r) => a + r.criteria, 0)} criteria · ₹${rs.reduce((a,r) => a + r.inr, 0).toFixed(0)}</span></td>`; };
+  const older = S.idx.tasks.filter(t => t.runs.length && !sm.tasks.includes(t.i));
+  return `<div class="wrap home"><div class="title">How APEX-Agents works, and what our runs did</div>
+  <div class="plain"><b>In plain English.</b> The agent joins a client project that is already under way. It gets a folder of real-looking files, plus mail, chat and a calendar, and one request from a boss. It has to find the right material, do the work and hand it back. An expert has written a checklist, and every item must be right for the task to pass.</div>
+  <h2>Ten varied tasks, three models</h2>
+  <p>Each task comes from a different project. Pick a result to replay that run.</p>
+  <div class="scroll"><table class="g"><thead><tr><th>Task</th><th>Output</th>${sm.models.map(m => `<th>${esc(m)}</th>`).join('')}</tr></thead><tbody>
+  ${ts.map(t => `<tr><td><a href="#/w/${t.world_id}/t/${t.task_id}"><b>#${t.i} ${esc(t.note?.title || t.task_name)}</b><span class="sub">${esc(t.domain)}</span></a></td><td>${SHORT[t.expected_output] || esc(t.expected_output)}</td>${sm.models.map(m => cell(t, m)).join('')}</tr>`).join('')}
+  <tr><td><b>Total</b></td><td></td>${sm.models.map(tot).join('')}</tr></tbody></table></div>
+  <p class="hint">"Not run" marks tasks we skipped for that model, so the totals can't be compared directly. One run per task, so treat this as a look at behaviour and not a ranking. "Fail 7/8" means seven of eight criteria were met; the benchmark gives no pass for that. ${older.length ? `Earlier single runs: ${older.map(t => `<a href="#/w/${t.world_id}/t/${t.task_id}">#${t.i}</a>`).join(', ')}.` : ''}</p>
+  ${S.idx.findings.length ? `<h2>What the transcripts showed</h2>${S.idx.findings.map(f => `<div class="card"><b>${esc(f.title)}</b><p style="margin:4px 0">${esc(f.body)}</p><a href="${f.href}">${esc(f.link)}</a></div>`).join('')}` : ''}
+  <h2>One run, start to finish</h2>
+  <div class="plain"><b>In plain English.</b> Every run gets a brand-new computer with the project on it. When the agent says it is done, we compare the files before and after and hand the difference to the grader.</div>
+  <ol><li><b>Set up.</b> A fresh container starts, and the project's files, mail, chats and calendar are loaded. Some tasks add extra files, such as a new data table or an email.</li>
+  <li><b>Find tools.</b> The agent starts with almost nothing: a to-do list and a way to look up tools. It must add each one it needs, such as "read a spreadsheet tab", to its toolbelt. The paper counts 63 tools across 9 apps; this version of the harness groups most of them, so the agent sees 26 entries.</li>
+  <li><b>Work.</b> Each step is one model reply. It can think, call tools and read the results. It can't ask questions. We allow ${sm.max_steps} steps and ${sm.minutes} minutes.</li>
+  <li><b>Hand in.</b> The agent calls <code>final_answer</code>, which is refused while to-do items are open. Files it made or edited stay in the project folder.</li>
+  <li><b>Grade.</b> The harness lists every file that was created, changed or deleted, and sends that with the final message to the judge.</li></ol>
+  <h2>How grading works</h2>
+  <div class="plain"><b>In plain English.</b> The judge is another AI model. It gets one checklist item at a time and answers yes or no. It sees the finished work, never how the agent got there.</div>
+  <ul><li><b>One kind of grader.</b> All 480 tasks use the same LLM judge. What changes is the evidence: a chat reply, a new file, or the edits inside an existing file.</li>
+  <li><b>Exact values.</b> Most banking and consulting items name one number, so a sound method with one different assumption fails.</li>
+  <li><b>Legal items</b> check that a specific point is made, such as naming the right section of a statute.</li>
+  <li><b>All or nothing.</b> A task passes only when every item is met. The harness also reports the share met, which we show as 7/8.</li>
+  <li><b>We tested it first.</b> For a spreadsheet, a deck and a document, a perfect file scored 100%, no file scored 0, and one wrong value failed only its own item.</li>
+  <li><b>Weak spots.</b> Our judge is GLM 5.3, which also grades its own runs. Its written reason is sometimes cut off at a quotation mark; the yes or no is still recorded.</li></ul>
+  <h2>How this differs from the paper</h2>
+  <ul><li>The paper ran all 480 tasks eight times per model, with Gemini 3 Flash as judge. We ran a hand-picked sample once.</li><li>The models run on Sarvam's API with their default reasoning effort: max for GLM 5.3, high for both DeepSeek versions.</li><li>The code tool could reach the internet here. The paper ran without web access.</li><li>The three earlier runs stopped at 50 steps. The ten new tasks use ${sm.max_steps}, as in the paper.</li></ul>
+  <h2>Glossary</h2>
+  <ul><li><b>World:</b> one client project, with about 166 files.</li><li><b>Trajectory:</b> the full record of a run, step by step.</li><li><b>Criterion:</b> one yes-or-no checklist item.</li><li><b>Pass@1:</b> the share of single attempts that pass. The best in the paper is 24.0%, by Gemini 3 Flash.</li><li><b>Toolbelt:</b> the tools the agent has chosen to load so far.</li></ul></div>`;
+}
+
 function renderTask(t, w){
-  return `<div class="card"><h3>Prompt given to the agent</h3><div class="prompt">${esc(t.prompt)}</div></div>
+  const cmp = t.runs.length && !t.withheld && t.runs.some(r => r.verdicts) ? `<div class="card"><h3>Which criteria each model met</h3><div class="scroll"><table class="g"><thead><tr><th>Criterion</th>${t.runs.map(r => `<th><a href="#/w/${t.world_id}/t/${t.task_id}/r/${r.id}">${esc(r.model)}</a></th>`).join('')}</tr></thead><tbody>
+    ${t.rubric.map((c,k) => `<tr><td>${esc(c)}</td>${t.runs.map(r => { const v = r.verdicts?.[k]; return `<td>${v == null ? '<span class="hint">not graded</span>' : `<span class="pill ${v?'pass':'fail'}">${v?'Met':'Not met'}</span>`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></div>` : '';
+  const note = t.note ? `<div class="plain"><b>In plain English.</b> ${esc(t.note.plain)}${t.note.happened ? `<p style="margin:8px 0 0"><b>What happened.</b> ${esc(t.note.happened)}</p>` : ''}</div>` : '';
+  return `${note}${cmp}<div class="card"><h3>Prompt given to the agent</h3><div class="prompt">${esc(t.prompt)}</div></div>
   <div class="card"><h3>World · ${esc(w?.world_name)}</h3><div>${esc(w?.description)}</div>
     <div class="badges">${(w?.apps||[]).map(a => `<span class="chip">${esc(a)}</span>`).join('')}</div>
     <p class="hint">The agent starts inside this world: a filesystem of real-looking work files plus app data (mail, calendar, chat) exposed through MCP servers.</p></div>
@@ -256,8 +314,8 @@ function renderRun(t, R){
   const nCalls = steps.reduce((a,s) => a + s.calls.length, 0);
   const tok = R.usage || {};
   const kv = [
-    ['Status', esc(R.status)], ['Score', `<span style="color:${scoreColor(R.score)}">${fmtScore(R.score)}</span>`],
-    ['Steps', n], ['Tool calls', nCalls], ['Time', R.time_elapsed ? Math.round(R.time_elapsed) + 's' : '—'],
+    ['Status', esc(R.status)], ['Criteria met', R.verdicts?.length ? `<span style="color:${scoreColor(R.score)}">${R.verdicts.filter(v => v.score >= .999).length} of ${R.verdicts.length}</span>` : '—'],
+    ['Steps', n], ['Tool calls', nCalls], ['Time', mins(R.time_elapsed)], ['Cost', '₹' + (R.inr ?? 0).toFixed(1)],
     ['Tokens in/out', tok.prompt_tokens ? `${(tok.prompt_tokens/1000).toFixed(0)}k / ${((tok.completion_tokens||0)/1000).toFixed(1)}k` : '—'],
   ].map(([k,v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
   const usedCats = [...new Set(steps.flatMap(s => s.calls.map(c => c.cat)))];
@@ -267,7 +325,7 @@ function renderRun(t, R){
   }).join('');
   const shown = S.all ? steps.map((s,i) => [s,i]) : (n ? [[steps[Math.min(S.step, n-1)], Math.min(S.step, n-1)]] : []);
   return `<div class="card"><h3>Run · ${esc(R.model)} <span class="hint" style="text-transform:none;letter-spacing:0">judge: ${esc(R.judge)}</span></h3><div class="kv">${kv}</div>
-    ${R.error ? `<p style="color:var(--bad)">${esc(R.error)}</p>` : ''}</div>
+    ${R.caveat ? `<p style="color:var(--warn)">${esc(R.caveat)}</p>` : ''}${R.error ? `<p style="color:var(--bad)">${esc(R.error)}</p>` : ''}</div>
   <div class="card"><h3>Prompt</h3><div class="prompt">${esc(t.prompt)}</div>
     <details style="margin-top:8px"><summary class="hint">System prompt the harness gave the agent</summary><pre class="j">${esc(R.system_prompt)}</pre></details>
     ${R.world_files?.length ? `<details style="margin-top:6px"><summary class="hint">World files available at start (${R.world_files.length})</summary><div class="files">${R.world_files.map(esc).join('<br>')}</div></details>` : ''}</div>
@@ -314,7 +372,8 @@ function renderStep(s, i){
 
 function renderOutcome(R){
   let h = `<div class="card answer"><h3>Final answer submitted</h3><div class="md">${R.final_answer ? md(R.final_answer) : '<span class="hint">No final answer (agent did not finish).</span>'}</div></div>`;
-  if (R.final_files?.length) h += `<div class="card"><h3>Files created by the agent</h3><div class="files">${R.final_files.map(f => esc(f.path)).join('<br>')}</div></div>`;
+  if (R.files?.length) h += `<div class="card"><h3>What changed in the project folder</h3><p class="hint">Text pulled out of each file. For edited files, only the changed parts are shown. Lines starting with + were added and - removed.</p>${R.files.map((f,k) => { const id = 'file'+k; FULL[id] = f.text;
+      return `<div class="fhead"><span class="chip">${f.deleted ? 'Deleted' : f.new ? 'New' : 'Edited'}</span><b>${esc(f.path)}</b>${f.bytes ? `<span class="hint">${(f.bytes/1024).toFixed(0)} KB</span>` : ''}</div>${f.text ? clip(f.text + (f.cut ? '\n… (cut here)' : ''), id, 2500) : ''}`; }).join('')}</div>`;
   if (R.verdicts?.length) h += `<div class="card"><h3>Judge verdict per rubric criterion</h3>${R.verdicts.map(v => {
       const cls = v.score >= .999 ? 'pass' : v.score === 0 ? 'fail' : 'unk';
       return `<div class="verdict"><span class="pill ${cls}">${cls==='pass'?'PASS':cls==='fail'?'FAIL':fmtScore(v.score)}</span><div><div style="font-weight:600">${esc(v.criteria)}</div><div class="hint md">${md(v.rationale)}</div></div></div>`;
