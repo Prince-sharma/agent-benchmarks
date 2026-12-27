@@ -337,6 +337,8 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SITE / "assets", OUT / "assets")
     (OUT / ".nojekyll").touch()
+    (OUT / "sarvam-sprint").mkdir()
+    shutil.copyfile(SITE / "pages/sarvam-sprint.html", OUT / "sarvam-sprint/index.html")
     for b in bs:
         dst = OUT / b["slug"]
         (dst / "video").mkdir(parents=True)

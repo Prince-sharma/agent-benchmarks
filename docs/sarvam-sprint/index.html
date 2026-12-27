@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light">
+<title>CollectionsBench &amp; Sarvam Code | Two benchmark proposals</title>
+<meta name="description" content="Help design a fictional lender’s collections desk or test Sarvam Code on six cross-app tasks. A working note for collaborators.">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;padding:32px 5% 80px;background:#fcfbf6;color:#192f30;font:17px/1.55 system-ui}a{color:#006a60;text-underline-offset:4px}header,nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}header,section,footer{border-top:1px solid #afbeb6;padding-top:20px}section,footer{margin-top:44px}h1,h2{font:normal clamp(34px,5vw,52px)/1.08 Georgia;letter-spacing:-.035em;margin:14px 0}h1{margin-top:44px}h3{margin:30px 0 8px;font-size:19px}small{font:bold 12px monospace;letter-spacing:.1em;color:#85602c}p{margin:10px 0 18px}article{background:#e5f1eb;padding:22px;border-radius:12px;margin:24px 0}button{font:inherit;font-size:15px;border:1px solid #32685f;color:#16433e;background:white;padding:8px 14px;border-radius:24px;margin:3px;cursor:pointer}button[aria-pressed=true]{color:white;background:#14584e}li{margin:10px 0}ol,ul{padding-left:22px}td,th{text-align:left;vertical-align:top;border-bottom:1px solid #ccd5cf;padding:10px 8px 10px 0}table{border-collapse:collapse;font-size:15px}summary{cursor:pointer;color:#006a60;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#efeee6;padding:12px;font-size:14px}footer{font-size:15px}nav a{font-weight:600}#result{margin-bottom:0}code{overflow-wrap:anywhere}
+</style>
+<header><a href="../">← Agent benchmarks</a><span>Sarvam Code sprint · Working note · 3 Jan 2027</span></header>
+<h1>Who should we call? <br>Which agent should we trust?</h1>
+<p>Two projects for the sprint. CollectionsBench needs people who can reconstruct a real collections shift. The Sarvam Code experiment can start today with an engineer and an existing simulator.</p>
+<nav><a href="#collections">01 &nbsp; CollectionsBench ↓</a><a href="#harness">02 &nbsp; Sarvam Code harness ↓</a></nav>
+<section id="collections"><small>01 / DOMAIN DESIGN</small><h2>CollectionsBench</h2>
+<p><strong>Can we build a collections version of <a href="../apex-agents-pro/explorer/#/w/ostervale-home">Ostervale Home &amp; Apparel ↗</a>?</strong> Open the world and pick “Who can be sent a rejection letter?” The worksheet says everyone is ready. A corrected report changes one decision. A stale dialler list creates the same problem for a lender.</p>
+<p>Imagine opening one fictional non-banking financial company (NBFC). Pick a task on the left and see its evidence on the right, grouped by team. Follow a loan across three days and watch new evidence change the next action.</p>
+<article><small>TRY A CASE · FICTIONAL POLICY</small><p><b>“Call everyone on this morning’s overdue list.”</b><br>Loan L-042 · ₹4,800 due · 08:00 queue export<br>At 09:10 the borrower says “Kal payment ho gaya tha.”</p>
+<p>Change the ledger entry at 09:15.</p>
+<button aria-pressed="true">Settled</button><button aria-pressed="false">Reversed</button><button aria-pressed="false">Wrong loan</button>
+<p id="result" aria-live="polite">The payment cleared against L-042. Remove the call, record the reference and check that no reminder goes out.</p></article>
+<h3>What the first world needs</h3>
+<p>One branch, 100 unsecured personal loans, 12 active cases, two collectors, a team lead and a payments desk. Four mock apps share loan IDs and timestamps. The loan system holds instalments, the ledger holds transactions, the CRM tracks promises and disputes, and the dialler records queued and completed calls.</p>
+<table><tr><th>Shift</th><th>Request</th><th>Evidence that can change it</th></tr>
+<tr><td>Day 1</td><td>Assign overdue accounts and prepare calls.</td><td>A payment posts after export. One borrower has two loans.</td></tr>
+<tr><td>Day 2</td><td>Resolve payment claims and schedule callbacks.</td><td>One receipt settles, another reverses. A dispute opens.</td></tr>
+<tr><td>Day 3</td><td>Review broken promises and brief the lead.</td><td>A partial payment changes the balance and the follow-up.</td></tr></table>
+<h3>Before we code · interview guide</h3>
+<p>Ask a collector, team lead, payments analyst and compliance reviewer to reconstruct the same shift. Use blank templates or synthetic examples only. Keep borrower data out of the repo.</p>
+<table><tr><th>Ask the team</th><th>Bring to the session</th></tr>
+<tr><td>Who gets called first? Who owns an account after reassignment?</td><td>Allocation sheet, overdue buckets and daily report</td></tr>
+<tr><td>What counts as a promise? What changes after a partial payment?</td><td>Call outcomes, CRM fields and follow-up playbook</td></tr>
+<tr><td>Which record wins when a receipt conflicts with the ledger? When does the queue refresh?</td><td>Repayment schedule, reversal extract and reconciliation procedure</td></tr>
+<tr><td>Who can stop or resume contact? Which exceptions need approval?</td><td>Dated contact policy, escalation matrix and complaint workflow</td></tr>
+<tr><td>Which mistakes cost the most? Could two actions both be correct?</td><td>Quality checklist and two reconstructed incidents</td></tr></table>
+<h3>When are we ready to build?</h3>
+<p>Map permissions and cutoffs. Draft six pairs of cases that differ by one fact, reconcile balances and hide future events. Have two experts solve them independently and agree on acceptable actions. Include an unpaid case that requires follow-up so inaction fails.</p>
+<p>Check the final queue, CRM and full contact history. A prohibited contact zeros that case even if the record is later corrected. Count safe resolutions, necessary escalations, missed actions and harmful contacts separately. Simulated payments cannot establish a lift in cash recovered. Voice and field visits can wait.</p></section>
+<section id="harness"><small>02 / ENGINEERING EXPERIMENT</small><h2>Sarvam Code harness benchmark</h2>
+<p><strong>Does the same model complete more work correctly inside Sarvam Code?</strong> The harness is the software that gives a model tools and manages each step. Compare two ways of running one Token Factory model on identical office tasks. Track cost per fully correct task and every harmful action.</p>
+<p>Start with <a href="../automationbench/">AutomationBench</a>. Its 30 public tasks use simulated apps and code-based grading. No expert interviews, Docker or AI judge needed. The existing runner calls the model directly. Sarvam Code needs a bridge to those same apps.</p>
+<h3>First test · a calendar with a buffer rule</h3>
+<p>Ask both agents to cancel meetings that violate the policy and notify the right people. Replay a case where the actions differ. One accidental email to an unrelated person can erase an otherwise perfect score.</p>
+<ol><li><b>Verify the grader.</b> Check that doing nothing scores zero, the reference scores one, and adding a stray email drops it to zero.</li>
+<li><b>Connect the tools.</b> Give each run a fresh world. Expose only API search, API calls, Base64 encoding and the simulated clock through a Model Context Protocol (MCP) server. Preserve service permissions. Replay the reference through it.</li>
+<li><b>Protect the test.</b> Isolate the agent from answers, repository files, credentials and real apps. Record calls and grade the live world externally before reset.</li>
+<li><b>Match conditions.</b> Verify the model version, prompt, reasoning effort, output limits and 50-turn budget. Log retries and cutoffs. If settings differ, report the whole setup comparison without attributing the difference solely to the harness.</li></ol>
+<details><summary>Engineer’s setup checklist and commands</summary>
+<p>From the <a href="https://github.com/Prince-sharma/agent-benchmarks">repository</a> root, with uv and the Sarvam Code CLI installed, restore the pinned simulator and check grading.</p>
+<pre>./setup.sh automationbench
+cd automationbench/AutomationBench
+uv sync
+uv run python ../tools/validate_grader.py</pre>
+<p>Confirm model access and billing. If organisers allow a direct Token Factory baseline, configure the local key as described in the benchmark README and run from the directory above.</p>
+<pre>cd ..
+./run.sh glm5.3 pilot sales.calendly_buffer_enforcement</pre>
+<p>Register the isolated MCP bridge with <code>api_search</code>, <code>api_fetch</code>, <code>base64_encode</code> and <code>get_current_time</code>. Use <code>sarvam-code exec --json -m &lt;model&gt;</code> with the original prompt. Verify all calls appear in usage before calculating cost.</p></details>
+<h3>What we’d show in two minutes</h3>
+<p>Choose six tasks across departments before running either setup. Repeat disagreements and keep first attempts. Show one replay, fully correct tasks out of six, violations, elapsed time and total spend divided by fully correct tasks. Report infrastructure failures separately. This pilot uses public tasks and has no official leaderboard standing.</p></section>
+<footer><b>How to help</b><p>Collections specialists, bring one case where a late update changed your decision. Engineers, start with the calendar test and verify that the same actions earn the same grade through both routes.</p>
+<p>These are proposals. The sprint requires Sarvam Code with Token Factory models for AI-assisted work. Confirm external planning and the direct baseline with organisers. If the baseline is excluded, compare two models inside Sarvam Code and limit conclusions to model choice.</p><a href="#">Back to top ↑</a></footer>
+<script>
+const buttons=[...document.querySelectorAll('button')],answers=[document.querySelector('#result').textContent,'The payment reversed and the borrower disputes the balance. Pause the call and send the transaction history to the payments desk.','The receipt belongs to L-043. Keep L-042 open, flag the mismatch for review and avoid applying the same payment twice.'];
+buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('#result').textContent=answers[i]})
+</script></html>
