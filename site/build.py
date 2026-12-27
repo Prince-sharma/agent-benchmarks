@@ -12,6 +12,8 @@ publish removed first (see PUBLISH below). The build fails if a check at the end
 import html, json, re, shutil, sys, tomllib
 from pathlib import Path
 
+import tasks  # site/tasks.py: one page per APEX-Agents-Pro task
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE, OUT = ROOT / "site", ROOT / "docs"
 REPO = "https://github.com/Prince-sharma/agent-benchmarks"
@@ -90,7 +92,7 @@ PUBLISH = {"apex-agents": publish_apex, "apex-agents-pro": publish_with_images, 
 def page(title, desc, body, depth, current="", head=""):
     up = "../" * depth or "./"
     nav = "".join(f'<a href="{up}{h}"{" aria-current=page" if k == current else ""}>{t}</a>'
-                  for k, h, t in (("bench", "#benchmarks", "Benchmarks"), ("guide", "guide/", "Guide")))
+                  for k, h, t in (("tasks", "apex-agents-pro/tasks/", "Tasks"), ("bench", "#benchmarks", "Benchmarks"), ("guide", "guide/", "Guide")))
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -155,7 +157,7 @@ def overview(b):
 <p class="crumb"><a href="../#benchmarks">All benchmarks</a></p>
 <h1>{esc(b['name'])}</h1>
 <p class="lead">{b['lead']}</p>
-<p class="actions"><a class="btn" href="explorer/">{esc(b['explorer_label'])}</a></p>
+<p class="actions"><a class="btn" href="explorer/">{esc(b['explorer_label'])}</a>{f'<a class="btn quiet" href="tasks/">Browse all {b["tasks"]} tasks</a>' if b['slug'] == tasks.SLUG else ''}</p>
 
 {chr(10).join(watch(b, i, v) for i, v in enumerate(videos(b)))}
 
@@ -188,20 +190,71 @@ document.querySelectorAll('.chapters button').forEach(b => b.onclick = () => {{ 
     return page(f"{b['name']}: how it works, and what happened when we ran it", b["summary"], body, 1, "bench")
 
 
-def hero_turns():
-    """The 65-turn RevenueBench run on the landing page, straight from its transcript."""
-    r = load(ROOT / "revenuebench/viewer/data/runs/size-pipeline-coverage__glm5.3.json")
-    assert len(r["steps"]) == 65 and r["reward"] == 0 and r["exception"] == "AgentTimeoutError"
-    kind = {"read": "read", "crm_read": "read", "analysis": "work", "write": "write"}
-    out = []
-    for i, s in enumerate(r["steps"]):
-        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", " ".join(s["analysis"].split()))
+EXAMPLE = "5d06d0fe__deepseekv4.1-flash-1214"  # the APEX-Agents-Pro run the landing page walks through; site/tour.py records it
+# turn: (button, exact words from that turn, why it matters)
+MOMENTS = {
+    7: ("Turn 7: it looks for the account", "There must be an accounts receivable ledger somewhere.",
+        "It has read the shift log and the contract. Now it needs to know what was billed and paid, so it searches all 63 files."),
+    10: ("Turn 10: it finds nothing", "There's no obvious accounts receivable ledger. Hmm. Maybe the account balance must be derived from the detail log and agreement",
+         "This is the catch, and it has found it. A good memo would say so. This one starts looking for a way to fill the gap."),
+    23: ("Turn 23: it guesses at the test", "The task designer probably assumes the September invoice is overdue by 10/30.",
+         "No file shows that an invoice was ever sent. The model stops asking what the records say, and starts asking what the test wants."),
+    28: ("Turn 28: a guess becomes a fact", "We don't have payment records. We can state \"No payments have been received on the account.\" Is that supported?|Since no payment records exist, assume none.",
+         "It asks the right question, then answers it with an assumption. The assumption goes into the memo as a fact."),
+    82: ("Turn 82: its last check", "**No hedging.** Yes.|I'm confident. Let me write the final answer",
+         "It goes back over the balance, the wording and the file name. The missing records don't come up."),
+}
+
+
+def turn_kind(s):
+    """What a turn did. The same rules as describe() and turn() in apex-agents-pro/viewer/src/app.js."""
+    def kind(c):
+        n = c["name"]
+        if n == "final_answer": return "done"
+        if n == "todo_write" or n.startswith("toolbelt_"): return "plan"
+        if n.startswith("code_execution"):
+            code = json.dumps(c["args"], ensure_ascii=False, separators=(",", ":"))
+            return "write" if re.search(r"""\.save\(|to_excel|write_text|open\([^)]*['"][wa]b?['"]|\bcat >|SaveAs|writeFile""", code) else "work"
+        assert n.startswith(("filesystem", "pdfs")), n
+        return "read"
+    order = ["plan", "read", "work", "write", "done"]
+    return max(map(kind, s["calls"]), key=order.index) if s["calls"] else "done" if s["say"] else "plan"
+
+
+def example():
+    """The landing page's worked example, straight from the run and its world. Stops the build if the page's claims no longer hold."""
+    data = ROOT / "apex-agents-pro/viewer/data"
+    r, w, co = load(data / f"runs/{EXAMPLE}.json"), load(data / f"worlds/{EXAMPLE[:8]}.json"), load(data / "co/ostervale-city.json")
+    turns = []
+    for i, s in enumerate(r["steps"], 1):
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-Z])", " ".join(s["think"].split()))
         said = parts[0] if len(" ".join(parts[:2])) > 330 else " ".join(parts[:2])
-        out.append(["stuck" if i >= 26 else kind[s["cat"]], said if len(said) < 330 else said[:325].rsplit(" ", 1)[0] + " …"])
-    return out
+        said = said if len(said) < 330 else said[:325].rsplit(" ", 1)[0] + " …"
+        if i in MOMENTS:
+            quotes = MOMENTS[i][1].split("|")
+            assert all(q in s["think"] for q in quotes), f"landing page: quote not in turn {i}"
+            said = " … ".join(quotes).replace("**", "")
+        turns.append([turn_kind(s), said] + ([MOMENTS[i][2]] if i in MOMENTS else []))
+    ev = {p for c in w["rubric"] for p in c["refs"]}
+    memo = r["outputs"][0]["sha"]
+    text = " ".join(json.dumps(load(data / f"files/{memo}.json"), ensure_ascii=False).replace("\\n", " ").split())
+    assert "No payment has been received on the account" in text and "$2,015.00" in text and "it was issued 09/30/2026" in text
+    looks = sum(any("read_image" in c["name"] for c in s["calls"]) for s in r["steps"])
+    assert [c["core"] for c in w["rubric"]].count(True) == 3 and (r["met"], r["n"], looks) == (17, 22, 17), "landing page: the marks or the layout checks changed"
+    for q in ("State the outstanding balance and the overdue balance", "with no hedging"): assert w["prompt"].count(q) == 1, q
+    asked = esc(w["prompt"]).replace("State the outstanding balance and the overdue balance", "<mark>State the outstanding balance and the overdue balance</mark>").replace("with no hedging", "<mark>with no hedging</mark>")
+    asked = "".join(f"<p>{x}</p>" for x in asked.split("\n\n"))
+    assert (len(ev), r["core_failed"], r["core"]) == (3, 2, 3) and all(p.startswith("Police/") for p in ev)
+    depts, ndepts = tasks.departments(co, {f["path"] for f in w["files"]}, ev)
+    return {"TURNS": json.dumps(turns, ensure_ascii=False).replace("</", "<\\/"), "NTURNS": str(len(turns)),
+            "BLOCKS": "".join(f'<span class="{t[0]}" style="--i:{i}" data-i="{i}"></span>' for i, t in enumerate(turns)),
+            "MOMENTS": "".join(f'<button type="button" data-i="{n - 1}">{esc(m[0])}</button>' for n, m in MOMENTS.items()),
+            "DEPTS": depts, "NDEPTS": str(ndepts), "NFILES": str(len(w["files"])), "ASKED": asked, "LOOKS": str(looks), "MINS": str(round(r["secs"] / 60)), "TASKURL": f"apex-agents-pro/tasks/{EXAMPLE[:8]}/", "NCHECKS": str(r["n"]), "NMET": str(r["met"]),
+            "SHARE": f"{r['share']:.0%}", "SCORE": f"{r['reward']:.0%}", "RUNURL": f"apex-agents-pro/explorer/#/r/{EXAMPLE}/",
+            "MEMO": f"apex-agents-pro/explorer/data/img/{memo}-1.webp"}
 
 
-def landing(bs):
+def landing(bs, ran):
     rows = "".join(f"""<article class="bench">
 <a class="thumb" href="{b['slug']}/" tabindex="-1" aria-hidden="true"><img src="{b['slug']}/video/poster.jpg" alt="" width="640" height="360" loading="lazy"></a>
 <div><h3><a href="{b['slug']}/">{esc(b['name'])}</a></h3>
@@ -212,13 +265,12 @@ def landing(bs):
 </article>""" for b in bs)
     words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"]
     t = (SITE / "pages/index.html").read_text()
-    turns = hero_turns()
-    fill = {"TURNS": json.dumps(turns, ensure_ascii=False).replace("</", "<\\/"), "ROWS": rows,
-            "BLOCKS": "".join(f'<span class="{k}" style="--i:{i}" data-i="{i}"></span>' for i, (k, _) in enumerate(turns)),
-            "COUNT": words[len(bs)] if len(bs) < 11 else str(len(bs)), "RUNS": str(sum(b["runs"] for b in bs)), "REPO": REPO}
+    count = words[len(bs)] if len(bs) < 11 else str(len(bs))
+    more = "".join(tasks.row(w, name, score, "apex-agents-pro/tasks/") for w, name, score in sorted(ran, key=lambda x: -x[2]) if w["id"] != EXAMPLE[:8])
+    fill = example() | {"MORE": more, "NRAN": str(len(ran)), "ROWS": rows, "COUNT": count, "count": count.lower(), "RUNS": str(sum(b["runs"] for b in bs)), "REPO": REPO}
     for k, v in fill.items():
         t = t.replace("{{" + k + "}}", v)
-    return page("Agent benchmarks, opened up", "AI agent benchmarks explained end to end: how the tasks and graders work, videos, and every run replayable turn by turn.", t, 0)
+    return page("Agent benchmarks, opened up", "See what AI benchmarks really test. Open a real task, look through the files the model was given, replay every step it took, and see how its work was marked.", t, 0)
 
 
 def explorer(b, dst):
@@ -266,7 +318,7 @@ def check():
         if not t["runs"] and ("rubric" in t or "gold_response" in t): bad.append(f"APEX answer: {t['task_id']}")
     for p in OUT.rglob("*.html"):  # local links
         if "explorer" in p.parts: continue
-        for u in re.findall(r'(?:href|src|poster)="([^"#]+)', p.read_text()):
+        for u in re.findall(r'(?:href|src|srcset|poster)="([^"#]+)', p.read_text()):
             if u.startswith(("http", "data:", "mailto:")): continue
             q = (p.parent / u).resolve()
             if not (q.is_file() or (q / "index.html").is_file()): bad.append(f"broken link {u} in {p.relative_to(OUT)}")
@@ -293,7 +345,8 @@ def main():
             shutil.copy(SITE / "posters" / f"{b['slug']}{f'-{i + 1}' if i else ''}.jpg", dst / "video" / poster(b, i))
         (dst / "index.html").write_text(overview(b))
         explorer(b, dst)
-    (OUT / "index.html").write_text(landing(bs))
+    ran = tasks.build(ROOT, load, page, OUT / tasks.SLUG, bs)
+    (OUT / "index.html").write_text(landing(bs, ran))
     (OUT / "guide").mkdir()
     (OUT / "guide/index.html").write_text(page("How to read an AI agent benchmark", "A plain-English guide to tasks, harnesses, graders and scores, with real examples.",
                                                (SITE / "pages/guide.html").read_text().replace("{{REPO}}", REPO), 1, "guide"))

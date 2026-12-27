@@ -10,6 +10,7 @@ tasks = 30
 runs = 150
 graded_by = "Code only"
 explorer_label = "Browse 30 tasks and 150 runs"
+task_list = "#/tasks"
 tests = """<p>A request might say: cancel the meetings that break our buffer policy. It won't say what the policy is, that an old email about it is out of date, or that someone must be told. The agent has to look through the mailbox, chat and spreadsheets to find out.</p>
 <p>It works through four tools: search the API documentation, make an API call, encode a file and read the clock. It gets at most 50 turns.</p>"""
 scoring = """<p>Code compares the final state of every app with a list of checks. <b>Objectives</b> are things that had to happen. <b>Guardrails</b> are things that had to stay true, such as "nobody else was emailed".</p>

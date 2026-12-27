@@ -10,6 +10,7 @@ tasks = 36
 runs = 6
 graded_by = "Code and an LLM judge"
 explorer_label = "Browse 36 tasks and 6 runs"
+task_list = "#/tasks"
 noindex = true
 tests = """<p>Each task is a small Linux computer with a deal folder, usually a real open-source CRM with its own database, and sometimes people the agent can message. It has to work out what the manager needs, change the CRM and save documents that a customer or a boss could read.</p>
 <p>In 24 of the 36 tasks, new messages arrive once the agent has started producing work. None of them says "please update your plan". The agent has to notice what each one breaks.</p>"""

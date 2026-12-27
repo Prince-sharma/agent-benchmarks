@@ -30,7 +30,10 @@ Read the folder's `README.md` before changing anything in it.
 - One `site/benchmarks/<bench>.toml` per benchmark fills the landing page and its overview page. Steps are in `CONTRIBUTING.md`.
 - **Before publishing a benchmark, read its licence and README for limits.** RevBench asks for no rubrics or solutions. APEX asks for no scraping. `site/build.py` removes these and its `check()` fails the build if any come back. Never commit `*/viewer/data/`, raw runs, or `revenuebench/video/scenes_traj.json`.
 - The public RevenueBench video comes from `revenuebench/video/public_cut.py`, which drops the grading close-ups.
-- Check pages: serve `docs/` on 8770, then `site/check_pages.py`. The desktop app's preview can't start servers in this folder (macOS privacy), so start them from a shell and attach by URL.
+- The landing page walks through one APEX-Agents-Pro run (`EXAMPLE` and `MOMENTS` in `site/build.py`; the build stops if a quote or fact no longer matches). Its GIF is recorded from the built explorer by `site/tour.py`. After changing that explorer: build, serve `docs/` on 8770, record, build again.
+- Every APEX-Agents-Pro task has its own page, `docs/apex-agents-pro/tasks/<id>/`, written by `site/tasks.py` from the explorer's data. The landing page leads with one task walked through in detail, one main button per step and plain links for the rest. The other benchmarks' tasks still open in their explorers.
+- Copy on the site: say the obvious thing plainly. "Task", "world", "the model", "marked". No insider words without a line that explains them.
+- Check pages: serve `docs/` on 8770, then `site/check_pages.py <out> <url> <width> <part/parts>`, several parts at once. The desktop app's preview can't start servers in this folder (macOS privacy), so start them from a shell and attach by URL.
 
 ## Sarvam API (models, judge, TTS)
 

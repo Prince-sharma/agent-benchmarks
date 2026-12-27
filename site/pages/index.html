@@ -1,52 +1,114 @@
 <div class="in hero">
-<h1>See what an AI benchmark really measures</h1>
-<p class="lead">Leaderboards give you a number. This site shows what is behind it: the tasks, the grader, and what the model did at every turn. We run each benchmark ourselves, explain it in plain English, and publish the runs.</p>
+<h1>See the real test behind an AI's score</h1>
+<div><p class="lead">AI models are ranked by benchmark scores, but you rarely get to see what they were asked to do. Here you can. Open a real task, look through the files the model was given, watch every step it took, and see how its work was marked.</p>
+<p class="actions"><a class="btn" href="#example">Follow one task, start to finish</a><a class="btn quiet" href="apex-agents-pro/tasks/">Browse 100 tasks</a></p></div>
 </div>
 
+<figure class="in tour">
+<picture><source media="(max-width:640px)" srcset="assets/tour-small-still.jpg" width="585" height="960"><img id="tour" src="assets/tour-still.jpg" width="1120" height="730" alt="A recording of the explorer. It opens a made-up city, picks a request about what a speedway owes for police cover, reads the contract, replays the model's turns, and ends on the marking: 17 of 22 checks met, a score of 36%."></picture>
+<figcaption><button type="button" id="tourbtn" hidden>Pause</button><span>One task in 40 seconds: the world, the request, the files, the model at work, and the mark.</span></figcaption>
+</figure>
+
+<section class="in" id="example"><h2>One task, start to finish</h2>
+<p class="lead">A benchmark is a set of tasks with a marking scheme. This task is one of 100 in APEX-Agents-Pro, a benchmark made by Mercor. We gave it to a model called DeepSeek V4.1 Flash. It scored {{SCORE}}, and here's why.</p>
+
+<div class="part">
+<div><h3>1. The world</h3>
+<p>Every task is set in a made-up workplace, called a world. This one is the City of Ostervale, Indiana. Its {{NFILES}} files are what you'd expect a city to have: contracts, shift logs, payroll, meeting minutes. The model can open all of them, and so can you.</p>
+<p class="actions"><a class="btn" href="apex-agents-pro/explorer/#/w/ostervale-city">Explore this world</a><a href="apex-agents-pro/explorer/">See all 19 worlds</a></p></div>
+<div class="depts" role="img" aria-label="{{NFILES}} files in {{NDEPTS}} departments. The marking rests on three of them, all in Police.">{{DEPTS}}<p class="note"><i class="ev"></i>The three files that matter for this task. The model isn't told which.</p></div>
+</div>
+
+<div class="part">
+<div><h3>2. The task</h3>
+<p>The city lends off-duty police officers to a racetrack and charges for them. The finance office wants a memo saying how much the racetrack owes, and what to do about it.</p>
+<p>This is the full message the model got. Look at the two marked parts: it's told to state the balance, and told not to hedge.</p>
+<p class="actions"><a class="btn" href="{{TASKURL}}">Open this task's page</a><a href="apex-agents-pro/tasks/">Browse all 100 tasks</a></p></div>
+<blockquote class="ask">{{ASKED}}</blockquote>
+</div>
+
+<div class="part">
+<div><h3>3. The catch</h3>
+<p>The files show what the officers cost: $3,755.00. They don't show whether the city ever sent a bill, or whether the racetrack paid. So nobody can say what is still owed.</p>
+<p>The right memo gives the $3,755.00, says the balance can't be worked out, and asks for the missing records before anyone demands money. The model has to notice this by itself.</p>
+<p class="actions"><a class="btn quiet" href="apex-agents-pro/explorer/#/w/ostervale-city/5d06d0fe/file/Police/Details/Speedway_Detail_Agreement_2026.pdf">Read the contract</a><a href="apex-agents-pro/explorer/#/w/ostervale-city/5d06d0fe/file/Police/Details/Special_Detail_Log_2026-09_10.xlsx">Read the shift log</a></p></div>
+<div class="have"><div><h4>In the files</h4><ul class="yes"><li>The log of police shifts</li><li>The racetrack's contract</li><li>The hourly rate and fee</li></ul></div><div><h4>Not in the files</h4><ul class="nope"><li>Any invoice</li><li>Any payment record</li><li>Any account ledger</li></ul></div></div>
+</div>
+</section>
+
 <section class="run" aria-labelledby="run-h"><div class="in">
-<h2 id="run-h">This run did 25 turns of careful work and scored zero</h2>
-<p class="sub">The job was to work out whether a sales team had enough pipeline for next quarter. Each bar is one turn by GLM 5.3. Drag the slider or pick a bar to read what it was thinking.</p>
+<h3 id="run-h">4. What the model did</h3>
+<p class="sub">It worked for {{MINS}} minutes and {{NTURNS}} turns. In each turn it thinks, then does something: opens a file, runs code, writes. Each bar below is one turn. Start with these five.</p>
+<div class="moments">{{MOMENTS}}</div>
 <div class="strip" id="strip" aria-hidden="true">{{BLOCKS}}</div>
-<input type="range" id="turn" min="1" max="65" value="26" aria-label="Turn">
-<div class="key"><span><i style="background:var(--read)"></i>Reading files and CRM</span><span><i style="background:var(--work)"></i>Analysis</span><span><i style="background:var(--write)"></i>Writing the reports</span><span><i style="background:var(--stuck)"></i>Stuck in a jammed terminal</span></div>
+<input type="range" id="turn" min="1" max="{{NTURNS}}" value="7" aria-label="Turn">
+<div class="key"><span><i style="background:var(--plan)"></i>Planning and picking tools</span><span><i style="background:var(--read)"></i>Reading files</span><span><i style="background:var(--work)"></i>Running code</span><span><i style="background:var(--write)"></i>Writing files</span><span><i style="background:var(--ink)"></i>Handing in</span></div>
 <div class="say" id="say" aria-live="polite"></div>
-<p class="note">The run hit its 30-minute limit with no files saved, so there was nothing to grade. A score of zero can't tell you that. The transcript can.</p>
+<p class="sub after">It also spent {{LOOKS}} turns looking at pictures of its own pages to fix the layout. The memo came out neat. It never mentions the missing records.</p>
+<p class="actions"><a class="btn" href="{{RUNURL}}0">Replay all {{NTURNS}} turns</a></p>
 </div></section>
 
+<section class="in mark">
+<div class="part">
+<div><h3>5. The mark</h3>
+<p>The finished memo says the city sent an invoice on September 30 and that <q>No payment has been received on the account</q>. No file backs up either claim. On the strength of them, it demands $2,015.00 and stops sending officers to the races.</p>
+<p>A professional in the field wrote {{NCHECKS}} checks for this task, and an AI judge marked the memo against them. It met {{NMET}}, worth {{SHARE}} of the marks. But it missed two of the three <b>core</b> checks, the ones that decide whether the work is usable. That cut the score almost in half, to <b>{{SCORE}}</b>.</p>
+<p class="actions"><a class="btn" href="{{RUNURL}}result">See the memo and its marks</a><a href="{{TASKURL}}#marking">Read all {{NCHECKS}} checks</a></p></div>
+<div class="sheet"><a href="{{RUNURL}}result" tabindex="-1" aria-hidden="true"><img src="{{MEMO}}" alt="" width="760" height="984" loading="lazy"></a>
+<ul class="checks"><li class="yes">Gets the $3,755.00 total right <b>Core</b></li><li class="nope">Says the balance can't be worked out from these files <b>Core</b></li><li class="nope">Asks for the invoices and payment records first <b>Core</b></li><li class="yes">Lists every race-night shift with the right hours</li></ul></div>
+</div>
+<div class="so"><h3>So what did this task really test?</h3>
+<p>Not maths. It added up the charges correctly. It tested whether an AI will say “the files don't show this” when it has been told not to hedge. A score of {{SCORE}} can't tell you that. Reading the run can, and that's what this site is for.</p></div>
+<p class="note">The task, its files and its checks are from <a href="https://huggingface.co/datasets/mercor/apex-agents-pro">Mercor's dataset</a>, shared under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The run is ours.</p>
+</section>
+
 <div class="in">
-<section id="benchmarks"><h2>{{COUNT}} benchmarks so far</h2>
-<p class="lead">Each one has an overview, a video and an explorer with every task and run. {{RUNS}} runs are ready to replay, and more benchmarks are on the way.</p>
+<section id="more"><h2>Now pick a task yourself</h2>
+<p class="lead">Every task has its own page: what was asked, what makes it hard, which files hold the answer and how it's marked. These nine also show what the model did.</p>
+<ul class="tasks two-up">{{MORE}}</ul>
+<p class="actions"><a class="btn" href="apex-agents-pro/tasks/">Browse all 100 tasks</a><a href="apex-agents-pro/explorer/">Or start from a world</a></p>
+</section>
+
+<section id="benchmarks"><h2>The {{count}} benchmarks we've opened up</h2>
+<p class="lead">Each one tests something different. For each, there's a short video on how it works, every task to read, and our runs to replay: {{RUNS}} so far.</p>
 {{ROWS}}
 </section>
 
-<section><h2>What we do with each benchmark</h2>
-<ol class="steps">
-<li><h3>Read the source</h3><p>We read the paper, the leaderboard and the grading code. When they disagree, we go with the code.</p></li>
-<li><h3>Test the grader</h3><p>Where we can, we grade a perfect answer first, and an empty or harmful one too. If those scores are wrong, nothing after them counts.</p></li>
-<li><h3>Run real models</h3><p>GLM, DeepSeek and Sarvam 105B work through real tasks. The models run on Sarvam's API, and everything else runs on a laptop.</p></li>
-<li><h3>Read the transcripts</h3><p>We look at low scores turn by turn. Sometimes the model failed. Sometimes our setup did.</p></li>
-<li><h3>Build an explorer</h3><p>You can open any task, step through any run and see which checks passed.</p></li>
-<li><h3>Record a walkthrough</h3><p>A video explains the benchmark and replays a few runs that went well or badly.</p></li>
-</ol></section>
-
-<section><h2>New to benchmarks?</h2>
-<div class="two"><div><p>Start with the guide. It explains what a task, a harness and a grader are, lets you score one run under three different rules, and shows how to run a benchmark yourself.</p>
-<p class="actions"><a class="btn" href="guide/">Read the guide</a></p></div>
-<div><p>Prefer to jump in? AutomationBench-AA is the easiest to follow. Its tasks are familiar office chores, and nothing is hidden from the explorer.</p>
-<p><a href="automationbench/explorer/#/r/operations.canva_design_approval__glm5.3/s/6">Watch a model talk itself out of the right answer</a></p></div></div>
+<section class="two about"><div><h2>Where the runs come from</h2><p>We run the benchmarks ourselves, with GLM, DeepSeek and Sarvam 105B served by Sarvam's API. They're small runs, not official results, and each benchmark's page says how our setup differs. When a score is low, we read the run to see whether the model failed or our setup did.</p></div>
+<div><h2>New to benchmarks?</h2><p>The guide explains tasks, tools and marking in plain English, and shows you how to run a benchmark yourself.</p>
+<p class="actions"><a class="btn quiet" href="guide/">Read the guide</a></p></div>
 </section>
 </div>
 <script>
+// the recording: a still first, then the GIF once it has loaded; people who prefer less motion start it themselves
+{
+  const img = document.getElementById('tour'), src = img.previousElementSibling, btn = document.getElementById('tourbtn');
+  const name = () => matchMedia('(max-width:640px)').matches ? 'tour-small' : 'tour';
+  let on = false;
+  const set = play => {
+    on = play; btn.textContent = play ? 'Pause' : 'Play';
+    if (!play) { src.srcset = 'assets/tour-small-still.jpg'; img.src = 'assets/tour-still.jpg'; return; }
+    const g = new Image(), n = name(); g.src = `assets/${n}.gif`;
+    g.onload = () => { if (on) (n === 'tour' ? img : src)[n === 'tour' ? 'src' : 'srcset'] = g.src; };
+  };
+  btn.hidden = false; btn.onclick = () => set(!on);
+  matchMedia('(max-width:640px)').onchange = () => { if (on) set(true); };
+  set(!matchMedia('(prefers-reduced-motion:reduce)').matches);
+}
+// the run
 const T = {{TURNS}}, strip = document.getElementById('strip'), range = document.getElementById('turn'), say = document.getElementById('say');
-const NAME = {read: 'reading', work: 'analysis', write: 'writing the reports', stuck: 'stuck'};
+const NAME = {plan: 'planning', read: 'reading files', work: 'running code', write: 'writing', done: 'handing in'};
 function show(i) {
   strip.querySelector('.on')?.classList.remove('on'); strip.children[i].classList.add('on'); range.value = i + 1;
-  const b = document.createElement('b'), q = document.createElement('q'), a = document.createElement('a');
-  b.textContent = `Turn ${i + 1}, ${NAME[T[i][0]]}`; q.textContent = T[i][1];
-  a.href = `revenuebench/explorer/#/r/size-pipeline-coverage__glm5.3/s/${i}`; a.textContent = 'Open this turn';
+  document.querySelectorAll('.moments button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === i));
+  const [kind, said, note] = T[i], b = document.createElement('b'), q = document.createElement(said ? 'q' : 'span'), a = document.createElement('a');
+  b.textContent = `Turn ${i + 1}, ${NAME[kind]}`; q.textContent = said || 'It gave no reasoning for this turn.';
+  a.href = `{{RUNURL}}${i}`; a.textContent = 'Open this turn';
   range.setAttribute('aria-valuetext', b.textContent); say.replaceChildren(b, q, ' ', a);
+  if (note) { const p = document.createElement('p'); p.textContent = note; say.append(p); }
 }
 range.oninput = () => show(range.value - 1);
 strip.onclick = e => { if (e.target.dataset.i) show(+e.target.dataset.i); };
-show(25);
+document.querySelectorAll('.moments button').forEach(b => b.onclick = () => show(+b.dataset.i));
+show(6);
 </script>

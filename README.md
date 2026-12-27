@@ -2,7 +2,9 @@
 
 **Website: https://prince-sharma.github.io/agent-benchmarks/**
 
-A guide to AI agent benchmarks for people who want to understand them end to end. For each benchmark we run real models, explain in plain English how the tasks and the grader work, and publish the runs so you can replay them turn by turn.
+AI models are ranked by benchmark scores, but you rarely get to see what they were asked to do. This site shows you: read the real tasks, look through the files the model was given, replay every step it took, and see how its work was marked.
+
+Start with [one task, start to finish](https://prince-sharma.github.io/agent-benchmarks/#example), or [browse 100 tasks](https://prince-sharma.github.io/agent-benchmarks/apex-agents-pro/tasks/).
 
 New to this? Read [How to read an AI agent benchmark](https://prince-sharma.github.io/agent-benchmarks/guide/).
 
@@ -33,7 +35,7 @@ To run a model, copy `.env.example` to `.env`, add a key, and follow the [Automa
 | Path | What |
 |---|---|
 | `docs/` | The website, built by `site/build.py`. Don't edit it by hand. |
-| `site/` | Page sources: one TOML file per benchmark, the landing page, the guide |
+| `site/` | Page sources: one TOML file per benchmark, the landing page, the task pages, the guide |
 | `<benchmark>/` | Run scripts, tools, notes, explorer source and video source |
 | `setup.sh` | Fetches the upstream benchmark code, which isn't copied into this repository |
 | `AGENTS.md` | Lessons and gotchas from running these |
